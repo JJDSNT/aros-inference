@@ -1,0 +1,19 @@
++ src=/home/jaime/aros-inference/AI_context/research/evidence/m68k-0015
++ target=/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS
++ dev=/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer
++ cc=/home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc
++ gen=/home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule
++ mkdir -p /tmp/m68k-e1-probe
++ cd /tmp/m68k-e1-probe
++ mkdir -p proto inline defines clib
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/m68k-0015/m68kprobe.conf writefiles m68kprobe library
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/m68k-0015/m68kprobe.conf writelibdefs m68kprobe library
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/m68k-0015/m68kprobe.conf writeincludes m68kprobe library
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -include m68kprobe_libdefs.h -c m68kprobe_start.c -o start.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -include m68kprobe_libdefs.h -c m68kprobe_end.c -o end.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -c /home/jaime/aros-inference/AI_context/research/evidence/m68k-0015/decode.c -o decode.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -nostartfiles -L/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib start.o decode.o end.o /home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib/libautoinit.a -o m68kprobe.library
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -L/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib /home/jaime/aros-inference/AI_context/research/evidence/m68k-0015/client.c -o m68kprobe
++ file m68kprobe.library m68kprobe
+m68kprobe.library: ELF 32-bit MSB relocatable, Motorola m68k, 68000, version 1 (AROS Research Operating System), with debug_info, not stripped
+m68kprobe:         ELF 32-bit MSB relocatable, Motorola m68k, 68000, version 1 (AROS Research Operating System), not stripped

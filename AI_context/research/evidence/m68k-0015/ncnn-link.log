@@ -1,0 +1,19 @@
++ root=/home/jaime/aros-inference
++ evidence=/home/jaime/aros-inference/AI_context/research/evidence/e1-probe
++ dev=/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer
++ sdk=/home/jaime/aros-toolchain-b35/crosstools/m68k-aros
++ gen=/home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule
++ cd /tmp/m68k-ncnn-module
++ mkdir -p proto inline defines clib
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/e1probe.conf writefiles e1probe library
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/e1probe.conf writelibdefs e1probe library
++ /home/jaime/aros-build-mcpmaster-m68k/bin/linux-x86_64/tools/genmodule -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/e1probe.conf writeincludes e1probe library
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -m68020 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -include e1probe_libdefs.h -c e1probe_start.c -o start.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -m68020 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -include e1probe_libdefs.h -c e1probe_end.c -o end.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-g++ -std=c++11 -O2 -m68020 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -DPROBE_NCNN -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/module.cpp -o module.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-g++ -std=c++11 -O2 -m68020 -D__BIG_ENDIAN__=1 -I/tmp/aros-inference-ncnn-generic-src/src -I/tmp/m68k-ncnn-reduced/src -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/probe.cpp -o probe.o
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-g++ -nostartfiles -m68020 -L/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib start.o module.o probe.o end.o /tmp/m68k-ncnn-reduced/src/libncnn.a /home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib/libautoinit.a -o e1probe.library
++ /home/jaime/aros-toolchain-b35/crosstools/m68k-aros-gcc -O2 -m68020 -I/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/include -I. -L/home/jaime/aros-build-mcpmaster-m68k/bin/amiga-m68k/AROS/Developer/lib /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/client.c -o e1client
++ file e1probe.library e1client
+e1probe.library: ELF 32-bit MSB relocatable, Motorola m68k, 68000, version 1 (AROS Research Operating System), with debug_info, not stripped
+e1client:        ELF 32-bit MSB relocatable, Motorola m68k, 68000, version 1 (AROS Research Operating System), not stripped

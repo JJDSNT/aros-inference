@@ -38,7 +38,10 @@ All milestones are proposed, not commitments or completed work. Inference is the
 | 0012 | Remote inference | Separate runtime transport, trust and failure semantics |
 | 0013 | Scheduling | Multi-client fairness, cancellation and reset semantics |
 | 0014 | E1 implementation | Experimental inference.library, CPU backend, CLI and AROS acceptance evidence |
-| 0015 | Pestinha and adaptive execution | Post-E1 SNN reference study, state isolation, persistence, portability and licensing |
+| 0015 | Pestinha and adaptive execution | Pinned SNN references and a proposal for a second CPU backend in C |
+| 0016 | AROS C++ exception regression | Independent upstream contribution candidate for loaded-module unwind behavior |
+| 0017 | AROS libstdc++ exception pool | Independent upstream contribution candidate for opt-in expunge cleanup |
+| 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 

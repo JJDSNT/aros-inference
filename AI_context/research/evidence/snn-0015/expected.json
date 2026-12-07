@@ -1,0 +1,451 @@
+{
+  "base_edges": 15939,
+  "core_sha256": "7e1ea085d0f0cb07792e58a7d7e38331a106cc533c4bc3e7426c7f464bd2b22a",
+  "dense_matrix_bytes": 4624800,
+  "isolation_and_replay": true,
+  "lif": 290,
+  "mean_spikes_per_tick": 1.3595,
+  "neurons": 470,
+  "numpy": "2.2.6",
+  "persistence": {
+    "fields": [
+      "efficacy",
+      "learned",
+      "learned_version",
+      "saved_at",
+      "seed",
+      "version"
+    ],
+    "fresh_temporal_state_retained": true,
+    "invalid_load_atomic": true,
+    "max_rounding_error_learned": 4.836071919034346e-07,
+    "offline_seconds": 150,
+    "restored_poke_efficacy": 0.979713288216601,
+    "source_poke_efficacy": 0.9448533864503276
+  },
+  "plastic_edges": 4353,
+  "pools": 55,
+  "python": "3.11.15",
+  "revision": "0bb768a2be024221ee1da62cc335362279d912d6",
+  "schedule": [
+    [
+      {},
+      100,
+      0.0
+    ],
+    [
+      {
+        "MOTION": 1,
+        "POKE": 1
+      },
+      400,
+      0.0
+    ],
+    [
+      {
+        "TYPING": 0.75,
+        "WORK": 1
+      },
+      400,
+      1.0
+    ],
+    [
+      {
+        "PLAY": 1,
+        "SOCIAL": 0.5
+      },
+      400,
+      -1.0
+    ],
+    [
+      {
+        "POKE": 1
+      },
+      400,
+      0.0
+    ],
+    [
+      {},
+      300,
+      0.0
+    ]
+  ],
+  "sensory": 180,
+  "sparse_replay": {
+    "all_spikes_equal": true,
+    "max_abs_membrane_step_error": 2.220446049250313e-16,
+    "max_edge_visits": 1153,
+    "mean_edge_visits_per_tick": 46.6125
+  },
+  "stages": [
+    {
+      "learned": [],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 0.0,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 0.0,
+        "SETTLE": 0.0,
+        "STARTLE": 0.0,
+        "TRAVESSURA": 0.0,
+        "WANDER": 0.0,
+        "WATCH": 0.0
+      },
+      "poke_efficacy": 1.0,
+      "state": {
+        "a": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "eligibility": "2dfba633817046c7f559ed4b93076048435f7e1a90f14eb8035c04b9ebae2537",
+        "learned": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+        "p": "cacce830c17950b8218346d0ca8b96ad5d69b4924cc64903b74126881e668cf7",
+        "pool_rate": "360d579dbd14759b41afdf7fb5e80c0101e15150ae401d59f92a1e32d129f7cb",
+        "ref": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 300902513443174143226912877733535785676
+          },
+          "uinteger": 0
+        },
+        "spikes": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "tick": 100,
+        "trace": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "v": "66ddb432c535e899e23591ccc800e7cc26fc39725375619731539176da0659e3"
+      }
+    },
+    {
+      "learned": [],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 5.9197136357398685,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 0.0,
+        "SETTLE": 0.0,
+        "STARTLE": 31.250581286347675,
+        "TRAVESSURA": 13.904443656040156,
+        "WANDER": 4.956039322945006,
+        "WATCH": 15.556456763688491
+      },
+      "poke_efficacy": 0.9709118626627329,
+      "state": {
+        "a": "78c3fc26b635cec68716730197a79f3674848aa3ca1a588ffaf33aff997d5575",
+        "eligibility": "da6b15b19638c2754c46c13629e4858f11a8cd4ffbdd20d93ae094393bc6abdc",
+        "learned": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+        "p": "c56ae6750313902455858f329f48d579eea21b925e59cc42e4459a29451077d1",
+        "pool_rate": "89c9154a6b636c0cbacf33987cc606b8c2d429f6f972368db7906c8e9188052a",
+        "ref": "b814aa2988d3c42652338af031cadc8ec4a67f1e433ad4ec463309ebd8319130",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 305964172567801577272100884107820519563
+          },
+          "uinteger": 0
+        },
+        "spikes": "e5c2d466f251594067688c4edc39b5fea03b6789cab91d310eb9fcc797f6e69c",
+        "tick": 500,
+        "trace": "1b141997fb3c8925990fc404410a6746d4e94cb4835055e858b7585f453189bc",
+        "v": "ad1867a882014d7e1050393138bed1b589055ba1af306ebdfe596c5944a86e9e"
+      }
+    },
+    {
+      "learned": [
+        [
+          "WORK",
+          "PLAYFUL",
+          0.019032516392808098
+        ],
+        [
+          "WORK",
+          "CALM",
+          0.019032516392808098
+        ],
+        [
+          "WORK",
+          "FRUSTRATION",
+          -0.019032516392808098
+        ],
+        [
+          "WORK",
+          "GLOOM",
+          -0.019032516392808098
+        ],
+        [
+          "MOTION",
+          "PLAYFUL",
+          0.01722133299159555
+        ]
+      ],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 2.6598987958175866,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 22.16450919428183,
+        "SETTLE": 0.2753355179413892,
+        "STARTLE": 14.04179131745563,
+        "TRAVESSURA": 6.247669264594796,
+        "WANDER": 2.226892015103096,
+        "WATCH": 19.655400428266397
+      },
+      "poke_efficacy": 0.9709893279542222,
+      "state": {
+        "a": "50f673d5b8833baa650b286b106f6afec0d27de67a16128a18bcf856bd68fda3",
+        "eligibility": "ae78124c5b56832ef1d751b2bbbaeff1dac68dc91c4b7560c5dff4df1a282101",
+        "learned": "37e58628f45b2b43df0b3315e62c50cbbf8d24db51a47e2fff15dad657e78e70",
+        "p": "c5af40bc0b5df51f4a51cc4b6cfa93fe0b69ea31352c2aa6bf5ea2d8f71d7b98",
+        "pool_rate": "3782fc4068e513120d6dbb2d4d5c1ea4655a0d7dfad7ffcc48a99bd44421a1e3",
+        "ref": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 276212360282939492534900296298811451091
+          },
+          "uinteger": 0
+        },
+        "spikes": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "tick": 900,
+        "trace": "bcd1c1b19f4f17efef5a76463632b6cfc79f9d0657908c24552fd47990e546a7",
+        "v": "8be2564ce7d7b294d1e262cab3850db3c967cf207f63ef92efe3c25cb07a8352"
+      }
+    },
+    {
+      "learned": [
+        [
+          "PLAY",
+          "PLAYFUL",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "CALM",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "FRUSTRATION",
+          0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "GLOOM",
+          0.019032516392808098
+        ],
+        [
+          "SOCIAL",
+          "PLAYFUL",
+          -0.009516258196404049
+        ]
+      ],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 5.875873375584979,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 9.959155956433287,
+        "SETTLE": 0.1237162230612831,
+        "STARTLE": 6.309383547022534,
+        "TRAVESSURA": 2.807258758807383,
+        "WANDER": 1.0006070823471862,
+        "WATCH": 8.831740713742134
+      },
+      "poke_efficacy": 0.9710665869461018,
+      "state": {
+        "a": "29563284f562c751c03dc50ed2fb9a6bed66a8e962f408eb447f059fd5aee343",
+        "eligibility": "db7f5094e7044cd5bed0a0dea4422e56925ef9f3415eac962b35fd58cb40a12d",
+        "learned": "b8190414f75e5d4bcaf51cbd59da72f4cf040e847cb1f49be7ac11a7e0f2c899",
+        "p": "f4d6d19e955664682e37cd44fb497684aa3def2850731a94f26cbcbabf9d2e38",
+        "pool_rate": "030047f1787efe2b3c7008fcb18294cce959142f0ce7c90ff3e38aeb154635a3",
+        "ref": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 330225898570885995123521924997342609572
+          },
+          "uinteger": 0
+        },
+        "spikes": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "tick": 1300,
+        "trace": "8d87cea10add49ae5244b6ed8d4be164bb8aeef91a1f40400a7c2adb17f54f0c",
+        "v": "8596b827e1e361a4dcf5c77dd62b7a0c70aac454a6758886c26986ab00338937"
+      }
+    },
+    {
+      "learned": [
+        [
+          "PLAY",
+          "PLAYFUL",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "CALM",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "FRUSTRATION",
+          0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "GLOOM",
+          0.019032516392808098
+        ],
+        [
+          "SOCIAL",
+          "PLAYFUL",
+          -0.009516258196404049
+        ]
+      ],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 12.276943225084183,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 4.474937229386026,
+        "SETTLE": 0.05558928235262145,
+        "STARTLE": 2.8349887734018764,
+        "TRAVESSURA": 5.804418716136841,
+        "WANDER": 3.4782924411546983,
+        "WATCH": 3.968356906257644
+      },
+      "poke_efficacy": 0.9447429824880533,
+      "state": {
+        "a": "73ce4e1f9a6c5a4276de6db185ea3cd33c1ac2170842d61b605f57691630fdf4",
+        "eligibility": "4c61d16b69a70594c0a98243bd45ecccedf7c93ed22634591cf8dd962c5d490d",
+        "learned": "b8190414f75e5d4bcaf51cbd59da72f4cf040e847cb1f49be7ac11a7e0f2c899",
+        "p": "f91e168ea14c2dfc5ddacbfa26cc496fdba52fa2da9836a91ec24d9929c24e51",
+        "pool_rate": "2e4688a556c245e5620723ba76aac9e868a2903ee51c21922e175fc1e14a96de",
+        "ref": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 126264039651211809724238255410838162721
+          },
+          "uinteger": 0
+        },
+        "spikes": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "tick": 1700,
+        "trace": "328e0f8c96aade29fefa2a1524217a5a4c12b9975b672bc769b4d3d21bb54335",
+        "v": "a3651814729d5a5fadcc6ec6b6eeb0d3bda149b46717ec67ce62498fe35aecdb"
+      }
+    },
+    {
+      "learned": [
+        [
+          "PLAY",
+          "PLAYFUL",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "CALM",
+          -0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "FRUSTRATION",
+          0.019032516392808098
+        ],
+        [
+          "PLAY",
+          "GLOOM",
+          0.019032516392808098
+        ],
+        [
+          "SOCIAL",
+          "PLAYFUL",
+          -0.009516258196404049
+        ]
+      ],
+      "motor_hz": {
+        "ACEITAR": 0.0,
+        "ANGRY": 0.0,
+        "CANTO": 0.0,
+        "CARTAZ": 0.0,
+        "CHEER": 6.737729297591923,
+        "DROWSE": 0.0,
+        "FUGIR": 0.0,
+        "PAPEL": 0.0,
+        "SAD": 0.0,
+        "SENTAR": 2.4558976222774147,
+        "SETTLE": 0.030508044997234966,
+        "STARTLE": 1.555874827038881,
+        "TRAVESSURA": 3.185532532177848,
+        "WANDER": 1.908927365443595,
+        "WATCH": 2.1778804463282864
+      },
+      "poke_efficacy": 0.9448533864503276,
+      "state": {
+        "a": "52ccf89b655bc6cabfb18685b9369ef9981ed457386f5edd2dea6bb74c0eb58c",
+        "eligibility": "f00fe5c7c8d53b89c824f34b2553d519d8aeb50d07d341478c3873f7f7c34eae",
+        "learned": "b8190414f75e5d4bcaf51cbd59da72f4cf040e847cb1f49be7ac11a7e0f2c899",
+        "p": "1fb4b26b228284356724b38d476866faeaac11e60726d3cb68d549b667feb3ed",
+        "pool_rate": "7bc6e93a6a5379520e4f7c592020e304bdbec2114b1e242783187f345accbe83",
+        "ref": "270d7c32555268f578b5c79e665937b2bbe3eee44f88a39c5961c9ce3982a1eb",
+        "rng": {
+          "bit_generator": "PCG64",
+          "has_uint32": 0,
+          "state": {
+            "inc": 118730676696168486380388450819921779037,
+            "state": 303170520121467138670439950980333099982
+          },
+          "uinteger": 0
+        },
+        "spikes": "20090a54c3510c7c5174a7ad4a14cce6173f35962e02a6d9dbfd6dcd86b2544a",
+        "tick": 2000,
+        "trace": "b2f84e194566ef646a722fc1b011ae22e241d29e4a765f0748f0fb26d84ac117",
+        "v": "ce2f33ea98d9c951607b9120db0f7f2008604c88821b27b2f2258bde924db408"
+      }
+    }
+  ],
+  "step_partition_changes_rate_only": true,
+  "tape_sha256": {
+    "a": "5015e57479083801762795d7b5005e862a1bcb3618e0a0a450784753c134d4d0",
+    "normal": "f46efc360ff58e382984cf1fc2f1b671f19d6fa52f48bab33779497be82cb857",
+    "p": "6024b844d6344118f5684c100dec43232f3e1af724af9cef223e36ce5fda7c24",
+    "ref": "adaf72b7b3eee17a24f36d59df9e7812deb0858e27e40ceaf6c0deb60bbdba97",
+    "spikes": "8c8b167306db7a53d232938fb39a221afa0300e5f8d3ce80cbeebf99594ae911",
+    "trace": "ad0113f1c06342f579d463035851cfd234c4a85dc7bf318f55170fda6b50ef18",
+    "uniform": "ae12d6db9ecfe2ec8c8e3684ee889a047481bf3ddfa2f4b60ce2620a5879e93e",
+    "v": "8690ba576f95f1d071ad394dee577134f4193d206155b559bb09c06e0ad7db52"
+  },
+  "ticks": 2000,
+  "union_edges": 19762
+}

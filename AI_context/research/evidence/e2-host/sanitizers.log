@@ -1,0 +1,4 @@
+Final synthetic test, GCC -fsanitize=address,undefined (including LeakSanitizer at program exit).
+Synthetic graph completed without sanitizer diagnostics.
+synthetic OK ticks=400 session_bytes=303
+signed recurrence OK tick=4

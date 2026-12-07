@@ -1,6 +1,6 @@
 # ISSUE-0015 — Pestinha and adaptive neural execution
 
-Status: post-E1 research backlog.
+Status: research closed and approved. E2 implementation continues under [ISSUE-0018](ISSUE-0018.md). The [reference report](../research/2026-12-07-pestinha-snn.md) preserves the pinned Pestinha findings.
 
 Pestinha is a candidate reference application for an optional SNN backend and a possible future consumer of inference.library, agents.library and mcp.library. The preliminary reading supplied by the project owner identifies Brain/LIFBrain as the replacement boundary around sensory stimulation, time advancement, motor activity, visualization and persistence. It describes recurrent Leaky Integrate-and-Fire neurons, habituation, synaptic plasticity and learning during execution. Confirm exact behavior in the chosen revision before preparing reference traces.
 

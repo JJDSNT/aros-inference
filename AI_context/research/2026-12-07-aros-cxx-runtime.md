@@ -21,3 +21,5 @@ In the tested static libstdc++ module build, repeated empty `OpenLibrary`/expung
 **Contribution opportunity.** Report the empty-module test and results upstream. Evaluate a CRT or genmodule opt-in cleanup hook with a regression test. The hook should run once after that module's destructors and free only its own pool. Shared libstdc++, initialization rollback and absence of a C++ runtime need separate coverage before generalizing the hook.
 
 Both opportunities are independent of E1 closure. This audit made no upstream edits or submissions.
+
+Tracked separately as [ISSUE-0016](../issues/ISSUE-0016.md) and [ISSUE-0017](../issues/ISSUE-0017.md). Neither is an E1 or SNN delivery dependency.
