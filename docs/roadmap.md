@@ -2,6 +2,10 @@
 
 All milestones are proposed, not commitments or completed work. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
+## First delivery and sequencing
+
+[E1 — inference.library](first-delivery.md) is the first functional release objective (ISSUE-0014). Prioritize ISSUE-0002 and ISSUE-0005, then CPU reference M1 and the minimal runtime/native library portions of M5/M6. M2–M4 are parallel compute research, not E1 prerequisites. Existing M identifiers are retained; numbering does not imply execution order.
+
 | Milestone | Goal |
 |---|---|
 | M0 | Source audit, references, licensing and architectural alternatives |
@@ -21,7 +25,7 @@ All milestones are proposed, not commitments or completed work. Inference is the
 | ID | Topic | Initial deliverable |
 |---|---|---|
 | 0001 | AROS GPU/GPGPU and Vulkan | Pinned source audit, compute capabilities, build/run feasibility |
-| 0002 | Runtime and tensor backends | ggml, ONNX Runtime, IREE, PJRT comparison and licensing |
+| 0002 | Runtime and tensor backends | ncnn, ggml, IREE, ONNX Runtime, OpenVINO, PJRT comparison and licensing |
 | 0003 | Virtual accelerators | NVDLA and virtio-accel feasibility, maintenance and protocol status |
 | 0004 | Native compute architecture | Exec, HIDD/OOP, device/resource/library alternatives |
 | 0005 | Inference architecture | Model/session/operator contract and backend boundaries |
@@ -33,5 +37,6 @@ All milestones are proposed, not commitments or completed work. Inference is the
 | 0011 | Memory and DMA | Ownership, coherence, IOMMU, mapping and limits |
 | 0012 | Remote inference | Separate runtime transport, trust and failure semantics |
 | 0013 | Scheduling | Multi-client fairness, cancellation and reset semantics |
+| 0014 | E1 implementation | Experimental inference.library, CPU backend, CLI and AROS acceptance evidence |
 
-Start with 0001 and 0002 in parallel; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
+Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
