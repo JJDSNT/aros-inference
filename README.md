@@ -4,7 +4,11 @@ Native inference infrastructure for AROS, supported by research and architectura
 
 The project investigates CPU, GPU, NPU, TPU, FPGA and virtual accelerators, separating general compute infrastructure from model execution. It is independent of aros-agents and aros-mcp, while allowing future integration.
 
-The production target is the inference layer (candidate `inference.library`). The compute layer is explicitly limited to research, reference architecture and bounded PoCs; a production compute subsystem is out of scope.
+The production target is the inference layer (`inference.library`). The compute layer is explicitly limited to research, reference architecture and bounded PoCs; a production compute subsystem is out of scope.
+
+## First functional delivery (E1)
+
+An experimental disk-loadable `inference.library`, CPU backend, SDK declarations and independent CLI executing a small trained neural network locally on AROS. See [E1 acceptance criteria](docs/first-delivery.md). Compute PoCs are parallel research, not prerequisites.
 
 ## Status
 
