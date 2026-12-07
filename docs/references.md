@@ -23,3 +23,9 @@ Starting points, not a completed source audit. Pin versions, inspect licenses an
 | [IREE](https://iree.dev/) | Compiler/runtime separation |
 
 No assertion that these components build or run on AROS. Hardware availability, firmware redistribution, SDK compatibility and licenses remain open.
+
+## Additional architecture references
+- [DRM developer guide](https://docs.kernel.org/gpu/)
+- [Long-running compute](https://docs.kernel.org/gpu/drm-compute.html)
+- [ONNX Runtime architecture](https://onnxruntime.ai/docs/reference/high-level-design.html)
+- [Research synthesis](../AI_context/research/compute-accelerators.md)
