@@ -29,3 +29,12 @@ No assertion that these components build or run on AROS. Hardware availability, 
 - [Long-running compute](https://docs.kernel.org/gpu/drm-compute.html)
 - [ONNX Runtime architecture](https://onnxruntime.ai/docs/reference/high-level-design.html)
 - [Research synthesis](../AI_context/research/compute-accelerators.md)
+
+## Inference library references
+- [NNAPI architecture](https://developer.android.com/ndk/guides/neuralnetworks) and [migration rationale](https://developer.android.com/ndk/guides/neuralnetworks/migration-guide)
+- [ONNX Runtime C API](https://onnxruntime.ai/docs/get-started/with-c.html)
+- [OpenVINO inference requests](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-request.html)
+- [IREE C API](https://iree.dev/reference/bindings/c-api/)
+- [ncnn](https://github.com/Tencent/ncnn)
+- [ggml](https://github.com/ggml-org/ggml)
+- [E1 reference survey](../AI_context/research/2026-12-07-inference-library.md)
