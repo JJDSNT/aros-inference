@@ -11,3 +11,5 @@ Parallel research: ISSUE-0001 audit of current AROS source at a pinned commit. C
 Compute PoCs do not block E1. The reference survey is documentation evidence only; no builds or tests executed.
 
 Open risks: hardware availability, proprietary firmware/runtime, AROS memory protection and DMA, SDK portability, virtual accelerator maintenance. No public ABI decisions. No hardware purchase required for initial research.
+
+Multimodal/generative architecture research added: diffusion and autoregressive execution challenge the future interface. E1 remains unchanged; no runtime port or new implementation issue authorized by this survey.
