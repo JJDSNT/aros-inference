@@ -1,0 +1,5 @@
+# Development instructions
+
+Read README, docs/adr/0001-inference-first.md, docs/architecture.md, docs/roadmap.md and AI_context/current_state.md before work. Inference is the production target; compute is research/reference architecture/PoC only. Do not turn generic compute or physical NPU support into mandatory release gates. Reuse existing AROS infrastructure; do not modify upstream or create separate repos without approval.
+
+Work by internal issue. Pin source revisions and SDKs, distinguish source findings from executed tests, record licensing and firmware dependencies. Use small experiments with explicit hypotheses and pass criteria. Prefer host checks before costly AROS runs; stop on crash/stall; repeat only invalidated evidence. Preserve raw evidence and update current state. Do not freeze ABI before evidence or promise hardware support without validation. Keep agent integration optional. Report blockers and scope changes for review.
