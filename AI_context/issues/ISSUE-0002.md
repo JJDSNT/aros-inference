@@ -2,8 +2,8 @@
 
 Status: ready.
 
-Scope: Compare ggml, ONNX Runtime, IREE and PJRT: model formats, operators, build dependencies, memory, licensing and AROS portability.
+Scope: Compare ncnn, ggml, IREE, ONNX Runtime, OpenVINO and PJRT: model formats, operators, build dependencies, memory, licensing and AROS portability.
 
-Completion: Rank candidates with source-pinned evidence and select a minimal CPU inference experiment; no mandatory full runtime port.
+Completion: select E1 CPU backend with pinned source, transitive licensing, bounded host/AROS build probes, model format, scalar/endian support, dependency and memory assessment. Prioritize ncnn, ggml and IREE runtime-only probes; compare generated C/reference backend if blocked. No mandatory full runtime port. Record model provenance and independent golden outputs. See docs/first-delivery.md and AI_context/research/2026-12-07-inference-library.md.
 
 Follow ADR 0001 and AGENTS.md. Record exact source revisions, evidence, limitations and licensing. Compute work is research/reference architecture/PoC; inference is the functional delivery target. No unrelated upstream changes.
