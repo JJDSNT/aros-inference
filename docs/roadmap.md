@@ -1,20 +1,20 @@
 # Roadmap
 
-All milestones are proposed, not commitments or completed work.
+All milestones are proposed, not commitments or completed work. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
 | Milestone | Goal |
 |---|---|
 | M0 | Source audit, references, licensing and architectural alternatives |
 | M1 | CPU reference and numerical fixtures |
 | M2 | Vulkan compute proof on software and physical GPU where available |
-| M3 | Experimental compute abstraction |
-| M4 | Virtual accelerator and fault injection |
+| M3 | Compute reference architecture and bounded PoC |
+| M4 | Virtual accelerator PoC and fault injection |
 | M5 | Existing inference runtime integration |
 | M6 | Experimental native inference interface |
-| M7 | Physical NPU backend, subject to feasibility |
+| M7 | Optional physical NPU backend feasibility/PoC |
 | M8 | Multi-client execution, robustness and resource management |
 | M9 | Optional aros-agents integration |
-| M10 | Public API/ABI review after evidence |
+| M10 | Inference API/ABI review after evidence |
 
 ## Research backlog
 
@@ -34,4 +34,4 @@ All milestones are proposed, not commitments or completed work.
 | 0012 | Remote inference | Separate runtime transport, trust and failure semantics |
 | 0013 | Scheduling | Multi-client fairness, cancellation and reset semantics |
 
-Start with 0001, 0010 and 0004; use 0008 and 0007 to challenge assumptions. No stable ABI until experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
+Start with 0001 and 0002 in parallel; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
