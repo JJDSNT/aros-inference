@@ -1,6 +1,6 @@
 # ISSUE-0005 — Inference architecture
 
-Status: ready (E1 design).
+Status: [experimental E1 contract](../../docs/experimental-contract.md) approved. Version 1 is implemented and validated under ISSUE-0014.
 
 Scope: Define model/session/backend lifecycle, capability selection, errors, async execution and fallback semantics.
 

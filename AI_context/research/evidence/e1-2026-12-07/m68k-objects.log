@@ -1,0 +1,11 @@
+make: Entering directory '/tmp/aros-inference-ncnn-m68k'
+Building CXX object src/CMakeFiles/ncnn.dir/modelbin.cpp.obj
+Building CXX object src/CMakeFiles/ncnn.dir/net.cpp.obj
+m68k-aros-g++: error: unrecognized command line option '-msse2'
+m68k-aros-g++: error: unrecognized command line option '-msse2'
+m68k-aros-g++: error: unrecognized command line option '-msse'; did you mean '-fdse'?
+m68k-aros-g++: error: unrecognized command line option '-msse'; did you mean '-fdse'?
+make: *** [src/CMakeFiles/ncnn.dir/build.make:314: src/CMakeFiles/ncnn.dir/net.cpp.obj] Error 1
+make: *** Waiting for unfinished jobs....
+make: *** [src/CMakeFiles/ncnn.dir/build.make:300: src/CMakeFiles/ncnn.dir/modelbin.cpp.obj] Error 1
+make: Leaving directory '/tmp/aros-inference-ncnn-m68k'

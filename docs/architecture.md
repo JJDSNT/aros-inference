@@ -8,7 +8,19 @@ Target AROS library: inference.library for model services (E1 experimental deliv
 Inference is the functional production target. Compute is a reference architecture and bounded PoC, not a stable API or production subsystem. See [ADR 0001](adr/0001-inference-first.md). Prefer direct existing runtime/backend integration where appropriate; a generic compute layer is not mandatory on the inference execution path.
 
 ## E1 inference boundary
-Use opaque model/session/request lifetimes, discoverable model formats and backend capabilities, typed tensor metadata and explicit ownership. Delegate model parsing and execution to backend. Do not freeze an operator catalog or require universal graph IR. Start with synchronous CPU inference; consider async semantics before extending the interface. Keep generative token streaming and sampling optional. See [first delivery](first-delivery.md) and [reference survey](../AI_context/research/2026-12-07-inference-library.md).
+Use opaque model/session/request lifetimes, discoverable model formats and backend capabilities, typed tensor metadata and explicit ownership. Delegate model parsing and execution to backend. Do not freeze an operator catalog or require universal graph IR. Start with synchronous CPU inference; consider async semantics before extending the interface. Keep generative token streaming and sampling optional. See [first delivery](first-delivery.md) and the [pinned source audit and experimental ownership contract](../AI_context/research/2026-12-07-e1-source-audit.md). Session retains Model, and Request can remain internal for synchronous E1. Specify Tensor shape, type, layout, byte count and ownership independent of the backend representation.
+
+The [E1 experimental contract](experimental-contract.md) records the ownership and failure semantics proposed after the native loader and model probes.
+
+Prefer C for new native components, including an eventual sparse SNN/LIF backend. Keep C++ in third-party runtime integrations and use Python/NumPy for independent experimental reference results.
+
+## Execution modes
+
+- **Stateless inference** evaluates a request against a prepared model. Examples include classification, recognition and conventional feed-forward networks. This is the E1 mode.
+- **Stateful inference** allows a session to retain recurrent, temporal or iterative state across requests. Examples include recurrent networks, LLM KV caches and iterative generation.
+- **Adaptive neural execution** allows a supporting backend to update neural state and learning parameters during execution. Examples include spiking networks, synaptic plasticity and online learning. Model retains the immutable topology, initialization and artifact identity. Session owns mutable potentials, temporal/recurrent state, adaptable weights, random state and workspace. Persistence and reset semantics belong to the supporting backend and must preserve session isolation.
+
+Pestinha is a candidate reference application for the adaptive mode. Its reported Brain/LIFBrain boundary connects sensory stimulation, time advancement, motor output and persistence. The post-E1 research will compare a sparse C/C++ backend with custom ncnn operators and assess neuromorphic architectures as Compute references. Adaptive execution is an optional backend capability. E1 introduces no ABI elements for it. See [ISSUE-0015](../AI_context/issues/ISSUE-0015.md).
 
 ## Contracts to investigate
 - Capability negotiation: operator graphs versus programmable kernels, formats, precision, memory domains, queue limits and optional features.

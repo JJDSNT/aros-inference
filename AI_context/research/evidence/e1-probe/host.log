@@ -1,0 +1,14 @@
+zeros -0.0448560268 0.00779166119 0.0681008175 0.0299937408 -0.126409635 0.14021875 -0.0552849025 -0.0493838154 0.0843220502 -0.0545404144
+workspace attempts=9 peak_requested=34508 live=0
+ramp -0.274982989 -0.640162706 -0.538081288 1.03082025 -0.662365556 1.0578711 0.226316199 -1.25418866 1.64723289 -0.56765604
+workspace attempts=9 peak_requested=34508 live=0
+injected allocation=1 rc=2 live=0
+injected allocation=2 rc=3 live=0
+injected allocation=3 rc=3 live=0
+injected allocation=4 rc=3 live=0
+injected allocation=5 rc=3 live=0
+injected allocation=6 rc=3 live=0
+injected allocation=7 rc=3 live=0
+injected allocation=8 rc=3 live=0
+injected allocation=9 rc=3 live=0
+PASS allocation recovery

@@ -1,6 +1,6 @@
 # ISSUE-0002 — Runtime and tensor backends
 
-Status: ready.
+Status: E1 backend selection approved. ncnn 20250503 reduced CPU FP32 is used on hosted x86_64. Scalar C is the contingency. See the [E1a evidence](../research/2026-12-07-e1-viability.md).
 
 Scope: Compare ncnn, ggml, IREE, ONNX Runtime, OpenVINO and PJRT: model formats, operators, build dependencies, memory, licensing and AROS portability.
 

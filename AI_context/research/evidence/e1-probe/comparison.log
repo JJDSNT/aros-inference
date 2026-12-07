@@ -1,0 +1,4 @@
+AI_context/research/evidence/e1-probe/host.log: zeros 10/10 max_abs=3.57627872e-10
+AI_context/research/evidence/e1-probe/host.log: ramp 10/10 max_abs=4.17040863e-07
+AI_context/research/evidence/e1-probe/aros-ncnn.log: zeros 10/10 max_abs=3.57627872e-10
+AI_context/research/evidence/e1-probe/aros-ncnn.log: ramp 10/10 max_abs=4.17040863e-07

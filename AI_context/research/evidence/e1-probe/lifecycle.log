@@ -1,0 +1,11 @@
+PASS initially unloaded
+PASS OpenLibrary
+PASS second OpenLibrary
+PASS deferred expunge
+PASS first CloseLibrary
+ProbeRun result 0
+PASS vector callable with deferred expunge
+PASS final CloseLibrary expunged
+PASS reopen
+PASS reopened library expunged
+E1PROBE COMPLETE

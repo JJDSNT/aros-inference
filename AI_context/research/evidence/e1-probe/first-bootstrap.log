@@ -1,0 +1,11 @@
+[Bootstrap] RAM memory block allocated: 0x40937000 - 0x50937000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50937000...
+[KRN] Protecting host process stack (0x00007ffd21af7600 - 0x00007ffd21b01600)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+[ELF Loader] Unknown relocation #966 type 42
+e1probe C++ ctor
+e1probe C++ dtor
+e1probe C++ ctor
+e1probe C++ dtor

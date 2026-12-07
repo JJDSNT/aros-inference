@@ -1,0 +1,22 @@
+[Bootstrap] RAM memory block allocated: 0x40a1b000 - 0x50a1b000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50a1b000...
+[KRN] Protecting host process stack (0x00007ffd442b1770 - 0x00007ffd442bb770)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+inference memory stage=model-prepared free=264993728
+[STDC:Shared] __stdc_jmp2exit: Trying to exit without proper initialization
+[UserAlert] Program failed
+Task : 0x0000000041B22530 - C:inferencetest
+Error: 0x80080000 - Unknown CPU error
+PC   : 0x0000000041B5D072
+Module stdc.library Segment 1 .text (0x0000000041B56660) Offset 0x0000000000006A12
+Function __stdc_jmp2exit (0x0000000041B5CEE0) Offset 0x0000000000000192
+Wait for disk activity to finish.
+[KRN] Trap signal 11, SysBase 0000000041a1d900, KernelBase 0000000041a1efb8
+    RSP=0000000041be4670  RBP=0000000041be47a0  RIP=0000000050a2b52b
+    RAX=0000000041a1e473  RBX=0000000041a21380  RCX=0000000000000000  RDX=0000000000000000
+    RDI=0000000041a1e464  RSI=0000000050a3b43c  RFLAGS=0000000000010246
+    R8 =0000000041a1d900  R9 =0000000041b5cee0  R10=0000000000000010  R11=0000000000000000
+    R12=0000000000000000  R13=0000000041a1e473  R14=0000000000000000  R15=0000000041a1d900
+[Exec] Task 0x0000000041b22530 'C:inferencetest' crashed: alert 80080000 at 0x0000000041b5d072. No requester possible, task suspended.

@@ -1,0 +1,59 @@
+-- CMAKE_INSTALL_PREFIX = /tmp/aros-inference-ncnn-m68k-generic/install
+-- NCNN_VERSION_STRING = 1.0.20261207
+-- The C compiler identification is GNU 6.5.0
+-- The CXX compiler identification is GNU 6.5.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/jaime/aros-toolchain-master-m68k/m68k-aros-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM - Success
+-- Target arch: generic 32bit
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Configuring done (2.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/aros-inference-ncnn-m68k-generic
+make: Entering directory '/tmp/aros-inference-ncnn-m68k-generic'
+Building CXX object src/CMakeFiles/ncnn.dir/net.cpp.obj
+Building CXX object src/CMakeFiles/ncnn.dir/modelbin.cpp.obj
+<command-line>:0:0: warning: "__PIC__" redefined
+<command-line>:0:0: warning: "__PIC__" redefined
+<built-in>: note: this is the location of the previous definition
+<command-line>:0:0: warning: "__pic__" redefined
+<built-in>: note: this is the location of the previous definition
+<built-in>: note: this is the location of the previous definition
+<command-line>:0:0: warning: "__pic__" redefined
+<built-in>: note: this is the location of the previous definition
+/tmp/aros-inference-ncnn-generic-src/src/net.cpp: In member function 'void ncnn::Extractor::set_num_threads(int)':
+/tmp/aros-inference-ncnn-generic-src/src/net.cpp:2550:37: warning: unused parameter 'num_threads' [-Wunused-parameter]
+ void Extractor::set_num_threads(int num_threads)
+                                     ^~~~~~~~~~~
+Building CXX object src/CMakeFiles/ncnn.dir/layer/innerproduct.cpp.obj
+<command-line>:0:0: warning: "__PIC__" redefined
+<built-in>: note: this is the location of the previous definition
+<command-line>:0:0: warning: "__pic__" redefined
+<built-in>: note: this is the location of the previous definition
+/tmp/aros-inference-ncnn-generic-src/src/layer/innerproduct.cpp:119:0: warning: ignoring #pragma omp parallel [-Wunknown-pragmas]
+         #pragma omp parallel for num_threads(opt.num_threads)
+ 
+/tmp/aros-inference-ncnn-generic-src/src/layer/innerproduct.cpp:151:0: warning: ignoring #pragma omp parallel [-Wunknown-pragmas]
+     #pragma omp parallel for num_threads(opt.num_threads)
+ 
+/tmp/aros-inference-ncnn-generic-src/src/layer/innerproduct.cpp:205:0: warning: ignoring #pragma omp parallel [-Wunknown-pragmas]
+         #pragma omp parallel for num_threads(opt.num_threads)
+ 
+/tmp/aros-inference-ncnn-generic-src/src/layer/innerproduct.cpp:244:0: warning: ignoring #pragma omp parallel [-Wunknown-pragmas]
+     #pragma omp parallel for num_threads(opt.num_threads)
+ 
+make: Leaving directory '/tmp/aros-inference-ncnn-m68k-generic'

@@ -1,0 +1,9 @@
+raw inference ELF cycle=0 retained=0
+raw inference ELF cycle=1 retained=0
+raw inference ELF cycle=2 retained=0
+empty inference library cycle=0 retained=0
+empty inference library cycle=1 retained=0
+empty inference library cycle=2 retained=0
+raw Echo ELF cycle=0 retained=0
+raw Echo ELF cycle=1 retained=0
+raw Echo ELF cycle=2 retained=0

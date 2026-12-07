@@ -12,7 +12,7 @@ An experimental disk-loadable `inference.library`, CPU backend, SDK declarations
 
 ## Status
 
-Research phase (M0). No implementation, stable API, ABI, hardware support or performance claims yet.
+E1 is complete and approved on hosted x86_64 AROS. The SDK API and ABI remain experimental.
 
 ## Principles
 
@@ -30,6 +30,11 @@ Research phase (M0). No implementation, stable API, ABI, hardware support or per
 - [Architecture](docs/architecture.md)
 - [Roadmap and research backlog](docs/roadmap.md)
 - [Research references](docs/references.md)
+- [E1 source audit](AI_context/research/2026-12-07-e1-source-audit.md)
+- [E1 backend viability report](AI_context/research/2026-12-07-e1-viability.md)
+- [Build and validate E1](docs/build-e1.md)
+- [E1 implementation and acceptance report](AI_context/research/2026-12-07-e1-implementation.md)
+- [Post-E1 priorities for review](docs/post-e1-priorities.md)
 - [Experimental benches](docs/test-benches.md)
 - [Current state](AI_context/current_state.md)
 

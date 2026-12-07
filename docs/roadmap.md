@@ -4,7 +4,7 @@ All milestones are proposed, not commitments or completed work. Inference is the
 
 ## First delivery and sequencing
 
-[E1 — inference.library](first-delivery.md) is the first functional release objective (ISSUE-0014). Prioritize ISSUE-0002 and ISSUE-0005, then CPU reference M1 and the minimal runtime/native library portions of M5/M6. M2–M4 are parallel compute research, not E1 prerequisites. Existing M identifiers are retained; numbering does not imply execution order.
+[E1 — inference.library](first-delivery.md) is the first functional release objective (ISSUE-0014). Prioritize ISSUE-0002 and ISSUE-0005, including the M1 host reference and a throwaway native loader/CRT check from M6. Then complete the minimal runtime/native portions of M5/M6 and the lifecycle and failure cases from M8 needed for E1. M2–M4 are parallel compute research, not E1 prerequisites. Existing M identifiers are retained; numbering does not imply execution order.
 
 | Milestone | Goal |
 |---|---|
@@ -38,8 +38,13 @@ All milestones are proposed, not commitments or completed work. Inference is the
 | 0012 | Remote inference | Separate runtime transport, trust and failure semantics |
 | 0013 | Scheduling | Multi-client fairness, cancellation and reset semantics |
 | 0014 | E1 implementation | Experimental inference.library, CPU backend, CLI and AROS acceptance evidence |
+| 0015 | Pestinha and adaptive execution | Post-E1 SNN reference study, state isolation, persistence, portability and licensing |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
+
+## Post-E1 priorities
+
+E1 is complete. The [post-E1 evaluation](post-e1-priorities.md) proposes sequencing for owner review. ISSUE-0015 remains the research front for temporal and adaptive execution with Pestinha.
 
 ## Post-E1 generative evolution
 Evaluate language, image, audio and video generation as optional backend capabilities. Start with iterative execution/progress/cancellation PoCs before a full diffusion runtime port. Track under 0002/0005 initially; split implementation issues only after evidence. E1 scope unchanged.

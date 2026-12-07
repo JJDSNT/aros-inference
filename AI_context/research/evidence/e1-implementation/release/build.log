@@ -1,0 +1,33 @@
+/tmp/aros-inference-ncnn.tar.gz: OK
+-- CMAKE_INSTALL_PREFIX = /tmp/aros-e1-release/backend/install
+-- NCNN_VERSION_STRING = 1.0.20261207
+CMake Warning at CMakeLists.txt:684 (message):
+  The compiler does not support avx vnni extension.  NCNN_AVXVNNI will be
+  OFF.
+
+
+CMake Warning at CMakeLists.txt:691 (message):
+  The compiler does not support avx ne convert extension.  NCNN_AVXNECONVERT
+  will be OFF.
+
+
+CMake Warning at CMakeLists.txt:709 (message):
+  The compiler does not support avx512 bf16 extension.  NCNN_AVX512BF16 will
+  be OFF.
+
+
+CMake Warning at CMakeLists.txt:716 (message):
+  The compiler does not support avx512 fp16 extension.  NCNN_AVX512FP16 will
+  be OFF.
+
+
+-- Target arch: x86 64bit
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/aros-e1-release/backend
+[  0%] Built target ncnn-generate-spirv
+[100%] Built target ncnn
+libgcc/unwind-dw2.c: OK
+libgcc/gthr-single.h: OK
+libgcc/config/no-unwind.h: OK
+libgcc/unwind-dw2-fde.h: OK

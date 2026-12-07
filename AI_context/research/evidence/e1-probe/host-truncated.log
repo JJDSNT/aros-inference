@@ -1,0 +1,3 @@
+ModelBin read weight_data failed 11160
+layer load_model 4 conv2 failed
+exit=1

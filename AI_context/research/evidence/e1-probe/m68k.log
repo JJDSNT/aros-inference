@@ -1,0 +1,25 @@
++ sdk=/home/jaime/aros-toolchain-master-m68k
++ /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ -dM -E -x c++ /dev/null
++ rg BYTE_ORDER|BIG_ENDIAN
+#define __FLOAT_WORD_ORDER__ __ORDER_BIG_ENDIAN__
+#define __ORDER_BIG_ENDIAN__ 4321
+#define __BYTE_ORDER__ __ORDER_BIG_ENDIAN__
++ /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ -std=c++11 -D__BIG_ENDIAN__=1 -O2 -I/tmp/aros-inference-ncnn-m68k-generic/src -I/tmp/aros-inference-ncnn-generic-src/src -c /tmp/aros-inference-ncnn-generic-src/src/modelbin.cpp -o /tmp/e1-modelbin-m68k.o
++ /home/jaime/aros-toolchain-master-m68k/m68k-aros-objdump -d /tmp/e1-modelbin-m68k.o
++ rg -m 12 swap|rorw|rolw
++ sdk=/home/jaime/aros-toolchain-master-m68k
++ echo implicit
++ flag=
++ test implicit = explicit
+implicit
++ /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ -E -I/tmp/aros-inference-ncnn-m68k-generic/src -I/tmp/aros-inference-ncnn-generic-src/src /tmp/aros-inference-ncnn-generic-src/src/modelbin.cpp
++ rg -c swap_endianness_.*\(
+2
++ echo explicit
++ flag=
++ test explicit = explicit
++ flag=-D__BIG_ENDIAN__=1
+explicit
++ /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ -E -D__BIG_ENDIAN__=1 -I/tmp/aros-inference-ncnn-m68k-generic/src -I/tmp/aros-inference-ncnn-generic-src/src /tmp/aros-inference-ncnn-generic-src/src/modelbin.cpp
++ rg -c swap_endianness_.*\(
+8

@@ -1,15 +1,11 @@
 # Current state — 2026-12-07
 
-M0 research initialization. No implementation or tests. README, MIT license, architecture hypotheses, roadmap, references and proposed benches establish scope.
+ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 
-Scope clarified: functional inference infrastructure is the production target; compute is research/reference architecture/PoC only. ADR 0001, vision, AGENTS.md and research synthesis record this decision. No production compute or physical NPU release gate.
+E1 uses the approved ncnn 20250503 reduced CPU FP32 backend and SDK version 1. The independent inferencetest CLI executes a converted trained MNIST-12 CNN through the disk-loaded inference.library. All 20 logits matched the independent reference in three production cycles and in the fault-instrumented run. Tests cover malformed artifacts and bindings, retained models, separate-task clients, shared-model session isolation, expunge and allocation recovery. The native build uses matching AROS lifecycle tooling and a module-local unwinder from the image's GCC source tree. Expunge releases the module's libstdc++ emergency exception pool.
 
-First functional delivery E1 is inference.library (ISSUE-0014), with CPU backend, independent CLI and real trained model. See docs/first-delivery.md. Prioritize ready ISSUE-0002 and ISSUE-0005; no backend selected yet.
+The API/ABI remains experimental. Prior m68k compile and endian-path evidence is preserved, with runtime validation outside E1. Compute remains research. Agent integration stays optional.
 
-Parallel research: ISSUE-0001 audit of current AROS source at a pinned commit. Confirm actual Vulkan loader, NVK/Lavapipe availability by architecture, compute queue and pipeline support, shader toolchain, buffer mapping and synchronization. Separate source evidence from runtime evidence. Investigate existing ownership and graphics coexistence before proposing new HIDDs or devices.
+Stateless, stateful and adaptive execution are part of the [architecture](../docs/architecture.md). E1 implements stateless inference. [ISSUE-0015](issues/ISSUE-0015.md) records Pestinha as a candidate for post-E1 SNN research, including sparse implementation, custom ncnn operators, temporal state, learning isolation, persistence, licensing and neuromorphic Compute references.
 
-Compute PoCs do not block E1. The reference survey is documentation evidence only; no builds or tests executed.
-
-Open risks: hardware availability, proprietary firmware/runtime, AROS memory protection and DMA, SDK portability, virtual accelerator maintenance. No public ABI decisions. No hardware purchase required for initial research.
-
-Multimodal/generative architecture research added: diffusion and autoregressive execution challenge the future interface. E1 remains unchanged; no runtime port or new implementation issue authorized by this survey.
+The [separate AROS C++ runtime audit](research/2026-12-07-aros-cxx-runtime.md) records upstream provenance and local adaptations. The [post-E1 priorities](../docs/post-e1-priorities.md) await owner review before new implementation.

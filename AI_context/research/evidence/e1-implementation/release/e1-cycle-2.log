@@ -1,0 +1,34 @@
+PASS OpenLibrary inference.library
+PASS prepare model and session
+backend=ncnn-cpu format=mnist12-fp32 rank=4/2
+PASS zero input
+zeros -0.0448560268 0.00779166119 0.0681008175 0.0299937408 -0.126409635 0.14021875 -0.0552849025 -0.0493838154 0.0843220502 -0.0545404144
+PASS unsupported backend
+PASS unsupported artifact format
+PASS truncated artifact
+PASS oversized artifact
+PASS invalid weight block tag
+PASS nonfinite weight
+PASS invalid shape and untouched output
+PASS invalid element type
+PASS short input buffer
+PASS overlapping buffers
+PASS pixel outside normalized range
+PASS unknown option
+PASS ramp input
+ramp -0.274982989 -0.640162706 -0.538081288 1.03082025 -0.662365556 1.0578711 0.226316199 -1.25418866 1.64723289 -0.56765604
+PASS session retains released model
+PASS 128 repeated requests
+prepare_us=0 repeated_us=45009 runs=128
+PASS second client task opened and inferred
+PASS cross-task session rejected
+PASS expunge deferred with two clients
+PASS parent inference while removal pending
+PASS worker session isolated and released
+PASS parent keeps module live after worker close
+PASS release handles
+PASS last close expunged library
+PASS reopen library
+PASS reopened base expunged
+guest_free total=270383194 before=266173184 opened=265065760 loaded=264996128 between_requests_min=264996128 after=266168864
+INFERENCE E1 COMPLETE

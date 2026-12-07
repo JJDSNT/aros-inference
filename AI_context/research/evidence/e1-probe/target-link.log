@@ -1,0 +1,7 @@
++ sdk=/home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros
++ src=/home/jaime/aros-inference/AI_context/research/evidence/e1-probe
++ dev=/home/jaime/aros-build-mcpmaster-hosted/bin/linux-x86_64/AROS/Developer
++ cd /tmp/e1-module
++ /home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-g++ -std=c++11 -O2 -fno-pic -fno-pie -Wa,-mrelax-relocations=no -DPROBE_NCNN -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/module.cpp -o module-ncnn.o
++ /home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-g++ -std=c++11 -O2 -fno-pic -fno-pie -Wa,-mrelax-relocations=no -I/tmp/ncnn-20250503/src -I/tmp/e1-ncnn-reduced/src -c /home/jaime/aros-inference/AI_context/research/evidence/e1-probe/probe.cpp -o probe.o
++ /home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-g++ -nostartfiles -L/home/jaime/aros-build-mcpmaster-hosted/bin/linux-x86_64/AROS/Developer/lib start.o module-ncnn.o probe.o end.o /tmp/e1-ncnn-reduced/src/libncnn.a /home/jaime/aros-build-mcpmaster-hosted/bin/linux-x86_64/AROS/Developer/lib/libautoinit.a -o ncnn-e1probe.library -Wl,-Map,ncnn-module.map

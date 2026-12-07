@@ -1,0 +1,146 @@
+['cmake', '-S', '/tmp/ncnn-20250503', '-B', '/tmp/aros-inference-ncnn-x86_64', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_SYSTEM_NAME=Generic', '-DCMAKE_SYSTEM_PROCESSOR=x86_64', '-DCMAKE_C_COMPILER=/home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-gcc', '-DCMAKE_CXX_COMPILER=/home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-g++', '-DNCNN_OPENMP=OFF', '-DNCNN_THREADS=OFF', '-DNCNN_VULKAN=OFF', '-DNCNN_RUNTIME_CPU=OFF', '-DNCNN_AVX=OFF', '-DNCNN_AVX2=OFF', '-DNCNN_AVX512=OFF', '-DNCNN_FMA=OFF', '-DNCNN_BUILD_TOOLS=OFF', '-DNCNN_BUILD_EXAMPLES=OFF', '-DNCNN_BUILD_BENCHMARK=OFF', '-DNCNN_BUILD_TESTS=OFF', '-DNCNN_PIXEL=OFF']
+-- CMAKE_INSTALL_PREFIX = /tmp/aros-inference-ncnn-x86_64/install
+-- NCNN_VERSION_STRING = 1.0.20261207
+-- The C compiler identification is GNU 10.5.0
+-- The CXX compiler identification is GNU 10.5.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/jaime/aros-midihub/build-aros-linux/bin/linux-x86_64/tools/crosstools/x86_64-aros-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_RECIP_NONE
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_RECIP_NONE - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_FMA
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_FMA - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_XOP
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_XOP - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_F16C
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_F16C - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX2
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX2 - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512 - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT8
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT8 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT16 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_NE_CONVERT
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_NE_CONVERT - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_VNNI
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_VNNI - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_BF16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_BF16 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_FP16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_FP16 - Failed
+CMake Warning at CMakeLists.txt:684 (message):
+  The compiler does not support avx vnni extension.  NCNN_AVXVNNI will be
+  OFF.
+
+
+CMake Warning at CMakeLists.txt:691 (message):
+  The compiler does not support avx ne convert extension.  NCNN_AVXNECONVERT
+  will be OFF.
+
+
+CMake Warning at CMakeLists.txt:709 (message):
+  The compiler does not support avx512 bf16 extension.  NCNN_AVX512BF16 will
+  be OFF.
+
+
+CMake Warning at CMakeLists.txt:716 (message):
+  The compiler does not support avx512 fp16 extension.  NCNN_AVX512FP16 will
+  be OFF.
+
+
+-- Target arch: x86 64bit
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Configuring done (26.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/aros-inference-ncnn-x86_64
+returncode 0
+['make', '-C', '/tmp/aros-inference-ncnn-x86_64/src', '-j2', 'net.cpp.o', 'modelbin.cpp.o', 'layer/innerproduct.cpp.o']
+make: Entering directory '/tmp/aros-inference-ncnn-x86_64/src'
+make: Leaving directory '/tmp/aros-inference-ncnn-x86_64/src'
+make: *** No rule to make target 'net.cpp.o'.  Stop.
+returncode 2
+['cmake', '-S', '/tmp/ncnn-20250503', '-B', '/tmp/aros-inference-ncnn-m68k', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_SYSTEM_NAME=Generic', '-DCMAKE_SYSTEM_PROCESSOR=m68k', '-DCMAKE_C_COMPILER=/home/jaime/aros-toolchain-master-m68k/m68k-aros-gcc', '-DCMAKE_CXX_COMPILER=/home/jaime/aros-toolchain-master-m68k/m68k-aros-g++', '-DNCNN_OPENMP=OFF', '-DNCNN_THREADS=OFF', '-DNCNN_VULKAN=OFF', '-DNCNN_RUNTIME_CPU=OFF', '-DNCNN_AVX=OFF', '-DNCNN_AVX2=OFF', '-DNCNN_AVX512=OFF', '-DNCNN_FMA=OFF', '-DNCNN_BUILD_TOOLS=OFF', '-DNCNN_BUILD_EXAMPLES=OFF', '-DNCNN_BUILD_BENCHMARK=OFF', '-DNCNN_BUILD_TESTS=OFF', '-DNCNN_PIXEL=OFF']
+-- CMAKE_INSTALL_PREFIX = /tmp/aros-inference-ncnn-m68k/install
+-- NCNN_VERSION_STRING = 1.0.20261207
+-- The C compiler identification is GNU 6.5.0
+-- The CXX compiler identification is GNU 6.5.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/jaime/aros-toolchain-master-m68k/m68k-aros-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/jaime/aros-toolchain-master-m68k/m68k-aros-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_RECIP_NONE
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_RECIP_NONE - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_FMA
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_FMA - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_XOP
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_XOP - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_F16C
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_F16C - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX2
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX2 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT8
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT8 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_VNNI_INT16 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_NE_CONVERT
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX_NE_CONVERT - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_VNNI
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_VNNI - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_BF16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_BF16 - Failed
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_FP16
+-- Performing Test NCNN_COMPILER_SUPPORT_X86_AVX512_FP16 - Failed
+CMake Warning at CMakeLists.txt:725 (message):
+  The compiler does not support avx extension.  NCNN_AVX will be OFF.
+
+
+-- Target arch: x86 32bit
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Configuring done (10.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/aros-inference-ncnn-m68k
+returncode 0
+['make', '-C', '/tmp/aros-inference-ncnn-m68k/src', '-j2', 'net.cpp.o', 'modelbin.cpp.o', 'layer/innerproduct.cpp.o']
+make: Entering directory '/tmp/aros-inference-ncnn-m68k/src'
+make: Leaving directory '/tmp/aros-inference-ncnn-m68k/src'
+make: *** No rule to make target 'net.cpp.o'.  Stop.
+returncode 2

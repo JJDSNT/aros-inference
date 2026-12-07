@@ -1,0 +1,8 @@
+[0;93m2026-12-07 18:26:46.328981287 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+model sha256 5c688690f8bacf667d4c2074af5ad0646ca328d7ab03eccf944a65b320171bdd
+versions (onnx, ort, numpy) 1.19.1 1.23.2 2.2.6
+graph [('Conv', [('kernel_shape', [5, 5]), ('strides', [1, 1]), ('auto_pad', b'SAME_UPPER'), ('group', 1), ('dilations', [1, 1])]), ('Add', []), ('Relu', []), ('MaxPool', [('kernel_shape', [2, 2]), ('strides', [2, 2]), ('pads', [0, 0, 0, 0]), ('auto_pad', b'NOTSET')]), ('Conv', [('kernel_shape', [5, 5]), ('strides', [1, 1]), ('auto_pad', b'SAME_UPPER'), ('group', 1), ('dilations', [1, 1])]), ('Add', []), ('Relu', []), ('MaxPool', [('kernel_shape', [3, 3]), ('strides', [3, 3]), ('pads', [0, 0, 0, 0]), ('auto_pad', b'NOTSET')]), ('Reshape', []), ('Reshape', []), ('MatMul', []), ('Add', [])]
+providers ['CPUExecutionProvider']
+metadata [('Input3', [1, 1, 28, 28], 'tensor(float)'), ('Plus214_Output_0', [1, 10], 'tensor(float)')]
+zeros b00cd820a573181c37db022786eec519e6440cc3643181e0449da9c3f8f3e271 [[[-0.04485602676868439, 0.007791661191731691, 0.06810081750154495, 0.02999374084174633, -0.1264096349477768, 0.14021874964237213, -0.055284902453422546, -0.04938381537795067, 0.08432205021381378, -0.05454041436314583]]]
+ramp 1ac8a53de824676d59b5e085a308455f26cfeacb0faeccd4575a8c9d4d00fb22 [[[-0.2749828100204468, -0.6401627063751221, -0.5380814075469971, 1.030820369720459, -0.6623657941818237, 1.057870864868164, 0.2263161987066269, -1.2541882991790771, 1.6472327709197998, -0.567655622959137]]]
