@@ -1,8 +1,10 @@
 # AROS Inference
 
-Research and experimental infrastructure for native heterogeneous computing and inference on AROS.
+Native inference infrastructure for AROS, supported by research and architectural proofs of concept for heterogeneous computing.
 
 The project investigates CPU, GPU, NPU, TPU, FPGA and virtual accelerators, separating general compute infrastructure from model execution. It is independent of aros-agents and aros-mcp, while allowing future integration.
+
+The production target is the inference layer (candidate `inference.library`). The compute layer is explicitly limited to research, reference architecture and bounded PoCs; a production compute subsystem is out of scope.
 
 ## Status
 
@@ -14,11 +16,13 @@ Research phase (M0). No implementation, stable API, ABI, hardware support or per
 - Keep hardware-specific drivers separate from inference runtimes.
 - Treat capabilities, memory ownership, asynchronous completion, cancellation, isolation and recovery explicitly.
 - Do not assume all accelerators support programmable kernels, coherent memory or preemption.
-- Validate on CPU, software Vulkan, physical GPU and virtual accelerator before freezing interfaces.
+- Validate inference on supported backends; use representative software, GPU and virtual compute experiments as evidence where feasible. Physical accelerator coverage is not a release gate.
 - Consider x86, ARM and m68k constraints without promising equal hardware support.
 
 ## Documentation
 
+- [Vision](docs/vision.md)
+- [Scope decision](docs/adr/0001-inference-first.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap and research backlog](docs/roadmap.md)
 - [Research references](docs/references.md)
