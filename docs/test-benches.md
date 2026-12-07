@@ -1,0 +1,10 @@
+# Proposed test benches
+
+B0 CPU reference: deterministic vector/matrix fixtures, numerical tolerances and endian checks.
+B1 software Vulkan: enumerate devices and compute queues, dispatch SPIR-V, read back and compare. Verify actual software device identity.
+B2 physical GPU: same fixtures, verify device identity and actual GPU execution; graphics coexistence, memory pressure and cleanup.
+B3 virtual accelerator: explicit queue and interrupt contract, delayed completion, reset, cancellation, malformed requests and device loss. Simulation does not establish physical performance or DMA safety.
+B4 integrated NPU: choose after source/licensing audit; graph compilation, supported operators, precision, memory and multi-client behavior.
+B5 external accelerator: PCIe/USB discovery, disconnect and in-flight lifetime.
+
+Record source revision, SDK, architecture, device/driver/firmware, configuration, raw output and pass criteria. Distinguish host tests, AROS hosted, emulated and native hardware. No bench has been executed yet. Stop on crashes or stalls; rerun only invalidated evidence.
