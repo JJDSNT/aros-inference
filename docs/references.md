@@ -38,3 +38,11 @@ No assertion that these components build or run on AROS. Hardware availability, 
 - [ncnn](https://github.com/Tencent/ncnn)
 - [ggml](https://github.com/ggml-org/ggml)
 - [E1 reference survey](../AI_context/research/2026-12-07-inference-library.md)
+
+## Generative inference
+- [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)
+- [Diffusers pipelines](https://huggingface.co/docs/diffusers/using-diffusers/write_own_pipeline)
+- [Diffusers callbacks](https://huggingface.co/docs/diffusers/using-diffusers/callback)
+- [LTX-Video](https://github.com/Lightricks/LTX-Video)
+- [ComfyUI](https://github.com/comfyanonymous/ComfyUI)
+- [Research synthesis](../AI_context/research/2026-12-07-generative-inference.md)
