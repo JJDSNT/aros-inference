@@ -8,3 +8,5 @@ B4 integrated NPU: choose after source/licensing audit; graph compilation, suppo
 B5 external accelerator: PCIe/USB discovery, disconnect and in-flight lifetime.
 
 Record source revision, SDK, architecture, device/driver/firmware, configuration, raw output and pass criteria. Distinguish host tests, AROS hosted, emulated and native hardware. No bench has been executed yet. Stop on crashes or stalls; rerun only invalidated evidence.
+
+Inference acceptance uses supported backends, model/session lifecycle, numerical correctness and error handling. B1–B5 are supporting compute research/PoC benches, not mandatory hardware coverage or production compute certification. A mock graph backend may validate interface semantics without claiming hardware acceleration.
