@@ -21,3 +21,6 @@ Use opaque model/session/request lifetimes, discoverable model formats and backe
 
 ## Decision gates
 Audit AROS source at a pinned revision; demonstrate CPU inference and investigate Vulkan compute; compare graph-oriented and virtual accelerator designs using bounded PoCs where feasible. Document ownership and failure semantics before stabilizing inference interfaces. Do not gate inference delivery on production compute or physical NPU support. Keep third-party licensing and firmware constraints explicit. No code imported at initialization.
+
+## Multimodal and generative evolution
+Distinguish tensor execution, optional generative requests and multi-model pipelines. Do not assume token-only outputs or single-step execution. Diffusion requires model-specific scheduling, latent state and optional progress/cancellation; keep these extensible and separate from OS scheduling. See [generative research](../AI_context/research/2026-12-07-generative-inference.md). E1 remains synchronous CPU inference.
