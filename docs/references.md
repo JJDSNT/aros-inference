@@ -1,0 +1,25 @@
+# Research references
+
+Starting points, not a completed source audit. Pin versions, inspect licenses and record exact evidence before adopting any component.
+
+| Reference | Research question |
+|---|---|
+| [AROS source](https://github.com/aros-development-team/AROS) | Existing Vulkan, Mesa, graphics, Exec, OOP, PCI and DMA interfaces |
+| [Vulkan specification](https://registry.khronos.org/vulkan/specs/latest/html/vkspec.html) | Compute queues, buffers, synchronization and capabilities |
+| [Mesa NVK](https://docs.mesa3d.org/drivers/nvk.html) | NVIDIA Vulkan driver |
+| [Linux compute accelerators](https://docs.kernel.org/accel/introduction.html) | DRM reuse and accelerator device model |
+| [AMD XDNA](https://docs.kernel.org/accel/amdxdna/index.html) | Contexts, scheduling and memory |
+| [Intel NPU driver](https://github.com/intel/linux-npu-driver) | Kernel/user-space boundary |
+| [Radxa Orion O6](https://docs.radxa.com/en/orion/o6) | CIX heterogeneous ARM SoC |
+| [CIX Linux](https://github.com/cixtech/cix-linux-main) | Driver and firmware dependencies |
+| [Rockchip RKNN](https://github.com/airockchip/rknn-toolkit2) | Model preparation and runtime split |
+| [NVDLA virtual platform](https://nvdla.org/vp.html) | Register-level simulation |
+| [virtio-accel proposal](https://microperceptron.github.io/virtio-accel/) | Experimental virtual accelerator, not assumed ratified |
+| [HailoRT](https://github.com/hailo-ai/hailort) | External PCIe accelerator |
+| [Coral libedgetpu](https://github.com/google-coral/libedgetpu) | USB accelerator runtime |
+| [ggml Vulkan backend](https://github.com/ggml-org/llama.cpp/tree/master/ggml/src/ggml-vulkan) | Existing tensor compute integration |
+| [ONNX Runtime](https://onnxruntime.ai/docs/execution-providers/) | Execution provider abstraction |
+| [OpenXLA PJRT](https://openxla.org/xla/pjrt) | Portable runtime interface |
+| [IREE](https://iree.dev/) | Compiler/runtime separation |
+
+No assertion that these components build or run on AROS. Hardware availability, firmware redistribution, SDK compatibility and licenses remain open.
