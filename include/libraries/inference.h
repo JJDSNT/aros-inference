@@ -2,8 +2,25 @@
 #define LIBRARIES_INFERENCE_H
 
 #include <exec/types.h>
+#include <utility/tagitem.h>
 
 #define INF_EXPERIMENTAL_VERSION 1
+#define INF_E2_VERSION 2
+#define INF_BACKEND_AUTO 0xffffffffUL
+#define INF_BACKEND_SNN_CPU 2
+#define INF_FORMAT_LIF_BINARY64 2
+#define INF_ELEMENT_FP64 2
+#define INF_LAYOUT_VECTOR 3
+#define INF_CAP_EVALUATE 1
+#define INF_CAP_ADVANCE 2
+#define INF_CAP_REWARD 4
+#define INF_CAP_LEARNING 8
+#define INF_TAG_REQUIRED_CAPS (TAG_USER + 0x1910)
+#define INF_REQUEST_REWARD 1
+#define INF_CONTROL_RESET 1
+#define INF_CONTROL_RESET_KEEP_LEARNING 2
+#define INF_CONTROL_SAVE_LEARNING 3
+#define INF_CONTROL_LOAD_LEARNING 4
 #define INF_BACKEND_NCNN_CPU 1
 #define INF_FORMAT_MNIST12_FP32 1
 #define INF_ELEMENT_FP32 1
@@ -36,6 +53,24 @@ struct InfTensor {
     struct InfTensorInfo info;
     APTR data;
     ULONG capacity;
+};
+
+struct InfBackendInfo {
+    ULONG backend, format, capabilities, max_ticks, tick_microseconds;
+};
+
+struct InfRequest {
+    ULONG size, ticks, flags;
+    const struct InfTensor *input;
+    const struct InfTensor *output;
+    double reward, learning_rate;
+};
+
+struct InfSessionControl {
+    ULONG size, operation;
+    UQUAD seed;
+    APTR bytes;
+    ULONG capacity, used;
 };
 
 #endif

@@ -27,7 +27,7 @@ def stop(process):
         process.wait()
 
 
-def run(guest, output, stage, weights, cycles):
+def run(guest, output, stage, weights, cycles, snn_model=None):
     shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/inferencetest", guest / "C")
     shutil.copy2(weights, guest / "e1-weights.bin")
@@ -38,6 +38,11 @@ def run(guest, output, stage, weights, cycles):
     commands.extend(
         f"C:inferencetest >SYS:{name} SYS:e1-weights.bin --verify" for name in names
     )
+    if snn_model:
+        shutil.copy2(stage / "C/snntest", guest / "C")
+        shutil.copy2(snn_model, guest / "e2-model.lif")
+        (guest / "e2-snn.log").unlink(missing_ok=True)
+        commands.append("C:snntest >SYS:e2-snn.log SYS:e2-model.lif")
     commands.append("C:Shutdown")
     (guest / "S/Startup-Sequence").write_text("\n".join(commands) + "\n")
 
@@ -62,7 +67,7 @@ def run(guest, output, stage, weights, cycles):
         finally:
             if process.poll() is None:
                 stop(process)
-            for name in names:
+            for name in names + (["e2-snn.log"] if snn_model else []):
                 if (guest / name).exists():
                     shutil.copy2(guest / name, output / name)
     if process.returncode or CRASH.search(bootstrap.read_text(errors="replace")):
@@ -71,6 +76,10 @@ def run(guest, output, stage, weights, cycles):
         body = (output / name).read_text()
         if "INFERENCE E1 COMPLETE" not in body or "\nFAIL " in body:
             raise RuntimeError(f"verification failed. See {output / name}")
+    if snn_model:
+        body = (output / "e2-snn.log").read_text()
+        if "INFERENCE SNN COMPLETE" not in body or "FAIL " in body:
+            raise RuntimeError(f"SNN verification failed. See {output / 'e2-snn.log'}")
     with (output / "comparison.log").open("w") as log:
         subprocess.run(
             [sys.executable, EVIDENCE / "e1-probe/compare.py",
@@ -87,15 +96,25 @@ def main():
     parser.add_argument("weights", type=Path, help="converted pinned mnist.bin")
     parser.add_argument("output", type=Path, help="new directory for raw logs")
     parser.add_argument("--cycles", type=int, choices=range(1, 6), default=1)
+    parser.add_argument("--snn-model", type=Path, help="independent synthetic E2 model")
+    parser.add_argument("--guest-dir", type=Path, help="new persistent writable image copy")
     args = parser.parse_args()
     if hashlib.sha256(args.weights.read_bytes()).hexdigest() != FIXTURE_SHA256:
         parser.error("weights differ from the pinned reference artifact")
     output = args.output.resolve()
     output.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix="inference-e1-") as directory:
-        guest = Path(directory)
+    if args.snn_model and not args.guest_dir:
+        parser.error("E2 requires a persistent --guest-dir")
+    if args.guest_dir:
+        guest = args.guest_dir.resolve()
+        guest.mkdir(parents=True)
         subprocess.run(["cp", "-a", "--reflink=auto", f"{args.image}/.", guest], check=True)
-        run(guest, output, args.stage, args.weights, args.cycles)
+        run(guest, output, args.stage, args.weights, args.cycles, args.snn_model)
+    else:
+        with tempfile.TemporaryDirectory(prefix="inference-e1-") as directory:
+            guest = Path(directory)
+            subprocess.run(["cp", "-a", "--reflink=auto", f"{args.image}/.", guest], check=True)
+            run(guest, output, args.stage, args.weights, args.cycles)
     print(output / "comparison.log")
 
 

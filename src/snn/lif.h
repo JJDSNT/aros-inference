@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 enum LifStatus { LIF_OK, LIF_INVALID, LIF_NO_MEMORY, LIF_LIMIT };
 
 #define LIF_MAX_TICKS 400u
@@ -76,5 +80,9 @@ void lif_view(const struct LifSession *, struct LifView *);
 size_t lif_learning_size(const struct LifSession *);
 enum LifStatus lif_save_learning(const struct LifSession *, uint8_t *bytes, size_t size);
 enum LifStatus lif_load_learning(struct LifSession *, const uint8_t *bytes, size_t size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

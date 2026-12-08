@@ -16,6 +16,7 @@ extern "C" {
 
 #include "datareader.h"
 #include "net.h"
+#include "snn/artifact.h"
 
 extern "C" {
 extern const unsigned char __eh_frame_start[];
@@ -134,7 +135,7 @@ bool ranges_overlap(const InfTensor &input, const InfTensor &output)
 {
     auto a = reinterpret_cast<uintptr_t>(input.data);
     auto b = reinterpret_cast<uintptr_t>(output.data);
-    return a <= b ? b - a < input_info.bytes : a - b < output_info.bytes;
+    return a <= b ? b - a < input.info.bytes : a - b < output.info.bytes;
 }
 
 #ifdef INFERENCE_TEST_ALLOCATIONS
@@ -236,16 +237,39 @@ private:
 
 } // namespace
 
+struct Backend {
+    InfBackendInfo info;
+    LONG (*load)(const unsigned char *, ULONG, ULONG, void **);
+    void (*destroy)(void *);
+};
+
+static LONG load_ncnn(const unsigned char *, ULONG, ULONG, void **);
+static LONG load_snn(const unsigned char *, ULONG, ULONG, void **);
+
+static const Backend backends[] = {
+    {{INF_BACKEND_NCNN_CPU, INF_FORMAT_MNIST12_FP32, INF_CAP_EVALUATE, 0, 0},
+     load_ncnn, [](void *data) { delete static_cast<ncnn::Net *>(data); }},
+    {{INF_BACKEND_SNN_CPU, INF_FORMAT_LIF_BINARY64,
+      INF_CAP_ADVANCE | INF_CAP_REWARD | INF_CAP_LEARNING, LIF_MAX_TICKS, 1000},
+     load_snn, [](void *data) { lif_free_model(static_cast<LifModel *>(data)); }},
+};
+
 struct InfModel {
-    ncnn::Net net;
+    const Backend *backend;
+    void *data = nullptr;
     Task *owner = FindTask(nullptr);
     ULONG references = 1;
     bool public_handle = true;
+
+    explicit InfModel(const Backend *backend) : backend(backend) {}
+    ~InfModel() { backend->destroy(data); }
 };
 
 struct InfSession {
     explicit InfSession(InfModel *model) : model(model) {}
+    ~InfSession() { lif_destroy(lif); }
     InfModel *model;
+    LifSession *lif = nullptr;
     bool active = false;
 };
 
@@ -276,7 +300,7 @@ LONG evaluate(InfSession &session, const InfTensor &input, const InfTensor &outp
         for (unsigned i = 0; i < 784; ++i)
             if (!(pixels[i] >= 0.0f && pixels[i] <= 1.0f))
                 return INF_INVALID;
-        ncnn::Extractor request = session.model->net.create_extractor();
+        ncnn::Extractor request = static_cast<ncnn::Net *>(session.model->data)->create_extractor();
         request.set_blob_allocator(&allocator);
         request.set_workspace_allocator(&allocator);
         ncnn::Mat result;
@@ -302,9 +326,64 @@ extern "C" LONG InfQueryBackend(ULONG backend, ULONG *format)
     if (!format)
         return INF_INVALID;
     *format = 0;
-    if (backend != INF_BACKEND_NCNN_CPU)
+    for (const Backend &candidate : backends) {
+        if (candidate.info.backend == backend) {
+            *format = candidate.info.format;
+            return INF_OK;
+        }
+    }
+    return INF_UNSUPPORTED;
+}
+
+static LONG load_snn(const unsigned char *bytes, ULONG size, ULONG fail_at, void **result)
+{
+    if (fail_at)
         return INF_UNSUPPORTED;
-    *format = INF_FORMAT_MNIST12_FP32;
+    // Copy before validation so the parser sees one consistently sized artifact.
+    if (size > 2u * 1024u * 1024u)
+        return INF_MALFORMED;
+    std::unique_ptr<unsigned char[]> snapshot(new unsigned char[size]);
+    std::memcpy(snapshot.get(), bytes, size);
+    LifModel *model = nullptr;
+    LifStatus status = lif_parse_model(snapshot.get(), size, &model);
+    *result = model;
+    return status == LIF_OK ? INF_OK :
+           status == LIF_NO_MEMORY ? INF_NO_MEMORY : INF_MALFORMED;
+}
+
+static LONG load_ncnn(const unsigned char *data, ULONG size, ULONG fail_at, void **result)
+{
+    if (size != artifact_bytes)
+        return INF_MALFORMED;
+    if (fail_at == 1)
+        return INF_NO_MEMORY;
+    std::unique_ptr<unsigned char[]> snapshot(new unsigned char[artifact_bytes]);
+    std::memcpy(snapshot.get(), data, artifact_bytes);
+    if (!valid_artifact(snapshot.get()))
+        return INF_MALFORMED;
+    if (fail_at == 2)
+        return INF_NO_MEMORY;
+    std::unique_ptr<ncnn::Net> model(new ncnn::Net);
+    model->opt.num_threads = 1;
+    model->opt.use_packing_layout = false;
+    model->opt.use_local_pool_allocator = false;
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    if (fail_at == 3)
+        fail_model_allocation();
+#endif
+    if (model->load_param_mem(network) != 0)
+        return INF_EXECUTION_FAILED;
+    if (fail_at == 4)
+        return INF_NO_MEMORY;
+    BoundedReader reader(snapshot.get(), artifact_bytes);
+    if (model->load_model(reader) != 0)
+        return INF_EXECUTION_FAILED;
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    sample_memory("model-prepared");
+#endif
+    if (!reader.exhausted())
+        return INF_EXECUTION_FAILED;
+    *result = model.release();
     return INF_OK;
 }
 
@@ -314,49 +393,37 @@ extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULON
     if (!result)
         return INF_INVALID;
     *result = nullptr;
-    if (backend != INF_BACKEND_NCNN_CPU || format != INF_FORMAT_MNIST12_FP32)
-        return INF_UNSUPPORTED;
     if (!bytes)
         return INF_INVALID;
-    ULONG fail_at;
-    LONG status = read_options(options, fail_at);
-    if (status != INF_OK)
-        return status;
-    const auto *data = static_cast<const unsigned char *>(bytes);
-    if (size != artifact_bytes)
-        return INF_MALFORMED;
+    ULONG fail_at = 0, required = 0;
+    if (options && options->ti_Tag == INF_TAG_REQUIRED_CAPS &&
+        options[1].ti_Tag == TAG_DONE && options->ti_Data <= ~ULONG(0)) {
+        required = static_cast<ULONG>(options->ti_Data);
+    } else {
+        LONG status = read_options(options, fail_at);
+        if (status != INF_OK)
+            return status;
+    }
+    const Backend *selected = nullptr;
+    for (const Backend &candidate : backends) {
+        if ((backend == INF_BACKEND_AUTO || backend == candidate.info.backend) &&
+            candidate.info.format == format &&
+            (candidate.info.capabilities & required) == required) {
+            selected = &candidate;
+            break;
+        }
+    }
+    if (!selected)
+        return INF_UNSUPPORTED;
+
     BackendLock lock;
     try {
-        if (fail_at == 1)
-            return INF_NO_MEMORY;
-        std::unique_ptr<unsigned char[]> snapshot(new unsigned char[artifact_bytes]);
-        std::memcpy(snapshot.get(), data, artifact_bytes);
-        if (!valid_artifact(snapshot.get()))
-            return INF_MALFORMED;
-        if (fail_at == 2)
-            return INF_NO_MEMORY;
-        std::unique_ptr<InfModel> model(new InfModel);
-        model->net.opt.num_threads = 1;
-        model->net.opt.use_packing_layout = false;
-        model->net.opt.use_local_pool_allocator = false;
-#ifdef INFERENCE_TEST_ALLOCATIONS
-        if (fail_at == 3)
-            fail_model_allocation();
-#endif
-        if (model->net.load_param_mem(network) != 0)
-            return INF_EXECUTION_FAILED;
-        if (fail_at == 4)
-            return INF_NO_MEMORY;
-        BoundedReader reader(snapshot.get(), artifact_bytes);
-        if (model->net.load_model(reader) != 0)
-            return INF_EXECUTION_FAILED;
-#ifdef INFERENCE_TEST_ALLOCATIONS
-        sample_memory("model-prepared");
-#endif
-        if (!reader.exhausted())
-            return INF_EXECUTION_FAILED;
-        *result = model.release();
-        return INF_OK;
+        std::unique_ptr<InfModel> model(new InfModel(selected));
+        LONG status = selected->load(static_cast<const unsigned char *>(bytes), size,
+                                     fail_at, &model->data);
+        if (status == INF_OK)
+            *result = model.release();
+        return status;
     } catch (const std::bad_alloc &) {
         return INF_NO_MEMORY;
     } catch (...) {
@@ -374,12 +441,22 @@ extern "C" LONG InfReleaseModel(InfModel *model)
     return INF_OK;
 }
 
+static InfTensorInfo tensor_info(const InfModel &model, ULONG direction)
+{
+    if (model.backend->info.backend == INF_BACKEND_NCNN_CPU)
+        return direction == INF_INPUT ? input_info : output_info;
+    const auto *lif = static_cast<const LifModel *>(model.data);
+    ULONG count = direction == INF_INPUT ? lif->channels : lif->pools;
+    return {INF_ELEMENT_FP64, INF_LAYOUT_VECTOR, 1,
+            {count, 0, 0, 0}, count * 8, alignof(double)};
+}
+
 extern "C" LONG InfGetTensorInfo(InfModel *model, ULONG direction, InfTensorInfo *info)
 {
     BackendLock lock;
     if (!owns(model) || !model->public_handle || !info || direction > INF_OUTPUT)
         return INF_INVALID;
-    *info = direction == INF_INPUT ? input_info : output_info;
+    *info = tensor_info(*model, direction);
     return INF_OK;
 }
 
@@ -400,6 +477,13 @@ extern "C" LONG InfCreateSession(InfModel *model, InfSession **result, const Tag
     auto *session = new (std::nothrow) InfSession(model);
     if (!session)
         return INF_NO_MEMORY;
+    if (model->backend->info.backend == INF_BACKEND_SNN_CPU) {
+        LifStatus rc = lif_create(static_cast<LifModel *>(model->data), 0, &session->lif);
+        if (rc != LIF_OK) {
+            delete session;
+            return rc == LIF_NO_MEMORY ? INF_NO_MEMORY : INF_EXECUTION_FAILED;
+        }
+    }
     ++model->references;
     *result = session;
     return INF_OK;
@@ -412,17 +496,15 @@ extern "C" LONG InfReleaseSession(InfSession *session)
         return INF_INVALID;
     if (session->active)
         return INF_BUSY;
-    release(session->model);
+    InfModel *model = session->model;
     delete session;
+    release(model);
     return INF_OK;
 }
 
 extern "C" LONG InfExecute(InfSession *session, const InfTensor *input,
                            const InfTensor *output, const TagItem *options)
 {
-    if (!input || !output || !matching_tensor(*input, input_info) ||
-        !matching_tensor(*output, output_info) || ranges_overlap(*input, *output))
-        return INF_INVALID;
     ULONG fail_at;
     LONG status = read_options(options, fail_at);
     if (status != INF_OK)
@@ -430,6 +512,11 @@ extern "C" LONG InfExecute(InfSession *session, const InfTensor *input,
 
     BackendLock lock;
     if (!session || !owns(session->model))
+        return INF_INVALID;
+    if (!(session->model->backend->info.capabilities & INF_CAP_EVALUATE))
+        return INF_UNSUPPORTED;
+    if (!input || !output || !matching_tensor(*input, input_info) ||
+        !matching_tensor(*output, output_info) || ranges_overlap(*input, *output))
         return INF_INVALID;
     if (session->active)
         return INF_BUSY;
@@ -443,4 +530,91 @@ extern "C" LONG InfExecute(InfSession *session, const InfTensor *input,
     }
     session->active = false;
     return status;
+}
+
+
+extern "C" LONG InfGetBackendInfo(ULONG index, InfBackendInfo *info)
+{
+    if (!info)
+        return INF_INVALID;
+    if (index >= sizeof(backends) / sizeof(backends[0]))
+        return INF_UNSUPPORTED;
+    *info = backends[index].info;
+    return INF_OK;
+}
+
+extern "C" LONG InfRunRequestA(InfSession *session, const InfRequest *request)
+{
+    BackendLock lock;
+    if (!session || !owns(session->model) || !request || request->size != sizeof(*request))
+        return INF_INVALID;
+    if (!session->lif)
+        return INF_UNSUPPORTED;
+    if (session->active)
+        return INF_BUSY;
+
+    ULONG ticks = request->ticks;
+    bool reward = (request->flags & INF_REQUEST_REWARD) != 0;
+    auto *input = request->input;
+    auto *output = request->output;
+    const InfTensorInfo in = tensor_info(*session->model, INF_INPUT);
+    const InfTensorInfo out = tensor_info(*session->model, INF_OUTPUT);
+    LifView view;
+    lif_view(session->lif, &view);
+    if (!ticks || ticks > LIF_MAX_TICKS || UINT64_MAX - view.tick < ticks ||
+        (request->flags & ~INF_REQUEST_REWARD) || !input || !output ||
+        !matching_tensor(*input, in) || !matching_tensor(*output, out) ||
+        ranges_overlap(*input, *output) ||
+        (reward && (!(request->reward >= -1 && request->reward <= 1) ||
+                    !(request->learning_rate >= 0 && request->learning_rate <= 1))))
+        return INF_INVALID;
+
+    const double value = request->reward, rate = request->learning_rate;
+    if (lif_set_input(session->lif, static_cast<const double *>(input->data),
+                      in.dimensions[0]) != LIF_OK)
+        return INF_INVALID;
+    // The session has no pending ticks at this boundary. All request parameters
+    // are validated above, and this path does not allocate.
+    for (ULONG i = 0; i < ticks; ++i)
+        lif_tick(session->lif, nullptr, nullptr);
+    lif_publish_rates(session->lif);
+    if (reward)
+        lif_reward(session->lif, value, ticks * LIF_FIXED_TICK_SECONDS, rate);
+    lif_view(session->lif, &view);
+    std::memcpy(output->data, view.rates, out.bytes);
+    return INF_OK;
+}
+
+extern "C" LONG InfSessionControlA(InfSession *session, InfSessionControl *control)
+{
+    BackendLock lock;
+    if (!session || !owns(session->model) || !control || control->size != sizeof(*control))
+        return INF_INVALID;
+    if (!session->lif)
+        return INF_UNSUPPORTED;
+    if (session->active)
+        return INF_BUSY;
+    switch (control->operation) {
+    case INF_CONTROL_RESET:
+    case INF_CONTROL_RESET_KEEP_LEARNING:
+        if (control->bytes || control->capacity || control->used)
+            return INF_INVALID;
+        lif_reset(session->lif, control->seed, control->operation == INF_CONTROL_RESET_KEEP_LEARNING);
+        return INF_OK;
+    case INF_CONTROL_SAVE_LEARNING:
+        control->used = lif_learning_size(session->lif);
+        if (!control->bytes)
+            return control->capacity == 0 ? INF_OK : INF_INVALID;
+        if (control->capacity < control->used)
+            return INF_INVALID;
+        return lif_save_learning(session->lif, static_cast<uint8_t *>(control->bytes),
+                                 control->used) == LIF_OK ? INF_OK : INF_INVALID;
+    case INF_CONTROL_LOAD_LEARNING:
+        if (control->used > control->capacity)
+            return INF_INVALID;
+        return lif_load_learning(session->lif, static_cast<const uint8_t *>(control->bytes),
+                                 control->used) == LIF_OK ? INF_OK : INF_MALFORMED;
+    default:
+        return INF_UNSUPPORTED;
+    }
 }
