@@ -12,7 +12,7 @@ An experimental disk-loadable `inference.library`, CPU backend, SDK declarations
 
 ## Status
 
-E1 and E2 are complete and approved on hosted x86_64 AROS. E2 provides the native C SNN/LIF backend and built-in backend selection alongside ncnn. The SDK API and ABI remain experimental.
+E1 through E3 are complete and approved on hosted x86_64 AROS. E3 adds shared Request dispatch, bounded asynchronous execution and native Exec completion for ncnn and the C SNN/LIF backend. E4 begins with language runtime research. The SDK API and ABI remain experimental.
 
 ## Principles
 

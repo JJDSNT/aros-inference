@@ -1,6 +1,6 @@
 # Roadmap
 
-E1 and E2 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
+E1 through E3 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
 ## First delivery and sequencing
 
@@ -42,13 +42,22 @@ E1 and E2 are complete. Later milestones remain proposals unless marked complete
 | 0016 | AROS C++ exception regression | Independent upstream contribution candidate for loaded-module unwind behavior |
 | 0017 | AROS libstdc++ exception pool | Independent upstream contribution candidate for opt-in expunge cleanup |
 | 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
-| 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion |
+| 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion, complete |
+| 0020 | E4 Language Models | Runtime viability and experimental incremental generation proposal |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
-## Post-E1 priorities
+## Next delivery
 
-E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. E3 asynchronous execution is implemented as [experimental SDK v3](e3-experimental.md) on hosted x86_64. ISSUE-0019 remains open for review of the evidence and remaining lifetime limitations.
+[ISSUE-0020](../AI_context/issues/ISSUE-0020.md) tracks E4 research for small quantized language models, stateful generation and bounded partial results. [E3](e3-experimental.md) is approved and closed. Parallel execution between backends is a future opportunity, with separate validation of runtimes, per-session exclusion and resource limits.
 
-## Post-E1 generative evolution
-Evaluate language, image, audio and video generation as optional backend capabilities. Start with iterative execution/progress/cancellation PoCs before a full diffusion runtime port. Track under 0002/0005 initially; split implementation issues only after evidence. E1 scope unchanged.
+## Future modality coverage
+
+- Computer vision, including classification, detection and segmentation.
+- Image generation, including diffusion and intermediate previews.
+- Speech recognition and synthesis, with bounded audio chunks and timing metadata.
+- Audio and music generation, including incremental output.
+- Video understanding and generation, with frame sequences and temporal context.
+- Multimodal models and pipelines combining text, image, audio or video.
+
+These are future backend capabilities. Their contracts should share lifecycle and resource rules while preserving modality-specific data and execution controls. Compute and optional agent integration remain separate tracks.

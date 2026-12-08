@@ -1,4 +1,4 @@
-# Current state — 2026-12-07
+# Current state — 2026-12-08
 
 ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 
@@ -14,44 +14,8 @@ ISSUE-0015 is closed following approval of the [Pestinha reference and backend d
 
 E2 v2 is integrated and validated on hosted x86_64. Independent clients exercised both backends, including the ncnn client running while SNN sessions remained live. E1 logits matched prior reference values. [ISSUE-0018](issues/ISSUE-0018.md) was approved and closed. The native SNN memory readings could not resolve suballocations. This limitation does not block E2 closure. See the [native acceptance report](research/2026-12-07-e2-native.md) and [persistent reproduction instructions](../docs/build-e2.md). Local build outputs and acquired artifacts belong in ignored `.e2-work/` and can be regenerated using pinned inputs and versioned scripts.
 
-[E3 ISSUE-0019](issues/ISSUE-0019.md) is open for implementation following approval of the [experimental contract](../docs/e3-async-proposal.md). The [hosted Exec preflight](research/2026-12-07-e3-async-research.md) passed its message, cancellation signal and child-reap sequence. The private C scheduler now has host coverage for admission, FIFO, cancellation arbitration and receipt retention. Next, integrate common backend dispatch, the Exec worker and event transport, and validate disk-library lifetime. Work artifacts belong in ignored `.e3-work/`.
+[E3 ISSUE-0019](issues/ISSUE-0019.md) is closed after owner approval. Hosted x86_64 validated shared Requests, bounded execution, Exec completion, cancellation of real ncnn and SNN work, quiescence and module lifetime. The owner accepted the documented limits on ordinary opens, forced task removal and serialized kernels. Parallel backend execution remains a future opportunity. [Acceptance report](research/2026-12-08-e3-acceptance.md)
 
-The original E2 binary reproduced the joint-run `Exec_43_RemHead` trap under the same conditions as the common-dispatch probe. Both variants pass isolated SNN coexistence. The common dispatcher is integrated with unchanged vectors and native E1/E2 parity. Use the runner's `--snn-only` option for a separate coexistence boot. The AROS fault involves the DOS process message list and its initiating write remains unidentified. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
+The combined-boot `Exec_43_RemHead` fault remains a separate record with cause undetermined. The original E2 binary reproduced it. Use separate boots for E1 lifecycle and E2 coexistence. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
 
-Next, connect context workers to the private queue. Keep cancellation and publication under scheduler synchronization separate from backend execution. Native completion, vectors, client-death handling and expunge tests are pending.
-
-The [private native worker probe](research/evidence/e3-worker/README.md)
-passed cancellation during synthetic computation and confirmed child reap on
-hosted x86_64. The backend adapter will run outside the scheduler gate.
-Library integration, actual backend cancellation boundaries, Message Port
-receipts and unexpected client death remain pending.
-
-The independent [Message Port receipt probe](research/evidence/e3-worker/README.md#terminal-receipt-through-exec-message-ports)
-passed terminal publication, GetMsg/ReplyMsg, and retention until receipt.
-Both ports targeted a live test owner. The disk library still requires
-persistent context ownership, safe signaling on client loss, fixed buffer
-quotas and a module hold spanning the worker and event lifetimes.
-
-The disk-loaded v3 context lifecycle passed normal close, capacity refusal and
-orphan expunge. The private worker also recovered passive mailbox events and
-retained queue slots after client exit. A real module open spans the worker
-and its DOS exit handoff. Backend submission and remaining vectors are still
-pending. [Native module evidence](research/evidence/e3-module/README.md)
-
-The experimental v3 vectors now submit copied ncnn and SNN requests to
-context workers, cancel, poll, drain and acknowledge completions, and copy
-results. The hosted client verified numerical parity, adaptive FIFO,
-backpressure and shutdown. The instrumented binary verified allocation
-rollback. The disk orphan test confirmed final expunge after abandoning
-real SNN requests and an acquired event. Ordinary client library opens
-are a separate ownership limitation. [Experimental SDK](../docs/e3-experimental.md)
-
-E3 running cancellation passed during an instrumented real SNN batch after
-its first tick, and production v3 passed the legacy E1 and E2 clients in
-separate boots. [Consolidated evidence and reproduction](research/evidence/e3-backends/README.md).
-ISSUE-0019 remains open. Running ncnn cancellation is now validated with an instrumented real
-forward path. The abnormal case where a client
-also abandons its ordinary Exec library open remains outside the proven
-lifetime guarantee, as does forced removal while holding a native lock.
-
-[E3 final acceptance report](research/2026-12-08-e3-acceptance.md) is ready for owner review.
+[E4 ISSUE-0020](issues/ISSUE-0020.md) is open for runtime research and proposal. Preserve evidence and artifacts in persistent project paths. Experimental SDK evolution awaits owner approval of the E4 strategy.

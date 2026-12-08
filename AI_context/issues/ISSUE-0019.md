@@ -1,6 +1,6 @@
 # ISSUE-0019 — E3 asynchronous execution
 
-Status: implementation authorized. Keep this issue open until owner approval of the delivery.
+Status: closed. E3 accepted by the owner on 2026-12-08, including the documented lifetime and serialization limits.
 
 Introduce bounded async submission and native completion while preserving E1 and E2 synchronous behavior through shared dispatch. Validate Request ownership, cancel races, Session ordering, buffer retention, cooperative shutdown and module expunge on hosted x86_64. Preserve task affinity at public boundaries, serialize backend execution conservatively, and design ahead for iterative partial results. No language model, diffusion runtime, accelerator or agent integration is in E3 scope.
 
@@ -76,4 +76,4 @@ no output exposure after quiescence. Ordinary abandoned opens may keep
 the module resident. Forced removal inside critical regions is outside
 the supported contract. Backend serialization is a conservative E3
 policy. The [final acceptance report](../research/2026-12-08-e3-acceptance.md)
-is ready for owner review. Keep the issue open until approval.
+was approved by the owner. Parallel backend execution is a future opportunity.

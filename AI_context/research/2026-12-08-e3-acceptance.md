@@ -1,6 +1,6 @@
 # E3 acceptance on AROS hosted x86_64
 
-ISSUE-0019 is open for owner review. The experimental v3 module runs the
+The owner accepted E3 and closed ISSUE-0019 on 2026-12-08. The experimental v3 module runs the
 ncnn and native C SNN backends through the common Request dispatcher.
 The [SDK contract](../../docs/e3-experimental.md) describes the client side.
 

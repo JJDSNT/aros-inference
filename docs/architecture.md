@@ -24,7 +24,7 @@ Pestinha is a candidate reference application for the adaptive mode. Its reporte
 
 ## E3 asynchronous execution
 
-The [E3 proposal](e3-async-proposal.md) describes shared request dispatch, session ordering, asynchronous buffer ownership, native events and guarded module shutdown. The experimental contract awaits review.
+The approved [E3 experimental contract](e3-experimental.md) implements shared dispatch, per-session FIFO, bounded workers and copied async buffers, with Exec notifications and a single terminal event after quiescence. Module references protect workers through final cleanup. Ordinary client opens remain application-owned, and forced task removal in critical regions is unsupported. Kernels currently share a library execution gate. Backend parallelism remains a future capability subject to runtime and ownership validation.
 
 ## Contracts to investigate
 - Capability negotiation: operator graphs versus programmable kernels, formats, precision, memory domains, queue limits and optional features.
