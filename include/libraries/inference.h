@@ -6,6 +6,7 @@
 
 #define INF_EXPERIMENTAL_VERSION 1
 #define INF_E2_VERSION 2
+#define INF_E3_VERSION 3
 #define INF_BACKEND_AUTO 0xffffffffUL
 #define INF_BACKEND_SNN_CPU 2
 #define INF_FORMAT_LIF_BINARY64 2
@@ -39,6 +40,7 @@
 
 struct InfModel;
 struct InfSession;
+struct InfContext;
 
 struct InfTensorInfo {
     ULONG element;

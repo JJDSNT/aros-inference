@@ -31,3 +31,9 @@ passed terminal publication, GetMsg/ReplyMsg, and retention until receipt.
 Both ports targeted a live test owner. The disk library still requires
 persistent context ownership, safe signaling on client loss, fixed buffer
 quotas and a module hold spanning the worker and event lifetimes.
+
+The disk-loaded v3 context lifecycle passed normal close, capacity refusal and
+orphan expunge. The private worker also recovered passive mailbox events and
+retained queue slots after client exit. A real module open spans the worker
+and its DOS exit handoff. Backend submission and remaining vectors are still
+pending. [Native module evidence](research/evidence/e3-module/README.md)

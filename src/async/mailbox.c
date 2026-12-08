@@ -1,8 +1,10 @@
+#include <string.h>
 #include <proto/exec.h>
 #include "mailbox.h"
 
 bool inf_mailbox_open(InfMailbox *mailbox)
 {
+    mailbox->passive = false;
     mailbox->events = CreateMsgPort();
     if (!mailbox->events)
         return false;
@@ -15,10 +17,29 @@ bool inf_mailbox_open(InfMailbox *mailbox)
     return true;
 }
 
+static void init_passive(struct MsgPort *port)
+{
+    memset(port, 0, sizeof(*port));
+    port->mp_Node.ln_Type = NT_MSGPORT;
+    port->mp_Flags = PA_IGNORE;
+    NewMinList((struct MinList *)&port->mp_MsgList);
+}
+
+void inf_mailbox_open_passive(InfMailbox *mailbox)
+{
+    init_passive(&mailbox->passive_events);
+    init_passive(&mailbox->passive_receipts);
+    mailbox->events = &mailbox->passive_events;
+    mailbox->receipts = &mailbox->passive_receipts;
+    mailbox->passive = true;
+}
+
 void inf_mailbox_close(InfMailbox *mailbox)
 {
-    DeleteMsgPort(mailbox->receipts);
-    DeleteMsgPort(mailbox->events);
+    if (!mailbox->passive) {
+        DeleteMsgPort(mailbox->receipts);
+        DeleteMsgPort(mailbox->events);
+    }
     mailbox->receipts = NULL;
     mailbox->events = NULL;
 }

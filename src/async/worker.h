@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 struct Process;
+struct Library;
 
 typedef struct InfWorker {
     struct SignalSemaphore gate;
@@ -16,10 +17,17 @@ typedef struct InfWorker {
     struct Task *owner;
     struct Process *process;
     ULONG child_id;
+    ULONG owner_id;
     bool stopping;
     /* Execute outside gate. Notify with gate held after terminal arbitration. */
     void (*execute)(struct InfWorker *, InfQueueEntry *);
     void (*terminal)(struct InfWorker *, InfQueueEntry *);
+    /* Optional abandonment recovery after the backend and queue are quiescent. */
+    void (*orphaned)(struct InfWorker *);
+    /* In this mode the exit callback can dispose of the worker storage. */
+    void (*stopped)(struct InfWorker *);
+    void (*dos_exit)(IPTR, IPTR);
+    IPTR exit_data;
 } InfWorker;
 
 /* Storage survives until the owner has joined. Caller retains the module. */

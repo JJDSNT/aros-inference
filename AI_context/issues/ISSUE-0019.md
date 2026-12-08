@@ -52,3 +52,11 @@ passed reservation through reply, then reclaimed the terminal slot. Port
 registration and destruction were exercised with a live owner. The
 unexpected-death case must be addressed before using this signaled port
 design in the disk library.
+
+The [native module checkpoint](../research/evidence/e3-module/README.md)
+adds the experimental v3 context lifecycle and validates worker-held module
+opens through final expunge. A private passive mailbox probe recovered two
+requests after the client exited, including an event checked out by the
+client. Next bind copied inputs and results to context submissions and
+exercise real backends. Track abnormal ordinary library opens separately
+from the worker's own module reference.

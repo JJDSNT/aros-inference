@@ -4,18 +4,40 @@
 #include <proto/exec.h>
 #include "worker.h"
 
+static void stop_locked(InfWorker *worker)
+{
+    worker->stopping = true;
+    for (unsigned i = 0; i < INF_QUEUE_SLOTS; ++i) {
+        InfQueueEntry *entry = &worker->queue.entries[i];
+        if (inf_queue_cancel(&worker->queue, entry))
+            worker->terminal(worker, entry);
+    }
+}
+
 static LONG worker_entry(void)
 {
     InfWorker *worker = FindTask(NULL)->tc_UserData;
     for (;;) {
         ObtainSemaphore(&worker->gate);
+        const bool abandoned = worker->orphaned &&
+            FindTaskByPID(worker->owner_id) != worker->owner;
+        if (abandoned && !worker->stopping)
+            stop_locked(worker);
         InfQueueEntry *entry = inf_queue_take(&worker->queue);
         const bool stopping = worker->stopping;
         ReleaseSemaphore(&worker->gate);
         if (!entry) {
-            if (stopping)
+            if (stopping) {
+                if (abandoned)
+                    worker->orphaned(worker);
+                else if (worker->stopped)
+                    worker->stopped(worker);
                 return 0;
-            Wait(SIGBREAKF_CTRL_F);
+            }
+            if (worker->orphaned)
+                Delay(2);
+            else
+                Wait(SIGBREAKF_CTRL_F);
             continue;
         }
 
@@ -34,8 +56,12 @@ bool inf_worker_start(InfWorker *worker)
     worker->owner = FindTask(NULL);
     if (!GetETask(worker->owner))
         return false;
+    worker->owner_id = GetETaskID(worker->owner);
+    if (!worker->owner_id)
+        return false;
     worker->process = CreateNewProcTags(
         NP_Entry, (IPTR)worker_entry, NP_UserData, (IPTR)worker,
+        NP_ExitCode, (IPTR)worker->dos_exit, NP_ExitData, worker->exit_data,
         NP_NotifyOnDeath, (IPTR)TRUE, NP_Name, (IPTR)"inference-worker",
         NP_StackSize, (IPTR)65536, NP_CopyVars, (IPTR)FALSE,
         NP_CloseInput, (IPTR)FALSE, NP_CloseOutput, (IPTR)FALSE, TAG_DONE);
@@ -56,12 +82,7 @@ void inf_worker_stop(InfWorker *worker)
 {
     ObtainSemaphore(&worker->gate);
     if (!worker->stopping) {
-        worker->stopping = true;
-        for (unsigned i = 0; i < INF_QUEUE_SLOTS; ++i) {
-            InfQueueEntry *entry = &worker->queue.entries[i];
-            if (inf_queue_cancel(&worker->queue, entry))
-                worker->terminal(worker, entry);
-        }
+        stop_locked(worker);
         Signal(&worker->process->pr_Task, SIGBREAKF_CTRL_F);
     }
     ReleaseSemaphore(&worker->gate);

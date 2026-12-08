@@ -102,8 +102,13 @@ for part in lif artifact; do
     "$compiler-gcc" -std=c11 -O2 -ffp-contract=off $flags -I"$dev/include" \
         -c "$root/src/snn/$part.c" -o "$output/$part.o"
 done
+for part in requests worker mailbox context; do
+    "$compiler-gcc" -std=gnu11 -O2 $flags -I"$sdk/include" -I"$dev/include" \
+        -c "$root/src/async/$part.c" -o "$output/$part.o"
+done
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference$suffix.o" \
     "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \
+    "$output/requests.o" "$output/worker.o" "$output/mailbox.o" "$output/context.o" \
     "$output/backend/src/libncnn.a" "$dev/lib/libautoinit.a" \
     "-Wl,-Map,$output/inference$suffix.map" -o "$stage/Libs/inference.library"
 "$compiler-gcc" -std=gnu11 -O2 "$@" -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \

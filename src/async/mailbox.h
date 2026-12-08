@@ -18,11 +18,16 @@ typedef struct {
 typedef struct {
     struct MsgPort *events;
     struct MsgPort *receipts;
+    struct MsgPort passive_events;
+    struct MsgPort passive_receipts;
+    bool passive;
     InfTerminalMessage envelopes[INF_QUEUE_SLOTS];
 } InfMailbox;
 
 /* The owner creates and destroys the ports. Keep both valid through drain. */
 bool inf_mailbox_open(InfMailbox *mailbox);
+/* Passive ports are owned by the context and carry no task or signal bit. */
+void inf_mailbox_open_passive(InfMailbox *mailbox);
 void inf_mailbox_close(InfMailbox *mailbox);
 /* Call once per terminal transition with the scheduler lock held. */
 void inf_mailbox_publish(InfMailbox *mailbox, const InfQueueEntry *entry);
