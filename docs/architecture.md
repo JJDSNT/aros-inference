@@ -22,6 +22,10 @@ Prefer C for new native components, including an eventual sparse SNN/LIF backend
 
 Pestinha is a candidate reference application for the adaptive mode. Its reported Brain/LIFBrain boundary connects sensory stimulation, time advancement, motor output and persistence. The [post-E1 reference traces](../AI_context/research/2026-12-07-pestinha-snn.md) support a sparse C backend independent of ncnn. Custom ncnn operators remain a comparison point, and neuromorphic architectures remain Compute references. Adaptive execution is an optional backend capability. E1 introduces no ABI elements for it. See [ISSUE-0015](../AI_context/issues/ISSUE-0015.md).
 
+## E3 asynchronous execution
+
+The [E3 proposal](e3-async-proposal.md) describes shared request dispatch, session ordering, asynchronous buffer ownership, native events and guarded module shutdown. The experimental contract awaits review.
+
 ## Contracts to investigate
 - Capability negotiation: operator graphs versus programmable kernels, formats, precision, memory domains, queue limits and optional features.
 - Ownership: explicit context, buffer and job lifetimes; alignment, DMA mapping, cache coherence, address width, overflow and quotas.

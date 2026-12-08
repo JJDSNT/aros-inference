@@ -41,13 +41,14 @@ E1 and E2 are complete. Later milestones remain proposals unless marked complete
 | 0015 | Pestinha and adaptive execution | Pinned SNN references and a proposal for a second CPU backend in C |
 | 0016 | AROS C++ exception regression | Independent upstream contribution candidate for loaded-module unwind behavior |
 | 0017 | AROS libstdc++ exception pool | Independent upstream contribution candidate for opt-in expunge cleanup |
-| 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation |
+| 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
+| 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
 ## Post-E1 priorities
 
-E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. The next delivery is E3 asynchronous execution, starting with contract research.
+E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. The next delivery is E3 asynchronous execution, starting with [contract review](e3-async-proposal.md).
 
 ## Post-E1 generative evolution
 Evaluate language, image, audio and video generation as optional backend capabilities. Start with iterative execution/progress/cancellation PoCs before a full diffusion runtime port. Track under 0002/0005 initially; split implementation issues only after evidence. E1 scope unchanged.

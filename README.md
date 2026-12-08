@@ -35,6 +35,7 @@ E1 and E2 are complete and approved on hosted x86_64 AROS. E2 provides the nativ
 - [Build and validate E1](docs/build-e1.md)
 - [E1 implementation and acceptance report](AI_context/research/2026-12-07-e1-implementation.md)
 - [Build and validate experimental E2](docs/build-e2.md)
+- [E3 asynchronous execution proposal](docs/e3-async-proposal.md)
 - [Post-E1 priorities for review](docs/post-e1-priorities.md)
 - [Experimental benches](docs/test-benches.md)
 - [Current state](AI_context/current_state.md)
