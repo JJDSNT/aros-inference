@@ -25,3 +25,9 @@ The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pin
 E4 acquired the approved GGUF and verified its LFS digest. The standalone benchmark records prompt token IDs, greedy continuation and logit samples, memory snapshots, timing and session isolation. Run the pinned host baseline before building for AROS.
 
 Owner-approved roadmap extension: optional E7 inference services and API interoperability, outside the current E4 implementation scope. A standalone server may follow E4 acceptance independently of E5/E6; native inference.library remains protocol-independent. See [E7 roadmap](../docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). No E7 implementation or release is authorized by this documentation update.
+
+The E4 host reference passed with the pinned llama.cpp and SmolLM2 GGUF.
+Sixteen greedy tokens and 32 sampled logits are archived. Two contexts
+shared one Model and replayed the first trajectory with exact in-run
+parity while interleaving the second. Cross-build is in progress.
+[Host evidence and metrics](research/evidence/e4-host/README.md)

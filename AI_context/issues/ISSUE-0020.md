@@ -12,3 +12,7 @@ implementation strategy for owner approval.
 [Runtime audit and SDK probe](../research/2026-12-08-e4-runtime-audit.md) · [E4 proposal for approval](../../docs/e4-language-proposal.md)
 
 The pinned SmolLM2-135M-Instruct Q4_K_M download matched the published SHA-256. The standalone probe and comparison scripts are versioned. The host build and native portability work are in progress.
+
+The [host reference](../research/evidence/e4-host/README.md) passed the
+first gate. Use the stored 16 tokens, byte pieces and 32 logits for the
+standalone hosted comparison. Proceed with the static CPU cross-build.
