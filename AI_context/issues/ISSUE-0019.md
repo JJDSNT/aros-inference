@@ -26,8 +26,9 @@ ASAN_OPTIONS=detect_leaks=0 .e3-work/host/requests
 The [archived probe](../research/evidence/e3-dispatch-probe/README.md) built
 successfully. The standalone ncnn client completed with reference parity.
 The nested ncnn invocation during SNN coexistence faulted in Exec_43_RemHead.
-The runner stopped at the first fault. The probe is inactive pending diagnosis.
-Keep the existing synchronous adapter active while developing the transport.
+The runner stopped at the first fault. The original E2 binary reproduces the fault in the joint run. Both versions
+pass coexistence in a separate boot. The common dispatcher is now active.
+[Controls and reproduction](../research/evidence/e3-dispatch-control/README.md)
 
 The worker policy under consideration is one bounded worker per opted-in
 context, serving several sessions. That shares the stack across sessions,

@@ -16,10 +16,6 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 
 [E3 ISSUE-0019](issues/ISSUE-0019.md) is open for implementation following approval of the [experimental contract](../docs/e3-async-proposal.md). The [hosted Exec preflight](research/2026-12-07-e3-async-research.md) passed its message, cancellation signal and child-reap sequence. The private C scheduler now has host coverage for admission, FIFO, cancellation arbitration and receipt retention. Next, integrate common backend dispatch, the Exec worker and event transport, and validate disk-library lifetime. Work artifacts belong in ignored `.e3-work/`.
 
-The [E3 common-dispatch probe](research/evidence/e3-dispatch-probe/README.md)
-cross-built and passed standalone E1 logits, then the nested ncnn invocation
-during SNN coexistence faulted in Exec_43_RemHead. The runner stopped. The
-probe patch and logs are archived for diagnosis. The shipped E2 path remains
-active. Preserve the first failure and isolate nested client lifecycle before
-reintroducing the dispatch change. E3 workers, public vectors and joined
-shutdown remain pending.
+The original E2 binary reproduced the joint-run `Exec_43_RemHead` trap under the same conditions as the common-dispatch probe. Both variants pass isolated SNN coexistence. The common dispatcher is integrated with unchanged vectors and native E1/E2 parity. Use the runner's `--snn-only` option for a separate coexistence boot. The AROS fault involves the DOS process message list and its initiating write remains unidentified. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
+
+Next, connect context workers to the private queue. Keep cancellation and publication under scheduler synchronization separate from backend execution. Native completion, vectors, client-death handling and expunge tests are pending.

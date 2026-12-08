@@ -1,0 +1,20 @@
+[Bootstrap] RAM memory block allocated: 0x40759000 - 0x50759000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x4025b000...
+[KRN] Protecting host process stack (0x00007ffd134047d0 - 0x00007ffd1340e7d0)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+[KRN] Trap signal 11, SysBase 000000004175b900, KernelBase 000000004175cfb8
+    RSP=0000000041afbdf8  RBP=0000000041afbe10  RIP=00000000402684e3
+    RAX=0000000000000000  RBX=000000004175b900  RCX=00000000419c6e20  RDX=00000000419c3a50
+    RDI=000000004199bad0  RSI=000000004175b900  RFLAGS=0000000000010256
+    R8 =000000000000000e  R9 =0000000000000000  R10=0000000000000001  R11=00000000419c7240
+    R12=000000004199baa0  R13=000000004199baa0  R14=00000000419c6d68  R15=00000000419c6d68
+[UserAlert] Program failed
+Task : 0x000000004199B970 - C:inferencetest
+Error: 0x80000002 - Hardware bus fault/address error
+PC   : 0x00000000402684E3
+Module kernel Segment 1 .text (0x000000004025B000) Offset 0x000000000000D4E3
+Function Exec_43_RemHead (0x00000000402684E0) Offset 0x0000000000000003
+Wait for disk activity to finish.
+[Exec] Task 0x000000004199b970 'C:inferencetest' crashed: alert 80000002 at 0x00000000402684e3. No requester possible, task suspended.

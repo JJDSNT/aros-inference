@@ -502,6 +502,96 @@ extern "C" LONG InfReleaseSession(InfSession *session)
     return INF_OK;
 }
 
+namespace {
+
+// The synchronous entry points borrow bindings for the duration of this call.
+// A queued caller will supply its own copied bindings to the same adapter.
+struct PreparedRequest {
+    InfRequest operation;
+    ULONG allocation_failure;
+    bool temporal;
+};
+
+LONG validate_bindings(InfSession *session, const PreparedRequest &prepared)
+{
+    const InfRequest &request = prepared.operation;
+    if (!prepared.temporal) {
+        if (!(session->model->backend->info.capabilities & INF_CAP_EVALUATE))
+            return INF_UNSUPPORTED;
+        if (!request.input || !request.output ||
+            !matching_tensor(*request.input, input_info) ||
+            !matching_tensor(*request.output, output_info) ||
+            ranges_overlap(*request.input, *request.output))
+            return INF_INVALID;
+        return INF_OK;
+    }
+    if (!session->lif)
+        return INF_UNSUPPORTED;
+    ULONG ticks = request.ticks;
+    bool reward = (request.flags & INF_REQUEST_REWARD) != 0;
+    auto *input = request.input;
+    auto *output = request.output;
+    const InfTensorInfo in = tensor_info(*session->model, INF_INPUT);
+    const InfTensorInfo out = tensor_info(*session->model, INF_OUTPUT);
+    LifView view;
+    lif_view(session->lif, &view);
+    if (!ticks || ticks > LIF_MAX_TICKS || UINT64_MAX - view.tick < ticks ||
+        (request.flags & ~INF_REQUEST_REWARD) || !input || !output ||
+        !matching_tensor(*input, in) || !matching_tensor(*output, out) ||
+        ranges_overlap(*input, *output) ||
+        (reward && (!(request.reward >= -1 && request.reward <= 1) ||
+                    !(request.learning_rate >= 0 && request.learning_rate <= 1))))
+        return INF_INVALID;
+    return INF_OK;
+}
+
+LONG advance(InfSession *session, const InfRequest &request)
+{
+    const ULONG ticks = request.ticks;
+    const bool reward = (request.flags & INF_REQUEST_REWARD) != 0;
+    const InfTensorInfo in = tensor_info(*session->model, INF_INPUT);
+    const InfTensorInfo out = tensor_info(*session->model, INF_OUTPUT);
+    LifView view;
+    const double value = request.reward, rate = request.learning_rate;
+    if (lif_set_input(session->lif, static_cast<const double *>(request.input->data),
+                      in.dimensions[0]) != LIF_OK)
+        return INF_INVALID;
+    // The session has no pending ticks at this boundary. All request parameters
+    // are validated above, and this path does not allocate.
+    for (ULONG i = 0; i < ticks; ++i)
+        lif_tick(session->lif, nullptr, nullptr);
+    lif_publish_rates(session->lif);
+    if (reward)
+        lif_reward(session->lif, value, ticks * LIF_FIXED_TICK_SECONDS, rate);
+    lif_view(session->lif, &view);
+    std::memcpy(request.output->data, view.rates, out.bytes);
+    return INF_OK;
+}
+
+LONG run_prepared(InfSession *session, const PreparedRequest &prepared)
+{
+    LONG status = validate_bindings(session, prepared);
+    if (status != INF_OK)
+        return status;
+    if (session->active)
+        return INF_BUSY;
+
+    session->active = true;
+    try {
+        const InfRequest &request = prepared.operation;
+        status = prepared.temporal ? advance(session, request)
+            : evaluate(*session, *request.input, *request.output, prepared.allocation_failure);
+    } catch (const std::bad_alloc &) {
+        status = INF_NO_MEMORY;
+    } catch (...) {
+        status = INF_EXECUTION_FAILED;
+    }
+    session->active = false;
+    return status;
+}
+
+} // namespace
+
 extern "C" LONG InfExecute(InfSession *session, const InfTensor *input,
                            const InfTensor *output, const TagItem *options)
 {
@@ -513,25 +603,9 @@ extern "C" LONG InfExecute(InfSession *session, const InfTensor *input,
     BackendLock lock;
     if (!session || !owns(session->model))
         return INF_INVALID;
-    if (!(session->model->backend->info.capabilities & INF_CAP_EVALUATE))
-        return INF_UNSUPPORTED;
-    if (!input || !output || !matching_tensor(*input, input_info) ||
-        !matching_tensor(*output, output_info) || ranges_overlap(*input, *output))
-        return INF_INVALID;
-    if (session->active)
-        return INF_BUSY;
-    session->active = true;
-    try {
-        status = evaluate(*session, *input, *output, fail_at);
-    } catch (const std::bad_alloc &) {
-        status = INF_NO_MEMORY;
-    } catch (...) {
-        status = INF_EXECUTION_FAILED;
-    }
-    session->active = false;
-    return status;
+    return run_prepared(session, {{sizeof(InfRequest), 0, 0, input, output, 0, 0},
+                                  fail_at, false});
 }
-
 
 extern "C" LONG InfGetBackendInfo(ULONG index, InfBackendInfo *info)
 {
@@ -548,41 +622,7 @@ extern "C" LONG InfRunRequestA(InfSession *session, const InfRequest *request)
     BackendLock lock;
     if (!session || !owns(session->model) || !request || request->size != sizeof(*request))
         return INF_INVALID;
-    if (!session->lif)
-        return INF_UNSUPPORTED;
-    if (session->active)
-        return INF_BUSY;
-
-    ULONG ticks = request->ticks;
-    bool reward = (request->flags & INF_REQUEST_REWARD) != 0;
-    auto *input = request->input;
-    auto *output = request->output;
-    const InfTensorInfo in = tensor_info(*session->model, INF_INPUT);
-    const InfTensorInfo out = tensor_info(*session->model, INF_OUTPUT);
-    LifView view;
-    lif_view(session->lif, &view);
-    if (!ticks || ticks > LIF_MAX_TICKS || UINT64_MAX - view.tick < ticks ||
-        (request->flags & ~INF_REQUEST_REWARD) || !input || !output ||
-        !matching_tensor(*input, in) || !matching_tensor(*output, out) ||
-        ranges_overlap(*input, *output) ||
-        (reward && (!(request->reward >= -1 && request->reward <= 1) ||
-                    !(request->learning_rate >= 0 && request->learning_rate <= 1))))
-        return INF_INVALID;
-
-    const double value = request->reward, rate = request->learning_rate;
-    if (lif_set_input(session->lif, static_cast<const double *>(input->data),
-                      in.dimensions[0]) != LIF_OK)
-        return INF_INVALID;
-    // The session has no pending ticks at this boundary. All request parameters
-    // are validated above, and this path does not allocate.
-    for (ULONG i = 0; i < ticks; ++i)
-        lif_tick(session->lif, nullptr, nullptr);
-    lif_publish_rates(session->lif);
-    if (reward)
-        lif_reward(session->lif, value, ticks * LIF_FIXED_TICK_SECONDS, rate);
-    lif_view(session->lif, &view);
-    std::memcpy(output->data, view.rates, out.bytes);
-    return INF_OK;
+    return run_prepared(session, {*request, 0, true});
 }
 
 extern "C" LONG InfSessionControlA(InfSession *session, InfSessionControl *control)

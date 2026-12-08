@@ -1,0 +1,33 @@
+PASS disk OpenLibrary version 2
+PASS registry ncnn
+PASS registry SNN
+PASS registry end
+PASS explicit incompatibility
+PASS missing capability
+PASS truncated model
+PASS explicit SNN selection
+PASS automatic SNN selection
+PASS FP64 binding metadata
+PASS two sessions sharing one model
+PASS sessions retain model
+PASS stateless operation rejected
+PASS learned blob size query
+PASS initial learned blob
+PASS invalid request leaves output
+PASS signed recurrent network executes
+PASS independent ncnn client while SNN sessions stay live
+PASS same-seed trajectory and reward after advancement
+PASS adaptive advancement
+PASS reward modifies learned coefficient
+PASS other session learning isolated
+PASS reset
+PASS foreign model identity rejected
+PASS learned import and temporal reset
+PASS learned state survives reset
+PASS release first session
+PASS release second session
+PASS release explicit model
+snn sampled_guest_live_delta=0 after_release_delta=0
+snn ticks=25600 elapsed_us=25435
+baseline rates=7.96808516 1.99202129 1.99202129
+INFERENCE SNN COMPLETE

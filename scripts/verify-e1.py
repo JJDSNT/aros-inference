@@ -99,7 +99,12 @@ def main():
     parser.add_argument("--cycles", type=int, choices=range(1, 6), default=1)
     parser.add_argument("--snn-model", type=Path, help="independent synthetic E2 model")
     parser.add_argument("--guest-dir", type=Path, help="new persistent writable image copy")
+    parser.add_argument("--snn-only", action="store_true",
+                        help="run SNN and its nested ncnn client without a prior E1 lifecycle test")
     args = parser.parse_args()
+    if args.snn_only and not args.snn_model:
+        parser.error("--snn-only requires --snn-model")
+    cycles = 0 if args.snn_only else args.cycles
     if hashlib.sha256(args.weights.read_bytes()).hexdigest() != FIXTURE_SHA256:
         parser.error("weights differ from the pinned reference artifact")
     output = args.output.resolve()
@@ -110,7 +115,7 @@ def main():
         guest = args.guest_dir.resolve()
         guest.mkdir(parents=True)
         subprocess.run(["cp", "-a", "--reflink=auto", f"{args.image}/.", guest], check=True)
-        run(guest, output, args.stage, args.weights, args.cycles, args.snn_model)
+        run(guest, output, args.stage, args.weights, cycles, args.snn_model)
     else:
         with tempfile.TemporaryDirectory(prefix="inference-e1-") as directory:
             guest = Path(directory)
