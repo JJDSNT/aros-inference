@@ -14,6 +14,10 @@ An experimental disk-loadable `inference.library`, CPU backend, SDK declarations
 
 E1 through E3 are complete and approved on hosted x86_64 AROS. E3 adds shared Request dispatch, bounded asynchronous execution and native Exec completion for ncnn and the C SNN/LIF backend. E4 begins with language runtime research. The SDK API and ABI remain experimental.
 
+## Optional inference services
+
+A future optional E7 service layer may expose selected inference capabilities through OpenAI-compatible, Ollama-compatible and Anthropic-compatible HTTP APIs, while keeping the native runtime independent of network protocols. See the [E7 roadmap](docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). This is planned research, not implemented API compatibility.
+
 ## Principles
 
 - Reuse existing AROS graphics, Vulkan, Exec, OOP and HIDD infrastructure where evidence supports it.
