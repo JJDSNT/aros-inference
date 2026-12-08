@@ -70,10 +70,10 @@ observation window. Production v3 completed both independent legacy
 clients in separate boots. Backend execution remains serialized even
 with concurrent context workers. See the [validation report and reproduction](../research/evidence/e3-backends/README.md).
 
-Ordinary Exec opens abandoned by the application are not reclaimed by
-the v3 context. The native orphan test explicitly closes the caller's
-ordinary reference before process exit. Safe recovery for those opens
-would require tracking the identity of ordinary openers while preserving
-legacy CloseLibrary behavior, or an OS-owned lifetime binding. Forced task
-removal during a public vector or while holding an Exec semaphore remains
-unvalidated. Keep the issue open for review of these limits.
+An instrumented real ncnn forward pass verified running cancellation,
+successful computation return and a single canceled terminal event with
+no output exposure after quiescence. Ordinary abandoned opens may keep
+the module resident. Forced removal inside critical regions is outside
+the supported contract. Backend serialization is a conservative E3
+policy. The [final acceptance report](../research/2026-12-08-e3-acceptance.md)
+is ready for owner review. Keep the issue open until approval.

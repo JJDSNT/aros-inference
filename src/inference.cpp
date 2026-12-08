@@ -196,6 +196,11 @@ public:
             live += bytes;
 #ifdef INFERENCE_TEST_ALLOCATIONS
             sample_memory("workspace");
+            if (observe_kernel) {
+                observe_kernel = false;
+                bug("E3 NCNN KERNEL ALLOCATED WORKSPACE\n");
+                Delay(5);
+            }
 #endif
             return pointer;
         }
@@ -225,6 +230,9 @@ public:
                 ncnn::fastFree(slot.pointer);
     }
 
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    bool observe_kernel = false;
+#endif
     bool failed = false;
     bool invalid_free = false;
     size_t live = 0;
@@ -314,8 +322,11 @@ void destroy_session(InfSession *session)
 }
 
 LONG evaluate(InfSession &session, const InfTensor &input, const InfTensor &output,
-              ULONG fail_at)
+              ULONG fail_at, bool asynchronous)
 {
+#ifndef INFERENCE_TEST_ALLOCATIONS
+    (void)asynchronous;
+#endif
     Workspace allocator(fail_at);
     float logits[10];
     {
@@ -331,8 +342,16 @@ LONG evaluate(InfSession &session, const InfTensor &input, const InfTensor &outp
         request.set_blob_allocator(&allocator);
         request.set_workspace_allocator(&allocator);
         ncnn::Mat result;
+#ifdef INFERENCE_TEST_ALLOCATIONS
+        const bool observe = asynchronous && pixels[0] == 0.125f;
+        allocator.observe_kernel = observe;
+#endif
         if (request.input("data", data) || request.extract("logits", result))
             return allocator.failed ? INF_NO_MEMORY : INF_EXECUTION_FAILED;
+#ifdef INFERENCE_TEST_ALLOCATIONS
+        if (observe)
+            bug("E3 NCNN EXTRACTION RETURNED\n");
+#endif
         if (result.dims != 1 || result.w != 10 || result.elemsize != sizeof(float))
             return INF_EXECUTION_FAILED;
         std::memcpy(logits, static_cast<const float *>(result), sizeof(logits));
@@ -627,7 +646,7 @@ LONG run_prepared(InfSession *session, const PreparedRequest &prepared,
     try {
         const InfRequest &request = prepared.operation;
         status = prepared.temporal ? advance(session, request)
-            : evaluate(*session, *request.input, *request.output, prepared.allocation_failure);
+            : evaluate(*session, *request.input, *request.output, prepared.allocation_failure, worker != nullptr);
     } catch (const std::bad_alloc &) {
         status = INF_NO_MEMORY;
     } catch (...) {

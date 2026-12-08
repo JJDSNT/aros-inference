@@ -1,0 +1,14 @@
+[Bootstrap] RAM memory block allocated: 0x41190000 - 0x51190000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x40463000...
+[KRN] Protecting host process stack (0x00007ffd40feb840 - 0x00007ffd40ff5840)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+PASS OpenLibrary inference.library
+PASS prepare model and session
+backend=ncnn-cpu format=mnist12-fp32 rank=4/2
+PASS zero input
+zeros -0.0448560268 0.00779166119 0.0681008175 0.0299937408 -0.126409635 0.14021875 -0.0552849025 -0.0493838154 0.0843220502 -0.0545404144
+PASS ramp input
+ramp -0.274982989 -0.640162706 -0.538081288 1.03082025 -0.662365556 1.0578711 0.226316199 -1.25418866 1.64723289 -0.56765604
+PASS release handles

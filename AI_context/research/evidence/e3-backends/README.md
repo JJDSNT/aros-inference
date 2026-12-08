@@ -46,3 +46,18 @@ and verify pass markers.
 The large fixture and the E2 synthetic topology are original MIT project
 data. Pestinha remains the external behavioral reference for the SNN design.
 Neither its code nor its topology is incorporated in this test.
+
+## ncnn running cancellation
+
+Compile `tests/e3/ncnn_running_cancel.c` against the instrumented staged SDK
+and run it as `C:e3ncnncancel`, without redirecting its stdout, with the
+instrumented library installed. The guest trace
+`ncnn-running-verified.log` places the cancel request after workspace
+allocation inside the forward path, before extraction returns, and before
+the single canceled completion. The client verifies that the CANCELED
+outcome has no result bytes and leaves its destination intact. The
+test-only pause is selected by a valid input pixel value and is absent in
+the production build.
+
+The final production module also passed the targeted standalone ncnn parity
+check. The log is in `final-production-ncnn.log`.

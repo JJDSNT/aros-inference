@@ -37,13 +37,16 @@ with one CPU and the non-SMP Exec ABI. The interface remains experimental.
   references cover the DOS exit handoff independently.
 
 Independent contexts can have work admitted and picked up by different
-tasks. Both adapters currently share the existing backend execution
-semaphore. Cancellation, polling and completion management use a separate
-scheduler gate. The worker polls on idle, currently every two DOS ticks,
+tasks. Both adapters share a backend execution semaphore as a conservative
+library policy for E3. Future parallel execution requires its own validation.
+Cancellation, polling and completion management use a separate scheduler gate. The worker polls on idle, currently every two DOS ticks,
 so admission-to-execution latency can include that interval.
 
 When a context owner exits, the worker quiesces, reclaims its copied
 buffers and events, and reaps Model and Session handles of that task when
-they are no longer pinned. Ordinary application OpenLibrary references
-remain subject to Exec ownership. Forced task removal during a public
-vector or while the task holds a native semaphore remains unverified.
+they are no longer pinned. Applications pair their ordinary
+`OpenLibrary` and `CloseLibrary` references. Abandoned ordinary opens may
+keep the module resident. Forced task removal during a public vector or
+while the task owns a native semaphore is unsupported. The library retains
+its module reference if it cannot establish safe shutdown.
+[Acceptance and source audit](../AI_context/research/2026-12-08-e3-acceptance.md)
