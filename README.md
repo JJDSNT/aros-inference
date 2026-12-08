@@ -1,10 +1,12 @@
 # AROS Inference
 
-A native, multi-backend neural inference runtime for AROS, designed to support heterogeneous computing across CPUs, GPUs, NPUs, TPUs, FPGAs, and virtual accelerators.
+A native, multi-backend, multimodal neural inference runtime for AROS, designed to support heterogeneous computing across CPUs, GPUs, NPUs, TPUs, FPGAs, and virtual accelerators.
 
-The project investigates CPU, GPU, NPU, TPU, FPGA and virtual accelerators, separating general compute infrastructure from model execution. It is independent of aros-agents and aros-mcp, while allowing future integration.
+The project aims to support conventional, stateful, adaptive, and generative neural inference across text, images, speech, audio, music, and video, including multimodal models.
 
-The production target is the inference layer (`inference.library`). The compute layer is explicitly limited to research, reference architecture and bounded PoCs; a production compute subsystem is out of scope.
+It separates general compute infrastructure from model execution and remains independent of aros-agents and aros-mcp, while allowing future integration.
+
+The production target is the inference layer (`inference.library`). The compute layer is explicitly limited to research, reference architecture, and bounded PoCs; a production compute subsystem is out of scope.
 
 ## First functional delivery (E1)
 
