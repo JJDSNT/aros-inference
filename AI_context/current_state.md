@@ -19,3 +19,9 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 The original E2 binary reproduced the joint-run `Exec_43_RemHead` trap under the same conditions as the common-dispatch probe. Both variants pass isolated SNN coexistence. The common dispatcher is integrated with unchanged vectors and native E1/E2 parity. Use the runner's `--snn-only` option for a separate coexistence boot. The AROS fault involves the DOS process message list and its initiating write remains unidentified. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
 
 Next, connect context workers to the private queue. Keep cancellation and publication under scheduler synchronization separate from backend execution. Native completion, vectors, client-death handling and expunge tests are pending.
+
+The [private native worker probe](research/evidence/e3-worker/README.md)
+passed cancellation during synthetic computation and confirmed child reap on
+hosted x86_64. The backend adapter will run outside the scheduler gate.
+Library integration, actual backend cancellation boundaries, Message Port
+receipts and unexpected client death remain pending.

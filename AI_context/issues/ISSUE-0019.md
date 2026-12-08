@@ -39,3 +39,10 @@ calls. A client-owned signaled port requires a demonstrated client-death
 protocol. Evaluate a library-owned polling mailbox as a safe transport for
 that case, and prove worker termination and final module-reference ownership
 before enabling delayed expunge with live requests.
+
+The [private native worker probe](../research/evidence/e3-worker/README.md)
+connected an Exec child process and the private scheduler. A separate task
+canceled a CPU-bound synthetic operation while execution held no scheduler
+lock. Terminal cancellation, resource acknowledgment and child reap passed.
+Next integrate the worker into inference.library with a module hold, copied
+backend bindings, and the Message Port completion transport.

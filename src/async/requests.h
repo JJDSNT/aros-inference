@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* All accesses, including reads, require the surrounding scheduler lock. */
 enum { INF_QUEUE_SLOTS = 32 };
 typedef enum {
@@ -49,5 +53,9 @@ bool inf_queue_finish(InfQueueEntry *entry);
 /* True only when the transport may destroy the associated storage. */
 bool inf_queue_ack(InfQueue *queue, InfQueueEntry *entry);
 bool inf_queue_release(InfQueue *queue, InfQueueEntry *entry);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
