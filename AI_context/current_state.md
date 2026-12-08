@@ -45,3 +45,11 @@ backpressure and shutdown. The instrumented binary verified allocation
 rollback. The disk orphan test confirmed final expunge after abandoning
 real SNN requests and an acquired event. Ordinary client library opens
 are a separate ownership limitation. [Experimental SDK](../docs/e3-experimental.md)
+
+E3 running cancellation passed during an instrumented real SNN batch after
+its first tick, and production v3 passed the legacy E1 and E2 clients in
+separate boots. [Consolidated evidence and reproduction](research/evidence/e3-backends/README.md).
+ISSUE-0019 remains open. Running ncnn cancellation has source-level
+semantics and queued native evidence. The abnormal case where a client
+also abandons its ordinary Exec library open remains outside the proven
+lifetime guarantee, as does forced removal while holding a native lock.

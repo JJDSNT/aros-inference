@@ -281,6 +281,8 @@ static void snapshot(struct InfContext *context, const InfQueueEntry *entry,
     result->phase = entry->phase;
     result->flags = entry->cancel_requested ? INF_ASYNC_CANCEL_REQUESTED : 0;
     result->status = !done ? INF_BUSY : entry->canceled ? INF_CANCELED : work->status;
+    if (!done && entry->effects_started)
+        result->flags |= INF_ASYNC_EFFECTS_STARTED;
     if (done && result->status == INF_OK && entry->effects_started)
         result->flags |= INF_ASYNC_EFFECTS_COMMITTED;
     result->result_bytes = result->status == INF_OK ? work->output.capacity : 0;

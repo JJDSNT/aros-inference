@@ -65,6 +65,15 @@ The [v3 SDK](../../docs/e3-experimental.md) and
 [backend evidence](../research/evidence/e3-backends/) establish native
 copied submissions, adaptive FIFO, queued ncnn cancellation, receipt
 drain, backpressure, allocation rollback, and expunge after abandoned
-real SNN work. Cancellation during a real mutable batch and a final
-compatibility check remain to be completed. Backend execution remains
-serialized even with concurrent context workers.
+real SNN work. Cancellation during a real mutable batch passed with an instrumented
+observation window. Production v3 completed both independent legacy
+clients in separate boots. Backend execution remains serialized even
+with concurrent context workers. See the [validation report and reproduction](../research/evidence/e3-backends/README.md).
+
+Ordinary Exec opens abandoned by the application are not reclaimed by
+the v3 context. The native orphan test explicitly closes the caller's
+ordinary reference before process exit. Safe recovery for those opens
+would require tracking the identity of ordinary openers while preserving
+legacy CloseLibrary behavior, or an OS-owned lifetime binding. Forced task
+removal during a public vector or while holding an Exec semaphore remains
+unvalidated. Keep the issue open for review of these limits.

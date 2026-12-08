@@ -9,6 +9,7 @@ extern "C" {
 #include <libraries/inference.h>
 #ifdef INFERENCE_TEST_ALLOCATIONS
 #include <aros/debug.h>
+#include <proto/dos.h>
 #endif
 #include <proto/exec.h>
 #include <utility/tagitem.h>
@@ -587,8 +588,16 @@ LONG advance(InfSession *session, const InfRequest &request)
         return INF_INVALID;
     // The session has no pending ticks at this boundary. All request parameters
     // are validated above, and this path does not allocate.
-    for (ULONG i = 0; i < ticks; ++i)
+    for (ULONG i = 0; i < ticks; ++i) {
         lif_tick(session->lif, nullptr, nullptr);
+#ifdef INFERENCE_TEST_ALLOCATIONS
+        // Give the client a deterministic observation window inside the large
+        // cancellation fixture after its first real state mutation.
+        if (i == 0 && ticks == LIF_MAX_TICKS &&
+            static_cast<const LifModel *>(session->model->data)->edge_count == 65536)
+            Delay(5);
+#endif
+    }
     lif_publish_rates(session->lif);
     if (reward)
         lif_reward(session->lif, value, ticks * LIF_FIXED_TICK_SECONDS, rate);

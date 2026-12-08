@@ -48,7 +48,7 @@ Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; us
 
 ## Post-E1 priorities
 
-E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. The next delivery is E3 asynchronous execution, starting with [contract review](e3-async-proposal.md).
+E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. E3 asynchronous execution is implemented as [experimental SDK v3](e3-experimental.md) on hosted x86_64. ISSUE-0019 remains open for review of the evidence and remaining lifetime limitations.
 
 ## Post-E1 generative evolution
 Evaluate language, image, audio and video generation as optional backend capabilities. Start with iterative execution/progress/cancellation PoCs before a full diffusion runtime port. Track under 0002/0005 initially; split implementation issues only after evidence. E1 scope unchanged.

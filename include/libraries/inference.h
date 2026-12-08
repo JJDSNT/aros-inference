@@ -47,6 +47,7 @@
 #define INF_ASYNC_TERMINAL 3
 #define INF_ASYNC_CANCEL_REQUESTED 1
 #define INF_ASYNC_EFFECTS_COMMITTED 2
+#define INF_ASYNC_EFFECTS_STARTED 4
 
 struct InfRequestID {
     UQUAD generation;

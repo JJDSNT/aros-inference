@@ -1,6 +1,6 @@
 # Build and verify E2
 
-Use the pinned hosted x86_64 AROS SDK, GCC source and ncnn archive from [E1](build-e1.md). The current tree stages library v2 and two independent clients. The earlier vector positions and E1 version requirement remain available. The new vectors are experimental.
+Use the pinned hosted x86_64 AROS SDK, GCC source and ncnn archive from [E1](build-e1.md). The current tree stages the latest experimental library and two independent E1/E2 clients. The E1 and E2 version requirements and vector positions remain available.
 
 Keep the build, guest copy and acquired inputs in ignored `.e2-work/`. The repository holds generators, code, checksums and evidence. It excludes third-party archives, model weights, SDK binaries, generated tapes and copied AROS images.
 
@@ -12,10 +12,10 @@ scripts/build-e1.sh .e2-work/inputs/ncnn-20250503.tar.gz /path/x86_64-aros \
   /path/bin/linux-x86_64 .e2-work/build
 python3 scripts/verify-e1.py /path/bin/linux-x86_64/AROS .e2-work/build/stage \
   .e2-work/inputs/mnist.bin .e2-work/native-evidence \
-  --snn-model .e2-work/inputs/synthetic.lif --guest-dir .e2-work/guest
+  --snn-model .e2-work/inputs/synthetic.lif --guest-dir .e2-work/guest --snn-only
 ```
 
-Use new guest and evidence-directory names for a new run. The runner copies the image rather than editing the SDK installation. It loads both clients from disk in one guest boot and compares E1 logits against the existing independent fixture. The SNN client uses the original MIT synthetic topology, has no Pestinha dependencies, and checks capability matching, allocation-free advances, reward, reset and learned-only blob behavior. While SNN sessions are live it invokes the independent ncnn CLI and the runner compares its logits separately. The external Pestinha project is credited for the behavioral reference used in the autonomous host trajectory tests, which are reproducible independently of the guest. [Host validation](../tests/e2/README.md)
+Use new guest and evidence-directory names for a new run. The runner copies the image rather than editing the SDK installation. With `--snn-only`, the runner loads both clients from disk during the coexistence test and compares the nested ncnn logits against the existing independent fixture. Use a separate boot for the standalone E1 lifecycle test. The historical combined sequence can fault on this image. [Hosted control evidence](../AI_context/research/evidence/e3-dispatch-control/README.md) The SNN client uses the original MIT synthetic topology, has no Pestinha dependencies, and checks capability matching, allocation-free advances, reward, reset and learned-only blob behavior. While SNN sessions are live it invokes the independent ncnn CLI and the runner compares its logits separately. The external Pestinha project is credited for the behavioral reference used in the autonomous host trajectory tests, which are reproducible independently of the guest. [Host validation](../tests/e2/README.md)
 
 ## Experimental artifact and persistence encoding
 
