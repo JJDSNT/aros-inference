@@ -42,7 +42,8 @@ def run(guest, output, stage, weights, cycles, snn_model=None):
         shutil.copy2(stage / "C/snntest", guest / "C")
         shutil.copy2(snn_model, guest / "e2-model.lif")
         (guest / "e2-snn.log").unlink(missing_ok=True)
-        commands.append("C:snntest >SYS:e2-snn.log SYS:e2-model.lif")
+        (guest / "e2-coexist.log").unlink(missing_ok=True)
+        commands.append("C:snntest >SYS:e2-snn.log SYS:e2-model.lif --coexist")
     commands.append("C:Shutdown")
     (guest / "S/Startup-Sequence").write_text("\n".join(commands) + "\n")
 
@@ -67,7 +68,7 @@ def run(guest, output, stage, weights, cycles, snn_model=None):
         finally:
             if process.poll() is None:
                 stop(process)
-            for name in names + (["e2-snn.log"] if snn_model else []):
+            for name in names + (["e2-snn.log", "e2-coexist.log"] if snn_model else []):
                 if (guest / name).exists():
                     shutil.copy2(guest / name, output / name)
     if process.returncode or CRASH.search(bootstrap.read_text(errors="replace")):
@@ -84,7 +85,7 @@ def run(guest, output, stage, weights, cycles, snn_model=None):
         subprocess.run(
             [sys.executable, EVIDENCE / "e1-probe/compare.py",
              EVIDENCE / "e1-2026-12-07/mnist-reference.log",
-             *(output / name for name in names)],
+             *(output / name for name in names + (["e2-coexist.log"] if snn_model else []))],
             stdout=log, stderr=subprocess.STDOUT, check=True,
         )
 

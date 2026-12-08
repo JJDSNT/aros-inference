@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <string.h>
+#include <devices/timer.h>
+#include <proto/dos.h>
 #include <proto/exec.h>
+#include <proto/timer.h>
 #include <proto/inference.h>
 
 static int require(int pass, const char *name)
@@ -11,6 +14,13 @@ static int require(int pass, const char *name)
 }
 #define CHECK(expr, label) do { if (!require((expr), (label))) goto done; } while (0)
 
+static UQUAD microseconds(struct Device *TimerBase)
+{
+    struct timeval now;
+    GetSysTime(&now);
+    return (UQUAD)now.tv_secs * 1000000 + now.tv_micro;
+}
+
 int main(int argc, char **argv)
 {
     unsigned char model_bytes[512], initial[32], learned[32], comparison[32];
@@ -18,7 +28,10 @@ int main(int argc, char **argv)
     struct InfSession *a = NULL, *b = NULL;
     struct Library *InferenceBase = NULL;
     int exit_code = 20;
-    if (argc != 2)
+    struct timerequest timer = {0};
+    struct Device *TimerBase = NULL;
+    int coexist = argc == 3 && strcmp(argv[2], "--coexist") == 0;
+    if (argc != 2 && !coexist)
         return exit_code;
     FILE *file = fopen(argv[1], "rb");
     if (!file)
@@ -29,8 +42,10 @@ int main(int argc, char **argv)
     if (!ok)
         return exit_code;
 
+    if (OpenDevice(TIMERNAME, UNIT_MICROHZ, (struct IORequest *)&timer, 0) == 0)
+        TimerBase = timer.tr_node.io_Device;
     InferenceBase = OpenLibrary("inference.library", INF_E2_VERSION);
-    CHECK(InferenceBase, "disk OpenLibrary version 2");
+    CHECK(InferenceBase != NULL, "disk OpenLibrary version 2");
     struct InfBackendInfo info;
     CHECK(InfGetBackendInfo(0, &info) == INF_OK && info.backend == INF_BACKEND_NCNN_CPU &&
           info.capabilities == INF_CAP_EVALUATE, "registry ncnn");
@@ -49,6 +64,7 @@ int main(int argc, char **argv)
     caps[0].ti_Data = INF_CAP_ADVANCE | INF_CAP_LEARNING;
     CHECK(InfLoadModel(INF_BACKEND_AUTO, INF_FORMAT_LIF_BINARY64, model_bytes, size - 1,
                        &model, caps) == INF_MALFORMED && !model, "truncated model");
+    IPTR available_before = AvailMem(0);
     CHECK(InfLoadModel(INF_BACKEND_SNN_CPU, INF_FORMAT_LIF_BINARY64, model_bytes, size,
                        &explicit_model, NULL) == INF_OK, "explicit SNN selection");
     CHECK(InfLoadModel(INF_BACKEND_AUTO, INF_FORMAT_LIF_BINARY64, model_bytes, size,
@@ -63,6 +79,7 @@ int main(int argc, char **argv)
           out.info.dimensions[0] == 3, "FP64 binding metadata");
     CHECK(InfCreateSession(model, &a, NULL) == INF_OK &&
           InfCreateSession(model, &b, NULL) == INF_OK, "two sessions sharing one model");
+    IPTR available_live = AvailMem(0);
     CHECK(InfReleaseModel(model) == INF_OK, "sessions retain model");
     model = NULL;
     CHECK(InfExecute(a, &in, &out, NULL) == INF_UNSUPPORTED, "stateless operation rejected");
@@ -78,6 +95,9 @@ int main(int argc, char **argv)
     request.ticks = 4;
     CHECK(InfRunRequestA(b, &request) == INF_OK && rates[2] > 0, "signed recurrent network executes");
     memcpy(baseline, rates, sizeof(rates));
+    if (coexist)
+        CHECK(SystemTagList("C:inferencetest SYS:e1-weights.bin >SYS:e2-coexist.log", NULL) == 0,
+              "independent ncnn client while SNN sessions stay live");
     request.flags = INF_REQUEST_REWARD;
     request.reward = 1;
     request.learning_rate = 1;
@@ -106,6 +126,23 @@ int main(int argc, char **argv)
     control.bytes = comparison;
     CHECK(InfSessionControlA(a, &control) == INF_OK &&
           !memcmp(comparison, learned, sizeof(learned)), "learned state survives reset");
+    request.flags = 0;
+    request.ticks = 400;
+    UQUAD start = TimerBase ? microseconds(TimerBase) : 0;
+    for (unsigned i = 0; i < 64; ++i)
+        if (InfRunRequestA(a, &request) != INF_OK)
+            goto done;
+    UQUAD end = TimerBase ? microseconds(TimerBase) : 0;
+    CHECK(InfReleaseSession(a) == INF_OK, "release first session");
+    a = NULL;
+    CHECK(InfReleaseSession(b) == INF_OK, "release second session");
+    b = NULL;
+    CHECK(InfReleaseModel(explicit_model) == INF_OK, "release explicit model");
+    explicit_model = NULL;
+    printf("snn sampled_guest_live_delta=%ld after_release_delta=%ld\n",
+           (long)(available_before - available_live), (long)(available_before - AvailMem(0)));
+    if (end > start)
+        printf("snn ticks=25600 elapsed_us=%llu\n", (unsigned long long)(end - start));
     printf("baseline rates=%.9g %.9g %.9g\n", baseline[0], baseline[1], baseline[2]);
     puts("INFERENCE SNN COMPLETE");
     exit_code = 0;
@@ -115,5 +152,6 @@ done:
     if (explicit_model) InfReleaseModel(explicit_model);
     if (model) InfReleaseModel(model);
     if (InferenceBase) CloseLibrary(InferenceBase);
+    if (TimerBase) CloseDevice((struct IORequest *)&timer);
     return exit_code;
 }

@@ -99,10 +99,12 @@ fi
 "$compiler-g++" -std=c++11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
     -I"$ncnn/src" -I"$output/backend/src" -c "$root/src/inference.cpp" -o "$output/inference$suffix.o"
 for part in lif artifact; do
-    "$compiler-gcc" -std=c11 -O2 -ffp-contract=off $flags -I"$dev/include"         -c "$root/src/snn/$part.c" -o "$output/$part.o"
+    "$compiler-gcc" -std=c11 -O2 -ffp-contract=off $flags -I"$dev/include" \
+        -c "$root/src/snn/$part.c" -o "$output/$part.o"
 done
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference$suffix.o" \
-    "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" "$output/backend/src/libncnn.a" "$dev/lib/libautoinit.a" \
+    "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \
+    "$output/backend/src/libncnn.a" "$dev/lib/libautoinit.a" \
     "-Wl,-Map,$output/inference$suffix.map" -o "$stage/Libs/inference.library"
 "$compiler-gcc" -std=gnu11 -O2 "$@" -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
     "$root/examples/inferencetest.c" "-Wl,-Map,$output/inferencetest$suffix.map" -o "$stage/C/inferencetest"

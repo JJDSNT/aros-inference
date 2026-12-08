@@ -1,6 +1,6 @@
 # E2 experimental interface proposal
 
-Approval pending. These names and semantics describe a review candidate. The private host engine does not add SDK vectors.
+The conceptual proposal was approved. See [build and verify E2](build-e2.md) and the shipped experimental declarations. Implemented names include InfGetBackendInfo, InfRunRequestA and InfSessionControlA.
 
 ## Backend discovery and selection
 

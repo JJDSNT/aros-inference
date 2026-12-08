@@ -1,6 +1,6 @@
 # ISSUE-0018 — E2 Stateful and Adaptive Neural Execution
 
-Status: implementation started. The private C engine and host conformance checks are available. The native SDK interface proposal awaits owner approval before new vectors are committed.
+Status: implemented and validated on hosted x86_64, awaiting owner approval before closure. See the [native acceptance report](../research/2026-12-07-e2-native.md).
 
 Deliver a second functional CPU backend in inference.library. The sparse LIF backend uses C and has no ncnn dependency. Sustain the E1 ncnn backend and its client. Demonstrate both through independently linked clients on hosted x86_64 AROS with model/session lifecycle, malformed input handling, resource cleanup, measurements and recorded evidence.
 
