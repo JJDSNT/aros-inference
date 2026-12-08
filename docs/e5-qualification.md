@@ -1,11 +1,11 @@
-# E5 native qualification candidate
+# E5 native qualification and acceptance
 
-The maintainer approved the three increments in the E5 proposal. This
-candidate qualifies existing experimental interfaces on hosted x86_64.
+The maintainer accepted E5 on 2026-12-08 within the functional scope
+and hosted x86_64 profile documented here. The interfaces remain experimental.
 No production source or ABI changes were required. The E5 fixture lives
 in tests and depends on the pinned sibling test sources only to reuse
 their typed policies and setup. The three production libraries remain
-independent. Review before marking E5 accepted. [Native logs](../AI_context/research/evidence/e5-hosted/)
+independent. [Native logs](../AI_context/research/evidence/e5-hosted/)
 
 ## E5a — Standalone controls
 
@@ -69,11 +69,9 @@ confirmation. This control does not measure production latency.
 
 ## E5c — Findings and review scope
 
-The maintainer accepted the composition evidence. The follow-up resolved
-the two observed failures within the hosted scope: the example-client
-builder now selects the matching startup objects, and Workbench memory
-admission is documented with paired controls. Final E5 acceptance remains
-pending maintainer review. Keep previously accepted E3
+Acceptance includes the composition evidence and the follow-up controls.
+The example-client builder selects the matching startup objects, and
+Workbench memory admission is documented with paired controls. Keep previously accepted E3
 async lifecycle, D3 language receipt and D4 same-agent composition
 evidence alongside the new overlap control. The new run demonstrates
 separate cognitive and remote members of one owner context, not a
@@ -82,7 +80,10 @@ single deferred member with simultaneous modalities.
 The MCP transport expansion, OpenCode follow-up and ABI work remain
 suspended. SMP, physical m68k, independent SDKs, forced task death,
 whole-path stack, and additional hardware/backends remain unqualified.
-No extrapolation from one hosted image to those profiles. The E1
+The native clients were qualified with the Developer SDK of the booted
+image. Compatibility across independently built SDKs and AROS images
+remains open. The startup control reproduced a concrete failure when
+those layouts differed. The E1
 headless run recorded host peak RSS 19,152 KiB and host wall time 7.22 s
 including bootstrap. The SNN control recorded 25,600 ticks in 5,000 us
 on the guest clock. Neither is a throughput, guest peak-memory

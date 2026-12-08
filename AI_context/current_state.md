@@ -19,15 +19,18 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 The pre-E5 combined-boot `Exec_43_RemHead` fault was traced in E5 to the archived ncnn client startup layout. Clients linked against the image SDK passed nested coexistence. [Investigation and evidence](../docs/e5-failure-investigation.md)
 
 [E4 ISSUE-0020](issues/ISSUE-0020.md) is closed after owner acceptance and the final targeted checks. aros-agents D4 is accepted and closed within its hosted x86_64 loopback scope
-(`4e9bdb9`, acceptance record `296a99d`). E5 is the active planning
-priority. [ISSUE-0021](issues/ISSUE-0021.md) and the
-[implementation proposal](../docs/e5-proposal.md) record the baseline and acceptance gates. The maintainer approved implementation.
-The [E5 hosted qualification candidate](../docs/e5-qualification.md) passed
-standalone controls and the new active cognition/MCP overlap test. The
-maintainer accepted the composition evidence. The nested launch follow-up
-qualified the matched client build and the Workbench control confirmed
-the existing memory guard. Final E5 acceptance is pending review within
-the documented scope. [Follow-up](../docs/e5-failure-investigation.md)
+(`4e9bdb9`, acceptance record `296a99d`). The maintainer accepted E5
+on 2026-12-08 in the documented hosted x86_64 profile and closed
+[ISSUE-0021](issues/ISSUE-0021.md). Acceptance covers the native standalone
+controls, active cognition/MCP overlap and both failure follow-ups.
+The [qualification record](../docs/e5-qualification.md) retains the open
+platform, SDK/image compatibility, resource and lifecycle limitations.
+
+The next priority is architectural investigation of Pestinha in an
+independent `aros-pestinha` repository before E6. Its native application
+integration will inform future priorities in the three libraries.
+E6 and the other pending stages retain their scope. MCP expansion remains
+paused at the approved checkpoint. [Roadmap](../docs/roadmap.md)
 
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 

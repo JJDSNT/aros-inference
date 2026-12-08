@@ -92,7 +92,8 @@ The second issue is a deliberate language memory-admission refusal
 returned by the E4 library. The A/B controls vary separate factors
 and provide no evidence of a shared cause. E5's approved composition
 evidence is unchanged. The matched coexistence run and explicit
-Workbench control are available for final E5 review. Other recorded SDK,
-platform and lifecycle qualifications remain open.
+Workbench control were accepted as part of the hosted E5 delivery.
+Cross-SDK and image compatibility, platform and lifecycle qualifications
+remain open.
 
 [Raw hosted A/B and memory logs](../AI_context/research/evidence/e5-failures/)

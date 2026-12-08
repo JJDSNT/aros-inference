@@ -1,6 +1,6 @@
 # E5 implementation proposal
 
-Status: approved by the maintainer. The implementation and hosted qualification candidate are ready for review. ISSUE-0021 tracks this delivery. [E5 evidence](e5-qualification.md)
+Status: implemented and accepted in the documented hosted x86_64 profile. ISSUE-0021 is closed. [E5 evidence](e5-qualification.md)
 
 ## Objective and baseline
 

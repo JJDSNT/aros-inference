@@ -1,7 +1,8 @@
 # ISSUE-0021 — E5 consolidation and optional consumer integration
 
-Status: composition evidence accepted. Failure follow-up complete within the
-hosted qualification scope and pending final maintainer review.
+Status: closed following maintainer acceptance on 2026-12-08.
+Acceptance covers the documented hosted x86_64 profile, standalone
+inference, optional agent composition and the two failure controls.
 
 The nested ncnn/SNN trap came from the example client's incompatible AROS
 startup layout. Matched clients passed the nested control. The second
@@ -14,11 +15,11 @@ documented hosted loopback profile. E5 consolidates the existing inference
 profiles and qualifies a bounded native reference agent path while retaining
 standalone inference operation.
 
-Completion requires a reproducible pinned artifact baseline, native
+The completion criteria were a reproducible pinned artifact baseline, native
 standalone and optional integration evidence, lifecycle and cancellation
 checks, documented resource observations and disposition of confirmed gaps.
-Preserve experimental ABI, independent delivery boundaries and all
-qualification limits. [E5 implementation proposal](../../docs/e5-proposal.md) ·
+The ABI remains experimental. Delivery boundaries and outstanding
+qualification limits remain in effect. [E5 implementation proposal](../../docs/e5-proposal.md) ·
 [ISSUE-0006 optional consumer scope](ISSUE-0006.md)
 
 [E5 native results and remaining limits](../../docs/e5-qualification.md)
