@@ -21,9 +21,11 @@ The combined-boot `Exec_43_RemHead` fault remains a separate record with cause u
 [E4 ISSUE-0020](issues/ISSUE-0020.md) is closed after owner acceptance and the final targeted checks. aros-agents D4 is accepted and closed within its hosted x86_64 loopback scope
 (`4e9bdb9`, acceptance record `296a99d`). E5 is the active planning
 priority. [ISSUE-0021](issues/ISSUE-0021.md) and the
-[implementation proposal](../docs/e5-proposal.md) record the baseline,
-optional consumer profile and acceptance gates. There are no E5
-implementation changes in this checkpoint.
+[implementation proposal](../docs/e5-proposal.md) record the baseline and acceptance gates. The maintainer approved implementation.
+The [E5 hosted qualification candidate](../docs/e5-qualification.md) passed
+standalone controls and the new active cognition/MCP overlap test. The nested
+launch fault remains open. No production library change was required. E5 is
+ready for review within the documented scope.
 
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 

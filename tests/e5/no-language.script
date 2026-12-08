@@ -1,0 +1,3 @@
+Copy C:inference.library LIBS:
+C:e5nolang >SYS:out/no-language.log
+Echo >>SYS:out/no-language.log "rc $RC"

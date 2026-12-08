@@ -1,0 +1,3 @@
+Copy C:inference.library LIBS:
+C:snntest >SYS:out/snn.log C:synthetic.lif
+Echo >>SYS:out/snn.log "rc $RC"

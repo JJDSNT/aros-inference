@@ -44,7 +44,7 @@ E1 through E4 are complete. Later milestones remain proposals unless marked comp
 | 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
 | 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion, complete |
 | 0020 | E4 Language Models | Hosted static CPU language backend and bounded partials, complete |
-| 0021 | E5 Consolidation | Preserve the standalone baseline and exercise optional consumer integration, proposal for review |
+| 0021 | E5 Consolidation | Preserve the standalone baseline and exercise optional consumer integration, qualification in review |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
@@ -54,7 +54,7 @@ Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; us
 acceptance. aros-agents D4 was accepted at `4e9bdb9` in its hosted loopback
 profile. E5 is now the priority. The [E5 implementation proposal](e5-proposal.md)
 uses existing experimental interfaces, consolidates native qualification and
-tests optional consumer composition. Implementation awaits review under
+tests optional consumer composition. The [qualification candidate](e5-qualification.md) awaits acceptance under
 [ISSUE-0021](../AI_context/issues/ISSUE-0021.md). Parallel backend execution
 remains a separate opportunity requiring evidence on runtimes and resource
 limits.

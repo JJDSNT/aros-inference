@@ -1,7 +1,6 @@
 # E5 implementation proposal
 
-Status: investigation complete for the initial scope. Implementation awaits
-maintainer review. ISSUE-0021 tracks this delivery.
+Status: approved by the maintainer. The implementation and hosted qualification candidate are ready for review. ISSUE-0021 tracks this delivery. [E5 evidence](e5-qualification.md)
 
 ## Objective and baseline
 

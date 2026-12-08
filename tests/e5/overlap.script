@@ -1,0 +1,13 @@
+Copy C:inference.library LIBS:
+Copy C:agents.library LIBS:
+Copy C:mcp.library LIBS:
+Copy C:d3.model SYS:
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+Run >SYS:out/peer.log C:mcpserver-linked PORT 8767 EXPOSE test_sleep TEST RUNMS 30000
+Wait 2
+C:e5overlap >SYS:out/overlap.log
+Echo >>SYS:out/overlap.log "rc $RC"
+Status >ENV:pid COMMAND=C:mcpserver-linked
+Break $pid C
+Wait 2

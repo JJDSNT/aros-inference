@@ -1,0 +1,4 @@
+E5 overlap cognitive=2 mcp=1 rates=7.9680851629393423,1.9920212907348356,1.9920212907348356 mcp=pending
+E5 overlap passed: cognitive commit preceded MCP terminal; MCP drained with unknown effect
+E5 OVERLAP COMPLETE
+rc 0
