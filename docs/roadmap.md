@@ -1,6 +1,6 @@
 # Roadmap
 
-All milestones are proposed, not commitments or completed work. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
+E1 and E2 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
 ## First delivery and sequencing
 
@@ -47,7 +47,7 @@ Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; us
 
 ## Post-E1 priorities
 
-E1 is complete. The [post-E1 evaluation](post-e1-priorities.md) proposes sequencing for owner review. ISSUE-0015 remains the research front for temporal and adaptive execution with Pestinha.
+E1 and E2 are complete. ISSUE-0015 preserves the Pestinha reference research and ISSUE-0018 records the E2 delivery. The next delivery is E3 asynchronous execution, starting with contract research.
 
 ## Post-E1 generative evolution
 Evaluate language, image, audio and video generation as optional backend capabilities. Start with iterative execution/progress/cancellation PoCs before a full diffusion runtime port. Track under 0002/0005 initially; split implementation issues only after evidence. E1 scope unchanged.

@@ -1,6 +1,6 @@
 # ISSUE-0018 — E2 Stateful and Adaptive Neural Execution
 
-Status: implemented and validated on hosted x86_64, awaiting owner approval before closure. See the [native acceptance report](../research/2026-12-07-e2-native.md).
+Status: closed following owner approval. E2 is complete on hosted x86_64. Exec free-memory measurements did not resolve the tiny SNN workload allocations. Native fine-grained memory accounting remains follow-up evidence. See the [native acceptance report](../research/2026-12-07-e2-native.md).
 
 Deliver a second functional CPU backend in inference.library. The sparse LIF backend uses C and has no ncnn dependency. Sustain the E1 ncnn backend and its client. Demonstrate both through independently linked clients on hosted x86_64 AROS with model/session lifecycle, malformed input handling, resource cleanup, measurements and recorded evidence.
 
