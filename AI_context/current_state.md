@@ -20,4 +20,6 @@ The combined-boot `Exec_43_RemHead` fault remains a separate record with cause u
 
 [E4 ISSUE-0020](issues/ISSUE-0020.md) is open for runtime research and proposal. Preserve evidence and artifacts in persistent project paths. Experimental SDK evolution awaits owner approval of the E4 strategy.
 
-The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The [E4 proposal](../docs/e4-language-proposal.md) awaits owner approval. Build and acquired artifacts belong in ignored `.e4-work/`.
+The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
+
+E4 acquired the approved GGUF and verified its LFS digest. The standalone benchmark records prompt token IDs, greedy continuation and logit samples, memory snapshots, timing and session isolation. Run the pinned host baseline before building for AROS.

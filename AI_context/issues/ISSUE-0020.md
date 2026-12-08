@@ -1,6 +1,6 @@
 # ISSUE-0020 — E4 language models
 
-Status: runtime research and experimental implementation proposal authorized.
+Status: implementation approved. Verification proceeds through host reference, hosted executable, disposable module, then library integration.
 
 Compare llama.cpp and standalone ggml using pinned sources, the E3 SDK and
 small quantized GGUF candidates. Scope the first delivery to hosted CPU
@@ -10,3 +10,5 @@ while preserving modality-independent Request semantics. Submit the
 implementation strategy for owner approval.
 
 [Runtime audit and SDK probe](../research/2026-12-08-e4-runtime-audit.md) · [E4 proposal for approval](../../docs/e4-language-proposal.md)
+
+The pinned SmolLM2-135M-Instruct Q4_K_M download matched the published SHA-256. The standalone probe and comparison scripts are versioned. The host build and native portability work are in progress.
