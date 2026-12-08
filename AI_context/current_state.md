@@ -33,3 +33,5 @@ parity while interleaving the second. Cross-build is in progress.
 [Host evidence and metrics](research/evidence/e4-host/README.md)
 
 The optional E7 roadmap now includes E7g (multimodal workflow execution) and E7h (bounded ComfyUI API/workflow interoperability). These are future research targets above inference.library, dependent on relevant E6 capabilities, with no implementation authorized. See [workflow architecture](../docs/architecture.md#optional-audiovisual-workflows-e7g-e7h). E4 remains the active priority.
+
+Owner-approved architectural clarification: E7g incubates an independent workflow execution component usable by conventional applications and agents; E7h adapts ComfyUI to that component. Neural graphs remain backend-owned; agent planning and autonomy remain in aros-agents. No mandatory dependency on agents or MCP, no new repository/library decision, and no change to active E4 scope. See the responsibility boundary in [architecture](../docs/architecture.md#responsibility-boundary-inference-workflows-and-agents).
