@@ -1,0 +1,17 @@
+PASS disk OpenLibrary version 2
+PASS registry ncnn
+PASS registry SNN
+PASS registry end
+PASS explicit incompatibility
+PASS missing capability
+PASS truncated model
+PASS explicit SNN selection
+PASS automatic SNN selection
+PASS FP64 binding metadata
+PASS two sessions sharing one model
+PASS sessions retain model
+PASS stateless operation rejected
+PASS learned blob size query
+PASS initial learned blob
+PASS invalid request leaves output
+PASS signed recurrent network executes

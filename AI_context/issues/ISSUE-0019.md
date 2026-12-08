@@ -20,3 +20,21 @@ cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
   -o .e3-work/host/requests
 ASAN_OPTIONS=detect_leaks=0 .e3-work/host/requests
 ```
+
+## Native common-dispatch probe
+
+The [archived probe](../research/evidence/e3-dispatch-probe/README.md) built
+successfully. The standalone ncnn client completed with reference parity.
+The nested ncnn invocation during SNN coexistence faulted in Exec_43_RemHead.
+The runner stopped at the first fault. The probe is inactive pending diagnosis.
+Keep the existing synchronous adapter active while developing the transport.
+
+The worker policy under consideration is one bounded worker per opted-in
+context, serving several sessions. That shares the stack across sessions,
+permits independent contexts to progress, and retains the initial global
+backend execution gate. True simultaneous kernel execution requires further
+AROS CRT validation. The scheduler's lock must stay available during backend
+calls. A client-owned signaled port requires a demonstrated client-death
+protocol. Evaluate a library-owned polling mailbox as a safe transport for
+that case, and prove worker termination and final module-reference ownership
+before enabling delayed expunge with live requests.
