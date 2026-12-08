@@ -42,3 +42,11 @@ zero observed error on 32 sampled logits and matched all 16 tokens.
 The disposable module passed expunge and reopen with module-local exit
 callbacks. Next integrate the backend and bounded partial results into
 inference.library, retaining the native memory budget.
+
+The integrated E4 backend passed the first disk-loaded v4 client run.
+The first attempt with llama.cpp's parallel tensor validation trapped in
+Exec's TLSF allocator. The local static CPU port validates tensors
+serially in the file-loading path, and the targeted retest passed.
+The client verified two sessions, 16 expected pieces, progress for a
+second session while the first had a full partial slot, cancellation and
+terminal publication with the slot full, drain, join and expunge.

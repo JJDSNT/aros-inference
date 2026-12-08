@@ -3,6 +3,7 @@
 
 #include <libraries/inference.h>
 #include "worker.h"
+#include "../language/generation.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,6 +12,10 @@ extern "C" {
 LONG inf_async_pin(struct InfSession *session, const void *context,
                    ULONG operation, const struct InfRequest *request,
                    struct InfTensorInfo *output);
+LONG inf_async_pin_generation(struct InfSession *session, const void *context);
+LONG inf_async_generate(struct InfSession *session, InfLanguageRun *run,
+                        const char *prompt, ULONG bytes, InfLanguagePiece *piece,
+                        bool (*cancel)(void *), void *cancel_data);
 void inf_async_unpin(struct InfSession *session);
 void inf_async_reap_owner(struct Task *owner, ULONG id);
 LONG inf_async_execute(struct InfSession *session, ULONG operation,

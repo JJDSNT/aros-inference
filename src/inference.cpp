@@ -19,6 +19,9 @@ extern "C" {
 #include "net.h"
 #include "snn/artifact.h"
 #include "async/backend.h"
+#ifdef INFERENCE_ENABLE_LLAMA
+#include "language/backend.h"
+#endif
 
 extern "C" {
 extern const unsigned char __eh_frame_start[];
@@ -262,6 +265,10 @@ static const Backend backends[] = {
     {{INF_BACKEND_SNN_CPU, INF_FORMAT_LIF_BINARY64,
       INF_CAP_ADVANCE | INF_CAP_REWARD | INF_CAP_LEARNING, LIF_MAX_TICKS, 1000},
      load_snn, [](void *data) { lif_free_model(static_cast<LifModel *>(data)); }},
+#ifdef INFERENCE_ENABLE_LLAMA
+    {{INF_BACKEND_LLAMA_CPU, INF_FORMAT_GGUF_V3, INF_CAP_GENERATE, 0, 0},
+     nullptr, inf_llama_release_model},
+#endif
 };
 
 struct InfModel {
@@ -279,9 +286,18 @@ struct InfModel {
 
 struct InfSession {
     explicit InfSession(InfModel *model) : model(model) {}
-    ~InfSession() { lif_destroy(lif); }
+    ~InfSession()
+    {
+        lif_destroy(lif);
+#ifdef INFERENCE_ENABLE_LLAMA
+        inf_llama_release_session(language);
+#endif
+    }
     InfModel *model;
     LifSession *lif = nullptr;
+#ifdef INFERENCE_ENABLE_LLAMA
+    InfLanguageSession *language = nullptr;
+#endif
     bool active = false;
     InfSession *next = nullptr;
     const void *async_context = nullptr;
@@ -459,7 +475,7 @@ extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULON
             break;
         }
     }
-    if (!selected)
+    if (!selected || !selected->load)
         return INF_UNSUPPORTED;
 
     BackendLock lock;
@@ -478,6 +494,39 @@ extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULON
     } catch (...) {
         return INF_EXECUTION_FAILED;
     }
+}
+
+extern "C" LONG InfLoadModelFile(ULONG backend, ULONG format, CONST_STRPTR path,
+                                  InfModel **result)
+{
+    if (!result)
+        return INF_INVALID;
+    *result = nullptr;
+    if (!path)
+        return INF_INVALID;
+    if ((backend != INF_BACKEND_AUTO && backend != INF_BACKEND_LLAMA_CPU) ||
+        format != INF_FORMAT_GGUF_V3)
+        return INF_UNSUPPORTED;
+#ifdef INFERENCE_ENABLE_LLAMA
+    BackendLock lock;
+    try {
+        const Backend &selected = backends[2];
+        std::unique_ptr<InfModel> model(new InfModel(&selected));
+        LONG status = inf_llama_load(path, &model->data);
+        if (status == INF_OK) {
+            model->next = live_models;
+            live_models = model.get();
+            *result = model.release();
+        }
+        return status;
+    } catch (const std::bad_alloc &) {
+        return INF_NO_MEMORY;
+    } catch (...) {
+        return INF_EXECUTION_FAILED;
+    }
+#else
+    return INF_UNSUPPORTED;
+#endif
 }
 
 extern "C" LONG InfReleaseModel(InfModel *model)
@@ -505,6 +554,8 @@ extern "C" LONG InfGetTensorInfo(InfModel *model, ULONG direction, InfTensorInfo
     BackendLock lock;
     if (!owns(model) || !model->public_handle || !info || direction > INF_OUTPUT)
         return INF_INVALID;
+    if (model->backend->info.capabilities & INF_CAP_GENERATE)
+        return INF_UNSUPPORTED;
     *info = tensor_info(*model, direction);
     return INF_OK;
 }
@@ -533,6 +584,22 @@ extern "C" LONG InfCreateSession(InfModel *model, InfSession **result, const Tag
             return rc == LIF_NO_MEMORY ? INF_NO_MEMORY : INF_EXECUTION_FAILED;
         }
     }
+#ifdef INFERENCE_ENABLE_LLAMA
+    if (model->backend->info.capabilities & INF_CAP_GENERATE) {
+        LONG status;
+        try {
+            status = inf_llama_create_session(model->data, &session->language);
+        } catch (const std::bad_alloc &) {
+            status = INF_NO_MEMORY;
+        } catch (...) {
+            status = INF_EXECUTION_FAILED;
+        }
+        if (status != INF_OK) {
+            delete session;
+            return status;
+        }
+    }
+#endif
     ++model->references;
     session->next = live_sessions;
     live_sessions = session;
@@ -725,6 +792,48 @@ extern "C" LONG InfSessionControlA(InfSession *session, InfSessionControl *contr
     }
 }
 
+static LONG pin_session(InfSession *session, const void *context)
+{
+    Forbid();
+    if (session->async_context && session->async_context != context) {
+        Permit();
+        return INF_BUSY;
+    }
+    session->async_context = context;
+    ++session->async_pins;
+    Permit();
+    return INF_OK;
+}
+
+extern "C" LONG inf_async_pin_generation(InfSession *session, const void *context)
+{
+    if (!session || !owns(session->model))
+        return INF_INVALID;
+    if (!(session->model->backend->info.capabilities & INF_CAP_GENERATE))
+        return INF_UNSUPPORTED;
+    return pin_session(session, context);
+}
+
+extern "C" LONG inf_async_generate(InfSession *session, InfLanguageRun *run,
+                                     const char *prompt, ULONG bytes, InfLanguagePiece *piece,
+                                     bool (*cancel)(void *), void *cancel_data)
+{
+#ifdef INFERENCE_ENABLE_LLAMA
+    BackendLock lock;
+    try {
+        return inf_llama_slice(session->language, run, prompt, bytes, piece, cancel, cancel_data);
+    } catch (const std::bad_alloc &) {
+        return INF_NO_MEMORY;
+    } catch (...) {
+        return INF_EXECUTION_FAILED;
+    }
+#else
+    (void)session; (void)run; (void)prompt; (void)bytes; (void)piece;
+    (void)cancel; (void)cancel_data;
+    return INF_UNSUPPORTED;
+#endif
+}
+
 extern "C" LONG inf_async_pin(InfSession *session, const void *context,
                               ULONG operation, const InfRequest *request,
                               InfTensorInfo *output)
@@ -753,15 +862,7 @@ extern "C" LONG inf_async_pin(InfSession *session, const void *context,
     if (!matching_tensor(*request->input, tensor_info(*session->model, INF_INPUT)))
         return INF_INVALID;
     *output = tensor_info(*session->model, INF_OUTPUT);
-    Forbid();
-    if (session->async_context && session->async_context != context) {
-        Permit();
-        return INF_BUSY;
-    }
-    session->async_context = context;
-    ++session->async_pins;
-    Permit();
-    return INF_OK;
+    return pin_session(session, context);
 }
 
 extern "C" void inf_async_unpin(InfSession *session)

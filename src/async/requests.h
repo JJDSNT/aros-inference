@@ -28,6 +28,8 @@ typedef struct {
     bool cancel_requested;
     bool effects_started;
     bool canceled;
+    bool paused;
+    bool partial_pending;
     bool receipt_pending;
     bool handle_live;
 } InfQueueEntry;
@@ -52,6 +54,7 @@ bool inf_queue_begin_effects(InfQueueEntry *entry);
 bool inf_queue_finish(InfQueueEntry *entry);
 /* True only when the transport may destroy the associated storage. */
 bool inf_queue_ack(InfQueue *queue, InfQueueEntry *entry);
+bool inf_queue_ack_partial(InfQueue *queue, InfQueueEntry *entry);
 bool inf_queue_release(InfQueue *queue, InfQueueEntry *entry);
 
 #ifdef __cplusplus

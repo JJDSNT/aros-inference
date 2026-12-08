@@ -14,6 +14,27 @@ static void stop_locked(InfWorker *worker)
     }
 }
 
+/* Existing sessions remain in RUNNING across slices, so later requests
+ * cannot overtake them. The retained partial slot can pause only its owner. */
+static InfQueueEntry *take_slice(InfWorker *worker)
+{
+    InfQueueEntry *entry = inf_queue_take(&worker->queue);
+    if (entry || !worker->slice_ready)
+        return entry;
+
+    for (unsigned i = 0; i < INF_QUEUE_SLOTS; ++i) {
+        const unsigned slot = (worker->cursor + i) % INF_QUEUE_SLOTS;
+        entry = &worker->queue.entries[slot];
+        if (entry->phase == INF_QUEUE_RUNNING && entry->paused &&
+            (entry->cancel_requested || worker->slice_ready(worker, entry))) {
+            worker->cursor = (slot + 1) % INF_QUEUE_SLOTS;
+            entry->paused = false;
+            return entry;
+        }
+    }
+    return NULL;
+}
+
 static LONG worker_entry(void)
 {
     InfWorker *worker = FindTask(NULL)->tc_UserData;
@@ -23,7 +44,7 @@ static LONG worker_entry(void)
             FindTaskByPID(worker->owner_id) != worker->owner;
         if (abandoned && !worker->stopping)
             stop_locked(worker);
-        InfQueueEntry *entry = inf_queue_take(&worker->queue);
+        InfQueueEntry *entry = take_slice(worker);
         const bool exiting = abandoned || worker->exit_requested;
         ReleaseSemaphore(&worker->gate);
         if (!entry) {
@@ -41,10 +62,16 @@ static LONG worker_entry(void)
             continue;
         }
 
-        worker->execute(worker, entry);
+        bool done = true;
+        if (worker->slice)
+            done = worker->slice(worker, entry);
+        else
+            worker->execute(worker, entry);
 
         ObtainSemaphore(&worker->gate);
-        if (inf_queue_finish(entry))
+        if (!done)
+            entry->paused = true;
+        else if (inf_queue_finish(entry))
             worker->terminal(worker, entry);
         ReleaseSemaphore(&worker->gate);
     }
@@ -63,7 +90,7 @@ bool inf_worker_start(InfWorker *worker)
         NP_Entry, (IPTR)worker_entry, NP_UserData, (IPTR)worker,
         NP_ExitCode, (IPTR)worker->dos_exit, NP_ExitData, worker->exit_data,
         NP_NotifyOnDeath, (IPTR)TRUE, NP_Name, (IPTR)"inference-worker",
-        NP_StackSize, (IPTR)65536, NP_CopyVars, (IPTR)FALSE,
+        NP_StackSize, worker->stack_bytes ? (IPTR)worker->stack_bytes : (IPTR)65536, NP_CopyVars, (IPTR)FALSE,
         NP_CloseInput, (IPTR)FALSE, NP_CloseOutput, (IPTR)FALSE, TAG_DONE);
     if (!worker->process)
         return false;

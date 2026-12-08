@@ -95,6 +95,13 @@ set --
 if [ -n "$suffix" ]; then
     set -- -DINFERENCE_TEST_ALLOCATIONS
 fi
+if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
+    : "${INFERENCE_LLAMA_SOURCE:?Set INFERENCE_LLAMA_SOURCE to the pinned runtime source tree}"
+    set -- "$@" -DINFERENCE_ENABLE_LLAMA
+    "$compiler-g++" -std=gnu++17 -O2 $flags -I"$sdk/include" -I"$dev/include" \
+        -I"$INFERENCE_LLAMA_SOURCE/include" -I"$INFERENCE_LLAMA_SOURCE/ggml/include" \
+        -c "$root/src/language/llama.cpp" -o "$output/language.o"
+fi
 # flags contains only the three fixed compiler switches above.
 "$compiler-g++" -std=c++11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
     -I"$ncnn/src" -I"$output/backend/src" -c "$root/src/inference.cpp" -o "$output/inference$suffix.o"
@@ -106,11 +113,21 @@ for part in requests worker mailbox context; do
     "$compiler-gcc" -std=gnu11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
         -c "$root/src/async/$part.c" -o "$output/$part.o"
 done
+set --
+if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
+    set -- "$output/language.o" "$INFERENCE_LLAMA_BUILD/src/libllama.a" \
+        "$INFERENCE_LLAMA_BUILD/ggml/src/libggml.a" "$INFERENCE_LLAMA_BUILD/ggml/src/libggml-cpu.a" \
+        "$INFERENCE_LLAMA_BUILD/ggml/src/libggml-base.a" -lpthread -Wl,--wrap=atexit
+fi
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference$suffix.o" \
     "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \
     "$output/requests.o" "$output/worker.o" "$output/mailbox.o" "$output/context.o" \
-    "$output/backend/src/libncnn.a" "$dev/lib/libautoinit.a" \
+    "$output/backend/src/libncnn.a" "$@" "$dev/lib/libautoinit.a" \
     "-Wl,-Map,$output/inference$suffix.map" -o "$stage/Libs/inference.library"
+set --
+if [ -n "$suffix" ]; then
+    set -- -DINFERENCE_TEST_ALLOCATIONS
+fi
 "$compiler-gcc" -std=gnu11 -O2 "$@" -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
     "$root/examples/inferencetest.c" "-Wl,-Map,$output/inferencetest$suffix.map" -o "$stage/C/inferencetest"
 "$compiler-gcc" -std=gnu11 -O2 -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \

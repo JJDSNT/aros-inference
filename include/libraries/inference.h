@@ -7,6 +7,26 @@
 #define INF_EXPERIMENTAL_VERSION 1
 #define INF_E2_VERSION 2
 #define INF_E3_VERSION 3
+#define INF_E4_VERSION 4
+#define INF_BACKEND_LLAMA_CPU 3
+#define INF_FORMAT_GGUF_V3 3
+#define INF_CAP_GENERATE 16
+#define INF_PARTIAL_UTF8_BYTES 1
+#define INF_GENERATION_REQUEST_MAX_TOKENS 128
+
+struct InfGeneration {
+    ULONG size;
+    CONST_APTR prompt;
+    ULONG prompt_bytes;
+    ULONG max_tokens;
+};
+
+struct InfPartial {
+    ULONG type;
+    ULONG sequence;
+    ULONG bytes;
+    ULONG element_id;
+};
 #define INF_BACKEND_AUTO 0xffffffffUL
 #define INF_BACKEND_SNN_CPU 2
 #define INF_FORMAT_LIF_BINARY64 2

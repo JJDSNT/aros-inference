@@ -52,7 +52,10 @@ int main(int argc, char **argv)
     CHECK(InfGetBackendInfo(1, &info) == INF_OK && info.backend == INF_BACKEND_SNN_CPU &&
           (info.capabilities & INF_CAP_LEARNING) && info.tick_microseconds == 1000 &&
           info.max_ticks == 400, "registry SNN");
-    CHECK(InfGetBackendInfo(2, &info) == INF_UNSUPPORTED, "registry end");
+    LONG extra_backend = InfGetBackendInfo(2, &info);
+    CHECK(extra_backend == INF_UNSUPPORTED ||
+          (extra_backend == INF_OK && info.backend == INF_BACKEND_LLAMA_CPU &&
+           (info.capabilities & INF_CAP_GENERATE)), "registry extension");
 
     struct TagItem caps[] = {{INF_TAG_REQUIRED_CAPS, INF_CAP_ADVANCE | INF_CAP_LEARNING},
                              {TAG_DONE, 0}};

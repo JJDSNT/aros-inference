@@ -18,10 +18,14 @@ typedef struct InfWorker {
     struct Process *process;
     ULONG child_id;
     ULONG owner_id;
+    ULONG stack_bytes;
     bool stopping;
     bool exit_requested;
     /* Execute outside gate. Notify with gate held after terminal arbitration. */
     void (*execute)(struct InfWorker *, InfQueueEntry *);
+    bool (*slice)(struct InfWorker *, InfQueueEntry *);
+    bool (*slice_ready)(struct InfWorker *, InfQueueEntry *);
+    unsigned cursor;
     void (*terminal)(struct InfWorker *, InfQueueEntry *);
     /* Optional abandonment recovery after the backend and queue are quiescent. */
     void (*orphaned)(struct InfWorker *);

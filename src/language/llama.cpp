@@ -1,0 +1,221 @@
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <new>
+
+extern "C" {
+#include <aros/symbolsets.h>
+#include <exec/memory.h>
+#include <libraries/inference.h>
+#include <proto/exec.h>
+}
+#include "backend.h"
+#include <llama.h>
+
+struct InfLanguageSession {
+    llama_context *context;
+    const llama_vocab *vocab;
+};
+
+namespace {
+constexpr unsigned context_length = 256;
+constexpr IPTR MiB = 1024 * 1024;
+constexpr IPTR artifact_limit = 112 * MiB;
+constexpr IPTR model_budget = 136 * MiB;
+constexpr IPTR session_budget = 64 * MiB;
+constexpr unsigned session_limit = 2;
+unsigned models, sessions;
+bool runtime_started;
+
+struct ExitHandler {
+    ExitHandler *next;
+    void (*function)();
+};
+ExitHandler *exit_handlers;
+
+LONG validate_file(CONST_STRPTR path)
+{
+    const char *name = reinterpret_cast<const char *>(path);
+    if (!name || !*name)
+        return INF_INVALID;
+    std::FILE *file = std::fopen(name, "rb");
+    if (!file)
+        return INF_INVALID;
+    unsigned char header[8];
+    const unsigned char magic[] = {'G', 'G', 'U', 'F', 3, 0, 0, 0};
+    bool valid = std::fread(header, 1, sizeof(header), file) == sizeof(header) &&
+        std::memcmp(header, magic, sizeof(header)) == 0 && fseeko(file, 0, SEEK_END) == 0;
+    auto size = valid ? ftello(file) : -1;
+    std::fclose(file);
+    return size > 0 && static_cast<uint64_t>(size) <= artifact_limit ? INF_OK : INF_MALFORMED;
+}
+}
+
+extern "C" int __wrap_atexit(void (*function)())
+{
+    auto *handler = static_cast<ExitHandler *>(AllocVec(sizeof(ExitHandler), MEMF_PUBLIC));
+    if (!handler)
+        return -1;
+    handler->function = function;
+    handler->next = exit_handlers;
+    exit_handlers = handler;
+    return 0;
+}
+
+extern "C" {
+static int release_runtime(struct Library *)
+{
+    if (models || sessions)
+        return 0;
+    if (runtime_started)
+        llama_backend_free();
+    while (exit_handlers) {
+        auto *handler = exit_handlers;
+        exit_handlers = handler->next;
+        handler->function();
+        FreeVec(handler);
+    }
+    return 1;
+}
+ADD2EXPUNGELIB(release_runtime, 0);
+}
+
+extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
+{
+    LONG status = validate_file(path);
+    if (status != INF_OK)
+        return status;
+    if (models)
+        return INF_BUSY;
+    if (AvailMem(0) < model_budget)
+        return INF_NO_MEMORY;
+    if (!runtime_started) {
+        llama_backend_init();
+        runtime_started = true;
+    }
+    auto params = llama_model_default_params();
+    params.n_gpu_layers = 0;
+    params.use_mmap = false;
+    params.use_mlock = false;
+    params.check_tensors = true;
+    auto *result = llama_model_load_from_file(reinterpret_cast<const char *>(path), params);
+    if (!result)
+        return INF_MALFORMED;
+    char architecture[16] = {};
+    if (llama_model_meta_val_str(result, "general.architecture", architecture,
+                                 sizeof(architecture)) < 0 ||
+        std::strcmp(architecture, "llama") || llama_model_n_params(result) > 140000000) {
+        llama_model_free(result);
+        return INF_UNSUPPORTED;
+    }
+    *model = result;
+    ++models;
+    return INF_OK;
+}
+
+extern "C" void inf_llama_release_model(void *model)
+{
+    if (model) {
+        llama_model_free(static_cast<llama_model *>(model));
+        --models;
+    }
+}
+
+extern "C" LONG inf_llama_create_session(void *model, InfLanguageSession **session)
+{
+    if (sessions >= session_limit)
+        return INF_BUSY;
+    if (AvailMem(0) < session_budget)
+        return INF_NO_MEMORY;
+    auto params = llama_context_default_params();
+    params.n_ctx = context_length;
+    params.n_batch = 64;
+    params.n_ubatch = 8;
+    params.n_seq_max = 1;
+    params.n_threads = 1;
+    params.n_threads_batch = 1;
+    params.type_k = GGML_TYPE_F16;
+    params.type_v = GGML_TYPE_F16;
+    auto *loaded = static_cast<llama_model *>(model);
+    auto *result = new (std::nothrow) InfLanguageSession{};
+    if (!result)
+        return INF_NO_MEMORY;
+    result->context = llama_init_from_model(loaded, params);
+    if (!result->context) {
+        delete result;
+        return INF_EXECUTION_FAILED;
+    }
+    result->vocab = llama_model_get_vocab(loaded);
+    *session = result;
+    ++sessions;
+    return INF_OK;
+}
+
+extern "C" void inf_llama_release_session(InfLanguageSession *session)
+{
+    if (session) {
+        llama_free(session->context);
+        delete session;
+        --sessions;
+    }
+}
+
+extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run,
+                                  const char *prompt, ULONG bytes, InfLanguagePiece *piece,
+                                  bool (*cancel)(void *), void *cancel_data)
+{
+    if (cancel(cancel_data))
+        return INF_CANCELED;
+    auto *context = session->context;
+    struct DecodeScope {
+        llama_context *context;
+        ~DecodeScope()
+        {
+            llama_synchronize(context);
+            llama_set_abort_callback(context, nullptr, nullptr);
+        }
+    } scope{context};
+    llama_set_abort_callback(context, cancel, cancel_data);
+    if (!run->initialized) {
+        const int count = llama_tokenize(session->vocab, prompt, bytes, run->tokens,
+                                         context_length, true, false);
+        if (count <= 0 || static_cast<unsigned>(count) + run->max_tokens > context_length)
+            return INF_INVALID;
+        llama_memory_clear(llama_get_memory(context), true);
+        run->input_count = count;
+        run->initialized = true;
+    }
+
+    if (run->input_done < run->input_count) {
+        const unsigned remaining = run->input_count - run->input_done;
+        const unsigned count = remaining < 8 ? remaining : 8;
+        int status = llama_decode(context,
+            llama_batch_get_one(run->tokens + run->input_done, count));
+        if (status != 0)
+            return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
+        run->input_done += count;
+        return INF_BUSY;
+    }
+
+    const float *logits = llama_get_logits_ith(context, -1);
+    if (!logits)
+        return INF_EXECUTION_FAILED;
+    llama_token token = 0;
+    const int count = llama_vocab_n_tokens(session->vocab);
+    for (int i = 1; i < count; ++i)
+        if (logits[i] > logits[token])
+            token = i;
+    if (llama_vocab_is_eog(session->vocab, token))
+        return INF_OK;
+    const int len = llama_token_to_piece(session->vocab, token, piece->data,
+                                         sizeof(piece->data), 0, false);
+    if (len < 0)
+        return INF_EXECUTION_FAILED;
+    int status = llama_decode(context, llama_batch_get_one(&token, 1));
+    if (status != 0)
+        return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
+    piece->token = token;
+    piece->length = len;
+    piece->produced = true;
+    return ++run->generated == run->max_tokens ? INF_OK : INF_BUSY;
+}

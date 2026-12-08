@@ -123,7 +123,8 @@ bool inf_queue_finish(InfQueueEntry *entry)
 
 static bool reclaim(InfQueue *queue, InfQueueEntry *entry)
 {
-    if (entry->phase != INF_QUEUE_TERMINAL || entry->receipt_pending || entry->handle_live)
+    if (entry->phase != INF_QUEUE_TERMINAL || entry->receipt_pending ||
+        entry->handle_live || entry->partial_pending)
         return false;
     queue->retained_bytes -= entry->bytes;
     entry->phase = INF_QUEUE_FREE;
@@ -143,5 +144,14 @@ bool inf_queue_release(InfQueue *queue, InfQueueEntry *entry)
     if (!entry->handle_live || entry->phase == INF_QUEUE_FREE)
         return false;
     entry->handle_live = false;
+    return reclaim(queue, entry);
+}
+
+
+bool inf_queue_ack_partial(InfQueue *queue, InfQueueEntry *entry)
+{
+    if (!entry->partial_pending)
+        return false;
+    entry->partial_pending = false;
     return reclaim(queue, entry);
 }

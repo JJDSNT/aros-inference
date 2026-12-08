@@ -20,3 +20,9 @@ standalone hosted comparison. Proceed with the static CPU cross-build.
 The [AROS standalone and disk module gates](../research/evidence/e4-aros/README.md)
 passed with the pinned model and local static-runtime adaptations. Library
 integration and end-to-end incremental acceptance remain open.
+
+Initial v4 integration on hosted x86_64 passed with serialized tensor
+validation, two sessions shared one GGUF, and a saturated partial slot
+did not prevent another session or the terminal event. The raw trap and
+successful focused retest are in
+[the integration evidence](../research/evidence/e4-integration/).

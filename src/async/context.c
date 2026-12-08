@@ -12,6 +12,14 @@
 
 enum { worker_limit = 4, session_limit = 8, context_bytes = 256 * 1024 };
 
+struct Stream {
+    InfLanguageRun run;
+    ULONG prompt_bytes;
+    struct InfPartial partial;
+    char bytes[INF_PARTIAL_BYTES];
+    bool partial_read;
+};
+
 struct Work {
     struct InfSession *session;
     struct InfRequest request;
@@ -20,6 +28,7 @@ struct Work {
     ULONG operation;
     LONG status;
     bool borrowed;
+    struct Stream *stream;
 };
 
 struct InfContext {
@@ -42,15 +51,71 @@ static void execute(InfWorker *worker, InfQueueEntry *entry)
                                      &work->request, worker, entry);
 }
 
-static void terminal(InfWorker *worker, InfQueueEntry *entry)
+static void notify(InfWorker *worker)
 {
     struct InfContext *context = (struct InfContext *)worker;
-    inf_mailbox_publish(&context->mailbox, entry);
     Forbid();
     struct Task *owner = FindTaskByPID(worker->owner_id);
     if (owner && owner == worker->owner)
         Signal(owner, 1UL << context->completion_signal);
     Permit();
+}
+
+static void terminal(InfWorker *worker, InfQueueEntry *entry)
+{
+    struct InfContext *context = (struct InfContext *)worker;
+    inf_mailbox_publish(&context->mailbox, entry);
+    notify(worker);
+}
+
+struct CancelCheck {
+    InfWorker *worker;
+    InfQueueEntry *entry;
+};
+
+static bool check_cancel(void *data)
+{
+    struct CancelCheck *check = data;
+    InfWorker *worker = check->worker;
+    ObtainSemaphore(&worker->gate);
+    bool cancelled = check->entry->cancel_requested ||
+        FindTaskByPID(worker->owner_id) != worker->owner;
+    ReleaseSemaphore(&worker->gate);
+    return cancelled;
+}
+
+static bool execute_slice(InfWorker *worker, InfQueueEntry *entry)
+{
+    struct InfContext *context = (struct InfContext *)worker;
+    struct Work *work = context->work[entry->key.slot];
+    if (!work->stream) {
+        execute(worker, entry);
+        return true;
+    }
+
+    struct Stream *stream = work->stream;
+    struct CancelCheck cancel = {worker, entry};
+    InfLanguagePiece piece = {0};
+    work->status = inf_async_generate(work->session, &stream->run,
+        (const char *)(stream + 1), stream->prompt_bytes, &piece, check_cancel, &cancel);
+    if (piece.produced) {
+        ObtainSemaphore(&worker->gate);
+        stream->partial = (struct InfPartial){
+            INF_PARTIAL_UTF8_BYTES, stream->run.generated, piece.length, piece.token
+        };
+        CopyMem(piece.data, stream->bytes, piece.length);
+        stream->partial_read = false;
+        entry->partial_pending = true;
+        notify(worker);
+        ReleaseSemaphore(&worker->gate);
+    }
+    return work->status != INF_BUSY;
+}
+
+static bool slice_ready(InfWorker *worker, InfQueueEntry *entry)
+{
+    (void)worker;
+    return !entry->partial_pending;
 }
 
 static void reclaim(struct InfContext *context, unsigned slot)
@@ -143,6 +208,11 @@ LONG InfCreateContext(struct InfContext **result)
         return INF_EXECUTION_FAILED;
     }
     context->worker.execute = execute;
+    context->worker.slice = execute_slice;
+    context->worker.slice_ready = slice_ready;
+#ifdef INFERENCE_ENABLE_LLAMA
+    context->worker.stack_bytes = 256 * 1024;
+#endif
     context->worker.terminal = terminal;
     context->worker.orphaned = dispose_abandoned;
     context->worker.stopped = dispose;
@@ -283,7 +353,8 @@ static void snapshot(struct InfContext *context, const InfQueueEntry *entry,
     result->status = !done ? INF_BUSY : entry->canceled ? INF_CANCELED : work->status;
     if (!done && entry->effects_started)
         result->flags |= INF_ASYNC_EFFECTS_STARTED;
-    if (done && result->status == INF_OK && entry->effects_started)
+    if (done && ((result->status == INF_OK && entry->effects_started) ||
+                 (work->stream && work->stream->partial.sequence)))
         result->flags |= INF_ASYNC_EFFECTS_COMMITTED;
     result->result_bytes = result->status == INF_OK ? work->output.capacity : 0;
 }
@@ -375,4 +446,93 @@ LONG InfReleaseRequest(struct InfContext *context, const struct InfRequestID *id
         reclaim(context, id->slot);
     ReleaseSemaphore(&context->worker.gate);
     return valid ? INF_OK : INF_INVALID;
+}
+
+LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session,
+                          const struct InfGeneration *options, struct InfRequestID *id)
+{
+    if (!owns_context(context) || !options || !id)
+        return INF_INVALID;
+    *id = (struct InfRequestID){0};
+    if (options->size != sizeof(*options) || !options->prompt ||
+        !options->prompt_bytes || options->prompt_bytes > INF_LANGUAGE_PROMPT_BYTES ||
+        !options->max_tokens || options->max_tokens > INF_GENERATION_REQUEST_MAX_TOKENS)
+        return INF_INVALID;
+    LONG status = inf_async_pin_generation(session, context);
+    if (status != INF_OK)
+        return status;
+
+    const size_t bytes = sizeof(struct Work) + sizeof(struct Stream) + options->prompt_bytes;
+    InfWorker *worker = &context->worker;
+    ObtainSemaphore(&worker->gate);
+    InfQueueEntry *entry = worker->stopping ? NULL
+        : inf_queue_admit(&worker->queue, session, bytes, session_limit, context_bytes);
+    if (!entry) {
+        status = INF_BUSY;
+    } else {
+        struct Work *work = AllocVec(bytes, MEMF_PUBLIC | MEMF_CLEAR);
+        if (!work) {
+            inf_queue_rollback(&worker->queue, entry);
+            status = INF_NO_MEMORY;
+        } else {
+            work->session = session;
+            work->stream = (struct Stream *)(work + 1);
+            work->stream->run.max_tokens = options->max_tokens;
+            work->stream->prompt_bytes = options->prompt_bytes;
+            CopyMem(options->prompt, work->stream + 1, options->prompt_bytes);
+            context->work[entry->key.slot] = work;
+            *id = (struct InfRequestID){entry->key.generation, entry->key.slot};
+        }
+    }
+    ReleaseSemaphore(&worker->gate);
+    if (status != INF_OK)
+        inf_async_unpin(session);
+    return status;
+}
+
+LONG InfGetPartial(struct InfContext *context, const struct InfRequestID *id,
+                   struct InfPartial *info, APTR bytes, ULONG capacity)
+{
+    if (!owns_context(context) || !info || !bytes)
+        return INF_INVALID;
+    InfWorker *worker = &context->worker;
+    ObtainSemaphore(&worker->gate);
+    InfQueueEntry *entry = lookup(context, id);
+    LONG status = INF_INVALID;
+    if (entry && context->work[id->slot]->stream) {
+        struct Stream *stream = context->work[id->slot]->stream;
+        status = INF_EMPTY;
+        if (entry->partial_pending) {
+            if (capacity < stream->partial.bytes) {
+                status = INF_INVALID;
+            } else {
+                CopyMem(stream->bytes, bytes, stream->partial.bytes);
+                *info = stream->partial;
+                stream->partial_read = true;
+                status = INF_OK;
+            }
+        }
+    }
+    ReleaseSemaphore(&worker->gate);
+    return status;
+}
+
+LONG InfAckPartial(struct InfContext *context, const struct InfRequestID *id, ULONG sequence)
+{
+    if (!owns_context(context))
+        return INF_INVALID;
+    InfWorker *worker = &context->worker;
+    ObtainSemaphore(&worker->gate);
+    InfQueueEntry *entry = lookup(context, id);
+    LONG status = INF_INVALID;
+    if (entry && entry->partial_pending) {
+        struct Stream *stream = context->work[id->slot]->stream;
+        if (stream && stream->partial_read && stream->partial.sequence == sequence) {
+            if (inf_queue_ack_partial(&worker->queue, entry))
+                reclaim(context, id->slot);
+            status = INF_OK;
+        }
+    }
+    ReleaseSemaphore(&worker->gate);
+    return status;
 }

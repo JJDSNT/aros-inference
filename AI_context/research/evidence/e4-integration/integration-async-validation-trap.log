@@ -1,0 +1,36 @@
+[Bootstrap] RAM memory block allocated: 0x41df3000 - 0x51df3000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x41984000...
+[KRN] Protecting host process stack (0x00007ffe75bfe5d0 - 0x00007ffe75c085d0)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+[Kernel:TLSF] free-list corruption at REMOVE_HEADER: mhe=0000000042f9d250 requirements=0x00100000 tlsf=0000000042f1f110 bucket=7/2 block=0000000044ecb0e0 size=0 flags=0x0 head=0000000044ecb0e0 prev=0000000000000000 next=0000000000000000 task=0000000042efa530
+[Kernel:TLSF]   0000000041988145
+[Kernel:TLSF]   000000004198dc8e
+[Kernel:TLSF]   0000000042f3af2d
+[Kernel:TLSF]   0000000043650c55
+[Kernel:TLSF]   00000000434f8c31
+[Kernel:TLSF]   0000000043538695
+[Kernel:TLSF]   00000000434b9ace
+[Kernel:TLSF]   00000000434baf03
+[Kernel:TLSF]   00000000434b8261
+[Kernel:TLSF]   000000004345f2f5
+[Kernel:TLSF]   000000004345dbc1
+[Kernel:TLSF]   0000000042f283e2
+[Kernel:TLSF]   0000000042f25f2d
+[Kernel:TLSF]   0000000042f269f5
+[Kernel:TLSF]   0000000042f27444
+[Kernel:TLSF]   0000000042f27a2b
+[KRN] Trap signal 4, SysBase 0000000042df5900, KernelBase 0000000042df6fb8
+    RSP=00000000430c67b0  RBP=00000000430c68a0  RIP=000000004198af72
+    RAX=0000000000000021  RBX=00000000430c6870  RCX=0000789c41b1c804  RDX=0000789c41c05563
+    RDI=0000789c41c06700  RSI=0000000000000000  RFLAGS=0000000000010246
+    R8 =0000000000000000  R9 =0000000000000057  R10=0000000000000034  R11=0000000000000202
+    R12=0000000042df6fb8  R13=0000000041986b50  R14=000000004199f52a  R15=00000000430c6870
+[UserAlert] Program failed
+Task : 0x0000000042EFA530 - C:e4integration
+Error: 0x80000004 - Illegal instruction
+PC   : 0x000000004198AF72
+Module kernel Segment 1 .text (0x0000000041984000) Offset 0x0000000000006F72
+Wait for disk activity to finish.
+[Exec] Task 0x0000000042efa530 'C:e4integration' crashed: alert 80000004 at 0x000000004198af72. No requester possible, task suspended.

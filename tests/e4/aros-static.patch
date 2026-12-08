@@ -46,3 +46,25 @@ index 47497cf..a5378e6 100644
          #if defined(_POSIX_MAPPED_FILES)
              #include <sys/mman.h>
              #include <fcntl.h>
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index 8182a9a..1050b9a 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1066,9 +1066,17 @@ bool llama_model_loader::load_all_data(
+                 file->seek(weight->offs, SEEK_SET);
+                 file->read_raw(cur->data, n_size);
+                 if (check_tensors) {
++#ifdef __AROS__
++                    // This CPU file path is called from an Exec library client.
++                    // Validate in the caller instead of spawning a thread per tensor.
++                    if (!ggml_validate_row_data(cur->type, cur->data, n_size)) {
++                        throw std::runtime_error(format("tensor '%s' has invalid data", ggml_get_name(cur)));
++                    }
++#else
+                     validation_result.emplace_back(std::async(std::launch::async, [cur, n_size] {
+                         return std::make_pair(cur, ggml_validate_row_data(cur->type, cur->data, n_size));
+                     }));
++#endif
+                 }
+             } else {
+                 // If upload_backend is valid load the tensor in chunks to pinned memory and upload the buffers asynchronously to the GPU.
