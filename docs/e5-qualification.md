@@ -30,18 +30,13 @@ control fixture, `Stack 131072` and the existing `e4integration` client.
 Use `tests/e5/no-language.script` with the no-language library and the
 new `e5nolang` client.
 
-The attempted nested E2 coexistence run trapped in `C:inferencetest`
-with a null register during a nested invocation. It is retained as a
-separate observation consistent with the historical nested-launch
-fault. The exact writer and root cause remain unproved. Separate boots
-check each model path; they do not stand in for nested coexistence.
-The first E4 boot omitted the required bad-GGUF fixture. After fixing
-staging, the normal Workbench boot loaded the model but refused the
-second Session. The previously qualified headless profile passed both
-Sessions without source changes. The language backend has an explicit
-free-memory admission check; the observed Workbench refusal alone
-does not establish a library defect.
-[Historical nested-launch evidence](../AI_context/research/evidence/e3-dispatch-control/README.md)
+The initial nested E2 run trapped in an archived ncnn client. A paired
+control traced the trap to incompatible AROS startup offsets. Clients
+built with the image SDK passed nested ncnn execution with live SNN
+sessions. The second language Session in the 256 MiB Workbench guest
+reached the existing free-memory guard. It passed in the 320 MiB
+Workbench control and the qualified 256 MiB headless profile.
+[Failure investigation and reproducible controls](e5-failure-investigation.md)
 
 ## E5b — Active cognitive and MCP work in one owner context
 
@@ -74,10 +69,11 @@ confirmation. This control does not measure production latency.
 
 ## E5c — Findings and review scope
 
-No reproduced failure required a new inference, agents or MCP interface
-in this scope. Preserve the nested launch issue separately, without
-attributing the null list to inference code. Preserve Workbench memory
-admission and headless fixture distinctions. Keep previously accepted E3
+The maintainer accepted the composition evidence. The follow-up resolved
+the two observed failures within the hosted scope: the example-client
+builder now selects the matching startup objects, and Workbench memory
+admission is documented with paired controls. Final E5 acceptance remains
+pending maintainer review. Keep previously accepted E3
 async lifecycle, D3 language receipt and D4 same-agent composition
 evidence alongside the new overlap control. The new run demonstrates
 separate cognitive and remote members of one owner context, not a

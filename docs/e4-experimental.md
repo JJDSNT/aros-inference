@@ -26,6 +26,14 @@ uses one sequence and greedy sampling. It stops at the token cap or an
 end-of-generation marker. There is no implicit continuation across
 requests. Later requests on the same Session follow its FIFO.
 
+Session opening checks for at least 64 MiB of available system memory
+before allocating a language context. Insufficient memory at this check
+returns `INF_NO_MEMORY`; the live-session count has a separate
+`INF_BUSY` limit. In the tested hosted Workbench profile the second
+session was refused at 256 MiB and succeeded at 320 MiB. Available
+memory depends on the boot profile and other allocations.
+[Workbench memory evidence](e5-failure-investigation.md#workbench-second-language-session)
+
 ## Drain, cancel and close
 
 - Wait on the existing `InfCompletionSignal` when there is no ready event.

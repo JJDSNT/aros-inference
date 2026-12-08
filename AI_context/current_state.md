@@ -16,16 +16,18 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 
 [E3 ISSUE-0019](issues/ISSUE-0019.md) is closed after owner approval. Hosted x86_64 validated shared Requests, bounded execution, Exec completion, cancellation of real ncnn and SNN work, quiescence and module lifetime. The owner accepted the documented limits on ordinary opens, forced task removal and serialized kernels. Parallel backend execution remains a future opportunity. [Acceptance report](research/2026-12-08-e3-acceptance.md)
 
-The combined-boot `Exec_43_RemHead` fault remains a separate record with cause undetermined. The original E2 binary reproduced it. Use separate boots for E1 lifecycle and E2 coexistence. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
+The pre-E5 combined-boot `Exec_43_RemHead` fault was traced in E5 to the archived ncnn client startup layout. Clients linked against the image SDK passed nested coexistence. [Investigation and evidence](../docs/e5-failure-investigation.md)
 
 [E4 ISSUE-0020](issues/ISSUE-0020.md) is closed after owner acceptance and the final targeted checks. aros-agents D4 is accepted and closed within its hosted x86_64 loopback scope
 (`4e9bdb9`, acceptance record `296a99d`). E5 is the active planning
 priority. [ISSUE-0021](issues/ISSUE-0021.md) and the
 [implementation proposal](../docs/e5-proposal.md) record the baseline and acceptance gates. The maintainer approved implementation.
 The [E5 hosted qualification candidate](../docs/e5-qualification.md) passed
-standalone controls and the new active cognition/MCP overlap test. The nested
-launch fault remains open. No production library change was required. E5 is
-ready for review within the documented scope.
+standalone controls and the new active cognition/MCP overlap test. The
+maintainer accepted the composition evidence. The nested launch follow-up
+qualified the matched client build and the Workbench control confirmed
+the existing memory guard. Final E5 acceptance is pending review within
+the documented scope. [Follow-up](../docs/e5-failure-investigation.md)
 
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 

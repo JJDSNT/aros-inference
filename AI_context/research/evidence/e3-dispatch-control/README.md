@@ -28,3 +28,11 @@ output directory for coexistence. Without a preceding E1 lifecycle run in
 that boot, the targeted run retains the actual nested coexistence check.
 The original combined sequence remains available for diagnosis. No AROS
 source or binary was modified.
+
+## E5 follow-up
+
+The earlier +352 identification came from the client's compiled layout.
+The running image's message list was observed at +224. The archived
+child's linked startup used +352, and an image-matched rebuild passed
+the nested control. The original captures remain historical evidence.
+[Paired controls and startup offsets](../../../../docs/e5-failure-investigation.md)

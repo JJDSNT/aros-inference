@@ -36,3 +36,8 @@ This configuration covers the MNIST topology and experimental SDK version 1. ONN
 ## Distribution
 
 The project code is MIT. The tested ncnn build uses BSD-3-Clause code and the zlib-licensed `sse_mathfun.h`. Preserve both notices from the [ncnn license file](https://github.com/Tencent/ncnn/blob/20250503/LICENSE.txt). The reference weights follow the Model Zoo provenance above. The offline Python converter has host dependencies only. Include the applicable AROS SDK notices and the exact GCC runtime source, license and Runtime Library Exception obligations for binary distribution. The build includes compiled portions of GCC's libgcc/libstdc++ and the AROS SDK archives. This repository distributes the build instructions and project source, without prebuilt archives, AROS images or third-party weights. CPU inference has no accelerator firmware requirement.
+
+The E1 and E2 native clients select the boot image Developer directory
+as their compiler sysroot, including startup objects. Rebuild and restage
+the clients when changing the image SDK.
+[Hosted startup investigation](e5-failure-investigation.md#nested-ncnnsnn-trap)

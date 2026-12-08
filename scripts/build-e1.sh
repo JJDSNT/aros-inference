@@ -128,7 +128,7 @@ set --
 if [ -n "$suffix" ]; then
     set -- -DINFERENCE_TEST_ALLOCATIONS
 fi
-"$compiler-gcc" -std=gnu11 -O2 "$@" -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
+"$compiler-gcc" --sysroot="$dev" -std=gnu11 -O2 "$@" -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
     "$root/examples/inferencetest.c" "-Wl,-Map,$output/inferencetest$suffix.map" -o "$stage/C/inferencetest"
-"$compiler-gcc" -std=gnu11 -O2 -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
+"$compiler-gcc" --sysroot="$dev" -std=gnu11 -O2 -I"$sdk/include" -I"$dev/include" -L"$dev/lib" \
     "$root/examples/snntest.c" "-Wl,-Map,$output/snntest$suffix.map" -o "$stage/C/snntest"

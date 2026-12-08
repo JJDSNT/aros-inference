@@ -1,0 +1,12 @@
+before model free=248334720 largest=140730016
+model=0
+before first free=122514720 largest=67773904
+first=0
+before second free=64765216 largest=26431056
+second=4 null=1
+after second free=64765216 largest=26431056
+after release free=122514720 largest=67773904
+retry=0
+after model release free=245744928 largest=140730016
+LANGUAGE MEMORY COMPLETE
+rc 0

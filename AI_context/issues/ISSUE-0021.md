@@ -1,6 +1,13 @@
 # ISSUE-0021 — E5 consolidation and optional consumer integration
 
-Status: hosted qualification candidate ready for maintainer review. Implementation approved.
+Status: composition evidence accepted. Failure follow-up complete within the
+hosted qualification scope and pending final maintainer review.
+
+The nested ncnn/SNN trap came from the example client's incompatible AROS
+startup layout. Matched clients passed the nested control. The second
+Workbench language Session reached the pre-existing memory admission guard
+at 256 MiB and passed at 320 MiB. Existing qualification limits remain open.
+[Investigation and evidence](../../docs/e5-failure-investigation.md)
 
 E4 is accepted. aros-agents D4 was accepted at `4e9bdb9` in the
 documented hosted loopback profile. E5 consolidates the existing inference

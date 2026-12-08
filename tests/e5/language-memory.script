@@ -1,0 +1,5 @@
+Copy C:inference.library LIBS:
+Copy C:e4-model.gguf SYS:
+Stack 131072
+C:langmem >SYS:out/memory.log
+Echo >>SYS:out/memory.log "rc $RC"
