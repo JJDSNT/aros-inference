@@ -25,6 +25,7 @@ int main(int argc, char **argv)
     struct InfAsyncStatus status;
     struct InfPartial part;
     char bytes[256];
+    CHECK(InfSubmitGenerationA(context, session, &options, &id) == INF_NO_MEMORY);
     CHECK(InfSubmitGenerationA(context, session, &options, &id) == INF_OK);
     if (decode) {
         LONG code;

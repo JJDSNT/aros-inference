@@ -74,3 +74,12 @@ and abandonment. Build with `INFERENCE_TEST_ALLOCATIONS=1` for the two
 cancellation runs to enable the observation window from the real
 decode callback. Check that the request marker precedes the return
 code 2 from the matching kernel and the terminal pass marker.
+
+### Final rejection and allocation check
+
+Generate the synthetic fixture with
+`python3 tests/e4/make-incompatible-gguf.py .e4-work/guest/e4-q4-2.gguf`.
+Build the E4 library with `INFERENCE_TEST_ALLOCATIONS=1`, compile
+`rejection-client.c` against that SDK, and run it as `C:e4reject`
+with the pinned GGUF staged. Expect `E4 REMOVED Q4_2 REJECTED` and
+`E4 GENERATION ALLOCATION ROLLBACK AND RETRY PASS`.

@@ -1,6 +1,6 @@
 # E4 acceptance on AROS hosted x86_64
 
-ISSUE-0020 remains open for the owner's acceptance review. The v4
+The owner accepted E4. ISSUE-0020 is closed. The v4
 implementation extends the existing disk-loaded inference.library with
 a static llama.cpp b6500 and bundled ggml CPU backend, alongside ncnn and
 native C SNN. No release was published.
@@ -57,3 +57,14 @@ compatibility remain future work.
 [Experimental SDK and build](../../docs/e4-experimental.md) ·
 [Clients and reproduction](../../tests/e4/README.md#integrated-library) ·
 [Integrated raw logs](evidence/e4-integration/)
+
+## Final targeted checks
+
+The hosted v4 client rejected a synthetic GGUF v3 tensor descriptor using
+retired Q4_2 with INF_MALFORMED and no Model. It then loaded the pinned
+Q4_K_M model. An injected generation-request allocation failure returned
+INF_NO_MEMORY, cleared the request ID and published no completion. The
+Session could be released immediately. A new Session submitted successfully
+on the same execution context and produced the expected first token.
+This covers the admission allocation boundary and the retired encoding
+fixture. [Log and reproduction](evidence/e4-integration/README.md)

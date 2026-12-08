@@ -25,3 +25,7 @@ The E1, E2 and E3 client logs preserve the compatibility results.
 E1 lifecycle and E2 coexistence ran in separate boots because of the
 previously recorded loader fault. The E1 snapshot comparator accepted
 zeros and ramp for all three ncnn paths.
+
+The final targeted test and its [reproduction](../../../../tests/e4/README.md#final-rejection-and-allocation-check)
+are recorded in `rejection.log`. It checks retired Q4_2 rejection and
+injected generation allocation failure followed by successful retry.

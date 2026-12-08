@@ -43,13 +43,13 @@ E1 through E3 are complete. Later milestones remain proposals unless marked comp
 | 0017 | AROS libstdc++ exception pool | Independent upstream contribution candidate for opt-in expunge cleanup |
 | 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
 | 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion, complete |
-| 0020 | E4 Language Models | Hosted static CPU language backend and bounded partials, acceptance pending |
+| 0020 | E4 Language Models | Hosted static CPU language backend and bounded partials, complete |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
 ## Next delivery
 
-[ISSUE-0020](../AI_context/issues/ISSUE-0020.md) tracks E4 research for small quantized language models, stateful generation and bounded partial results. [E3](e3-experimental.md) is approved and closed. Parallel execution between backends is a future opportunity, with separate validation of runtimes, per-session exclusion and resource limits.
+[ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4 acceptance. The next active work is the aros-agents D1–D4 plan. E5 remains pending. [E3](e3-experimental.md) is approved and closed. Parallel execution between backends is a future opportunity, with separate validation of runtimes, per-session exclusion and resource limits.
 
 ## Future modality coverage
 

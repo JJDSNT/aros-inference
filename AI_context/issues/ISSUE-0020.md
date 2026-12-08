@@ -1,6 +1,6 @@
 # ISSUE-0020 — E4 language models
 
-Status: implementation and hosted validation complete. Awaiting owner acceptance.
+Status: closed following owner acceptance and the targeted final checks.
 
 Compare llama.cpp and standalone ggml using pinned sources, the E3 SDK and
 small quantized GGUF candidates. Scope the first delivery to hosted CPU
@@ -27,4 +27,4 @@ did not prevent another session or the terminal event. The raw trap and
 successful focused retest are in
 [the integration evidence](../research/evidence/e4-integration/).
 
-[Consolidated acceptance report](../research/2026-12-08-e4-acceptance.md). Keep the issue open for review.
+[Consolidated acceptance report](../research/2026-12-08-e4-acceptance.md). The targeted hosted check rejected a tensor using retired Q4_2 and passed generation-request allocation rollback and retry.

@@ -269,6 +269,19 @@ static InfQueueEntry *lookup(struct InfContext *context, const struct InfRequest
     return inf_queue_find(&context->worker.queue, (InfQueueKey){id->generation, id->slot});
 }
 
+static struct Work *allocate_work(struct InfContext *context, size_t bytes)
+{
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    if (!context->injected_failure) {
+        context->injected_failure = true;
+        return NULL;
+    }
+#else
+    (void)context;
+#endif
+    return AllocVec(bytes, MEMF_PUBLIC | MEMF_CLEAR);
+}
+
 LONG InfSubmitA(struct InfContext *context, struct InfSession *session, ULONG operation,
                 const struct InfRequest *request, struct InfRequestID *id)
 {
@@ -291,13 +304,7 @@ LONG InfSubmitA(struct InfContext *context, struct InfSession *session, ULONG op
     if (!entry) {
         status = INF_BUSY;
     } else {
-        struct Work *work = NULL;
-#ifdef INFERENCE_TEST_ALLOCATIONS
-        if (!context->injected_failure)
-            context->injected_failure = true;
-        else
-#endif
-            work = AllocVec(bytes, MEMF_PUBLIC | MEMF_CLEAR);
+        struct Work *work = allocate_work(context, bytes);
         if (!work) {
             inf_queue_rollback(&worker->queue, entry);
             status = INF_NO_MEMORY;
@@ -472,7 +479,7 @@ LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session
     if (!entry) {
         status = INF_BUSY;
     } else {
-        struct Work *work = AllocVec(bytes, MEMF_PUBLIC | MEMF_CLEAR);
+        struct Work *work = allocate_work(context, bytes);
         if (!work) {
             inf_queue_rollback(&worker->queue, entry);
             status = INF_NO_MEMORY;
