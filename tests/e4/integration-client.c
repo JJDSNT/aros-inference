@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <aros/debug.h>
 #include <exec/execbase.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -24,9 +25,10 @@ static LONG take_partial(struct Library *InferenceBase, struct InfContext *conte
     LONG status;
     while ((status = InfGetPartial(context, id, part, bytes, capacity)) == INF_EMPTY) {
         struct InfAsyncStatus state;
-        if (InfPollRequest(context, id, &state) != INF_OK ||
-            state.phase == INF_ASYNC_TERMINAL)
+        if (InfPollRequest(context, id, &state) != INF_OK)
             return INF_EXECUTION_FAILED;
+        if (state.phase == INF_ASYNC_TERMINAL)
+            return InfGetPartial(context, id, part, bytes, capacity);
         Wait(InfCompletionSignal(context));
     }
     return status;
@@ -62,9 +64,12 @@ int main(void)
     puts("E4 INTEGRATION MODEL LOADED");
     fflush(stdout);
     CHECK(InfCreateSession(model, &a, NULL) == INF_OK);
+    bug("E4 SESSION A READY\n");
     CHECK(InfCreateSession(model, &b, NULL) == INF_OK);
+    bug("E4 SESSION B READY\n");
     CHECK(InfCreateSession(model, &excess, NULL) == INF_BUSY && !excess);
     CHECK(InfReleaseModel(model) == INF_OK && InfCreateContext(&context) == INF_OK);
+    bug("E4 CONTEXT READY\n");
 
     struct InfGeneration options = {
         .size = sizeof(options), .prompt = prompt, .prompt_bytes = sizeof(prompt) - 1,
@@ -72,8 +77,21 @@ int main(void)
     };
     struct InfRequestID first, other, cancelled;
     struct InfPartial part;
+    ULONG sequence;
     struct InfAsyncStatus status;
     char bytes[256];
+    char long_prompt[300];
+    for (unsigned i = 0; i < sizeof(long_prompt); ++i)
+        long_prompt[i] = i % 2 ? 'a' : ' ';
+    struct InfGeneration too_long = {
+        sizeof(too_long), long_prompt, sizeof(long_prompt), INF_GENERATION_REQUEST_MAX_TOKENS
+    };
+    CHECK(InfSubmitGenerationA(context, a, &too_long, &first) == INF_OK);
+    bug("E4 CONTEXT LIMIT REQUEST SUBMITTED\n");
+    CHECK(take_terminal(InferenceBase, context, &status) == INF_OK &&
+          same(status.id, first) && status.status == INF_INVALID && !status.flags);
+    CHECK(InfAckCompletion(context, &first) == INF_OK && InfReleaseRequest(context, &first) == INF_OK);
+    puts("E4 CONTEXT LIMIT PASS");
     CHECK(InfSubmitGenerationA(context, a, &options, &first) == INF_OK);
     CHECK(take_partial(InferenceBase, context, &first, &part, bytes, sizeof(bytes)) == INF_OK);
     CHECK(part.sequence == 1 && part.element_id == expected[0]);
@@ -103,6 +121,8 @@ int main(void)
     }
     CHECK(take_terminal(InferenceBase, context, &status) == INF_OK && same(status.id, first) &&
           status.status == INF_OK && (status.flags & INF_ASYNC_EFFECTS_COMMITTED));
+    CHECK(InfGetLastSequence(context, &first, &sequence) == INF_OK && sequence == options.max_tokens);
+    CHECK(InfCopyResult(context, &first, bytes, sizeof(bytes)) == INF_UNSUPPORTED);
     CHECK(InfAckCompletion(context, &first) == INF_OK && InfReleaseRequest(context, &first) == INF_OK);
     puts("E4 INTEGRATION TOKEN AND BACKPRESSURE PASS");
     fflush(stdout);
@@ -115,6 +135,7 @@ int main(void)
     CHECK(InfCloseContext(context) == INF_BUSY);
     CHECK(take_terminal(InferenceBase, context, &status) == INF_OK && same(status.id, cancelled) &&
           status.status == INF_CANCELED && (status.flags & INF_ASYNC_EFFECTS_COMMITTED));
+    CHECK(InfGetLastSequence(context, &cancelled, &sequence) == INF_OK && sequence == 1);
     CHECK(InfAckCompletion(context, &cancelled) == INF_OK &&
           InfReleaseRequest(context, &cancelled) == INF_OK);
     CHECK(InfCloseContext(context) == INF_BUSY && InfReleaseSession(a) == INF_BUSY);

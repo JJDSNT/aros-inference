@@ -16,23 +16,42 @@ static void stop_locked(InfWorker *worker)
 
 /* Existing sessions remain in RUNNING across slices, so later requests
  * cannot overtake them. The retained partial slot can pause only its owner. */
-static InfQueueEntry *take_slice(InfWorker *worker)
+static InfQueueEntry *resume_slice(InfWorker *worker, bool cancel_only)
 {
-    InfQueueEntry *entry = inf_queue_take(&worker->queue);
-    if (entry || !worker->slice_ready)
-        return entry;
-
+    if (!worker->slice_ready)
+        return NULL;
     for (unsigned i = 0; i < INF_QUEUE_SLOTS; ++i) {
         const unsigned slot = (worker->cursor + i) % INF_QUEUE_SLOTS;
-        entry = &worker->queue.entries[slot];
+        InfQueueEntry *entry = &worker->queue.entries[slot];
         if (entry->phase == INF_QUEUE_RUNNING && entry->paused &&
-            (entry->cancel_requested || worker->slice_ready(worker, entry))) {
+            (entry->cancel_requested || (!cancel_only && worker->slice_ready(worker, entry)))) {
             worker->cursor = (slot + 1) % INF_QUEUE_SLOTS;
             entry->paused = false;
             return entry;
         }
     }
     return NULL;
+}
+
+static InfQueueEntry *take_slice(InfWorker *worker)
+{
+    InfQueueEntry *entry = resume_slice(worker, true);
+    if (entry)
+        return entry;
+
+    if (worker->prefer_resume) {
+        entry = resume_slice(worker, false);
+        if (entry) {
+            worker->prefer_resume = false;
+            return entry;
+        }
+    }
+    entry = inf_queue_take(&worker->queue);
+    if (entry) {
+        worker->prefer_resume = true;
+        return entry;
+    }
+    return resume_slice(worker, false);
 }
 
 static LONG worker_entry(void)

@@ -26,6 +26,7 @@ typedef struct InfWorker {
     bool (*slice)(struct InfWorker *, InfQueueEntry *);
     bool (*slice_ready)(struct InfWorker *, InfQueueEntry *);
     unsigned cursor;
+    bool prefer_resume;
     void (*terminal)(struct InfWorker *, InfQueueEntry *);
     /* Optional abandonment recovery after the backend and queue are quiescent. */
     void (*orphaned)(struct InfWorker *);

@@ -22,14 +22,14 @@ The combined-boot `Exec_43_RemHead` fault remains a separate record with cause u
 
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 
-E4 acquired the approved GGUF and verified its LFS digest. The standalone benchmark records prompt token IDs, greedy continuation and logit samples, memory snapshots, timing and session isolation. Run the pinned host baseline before building for AROS.
+E4 acquired the approved GGUF and verified its LFS digest. Its reproducible standalone probe records prompt token IDs, greedy continuation, logit samples, resource use and session isolation.
 
 Owner-approved roadmap extension: optional E7 inference services and API interoperability, outside the current E4 implementation scope. A standalone server may follow E4 acceptance independently of E5/E6; native inference.library remains protocol-independent. See [E7 roadmap](../docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). No E7 implementation or release is authorized by this documentation update.
 
 The E4 host reference passed with the pinned llama.cpp and SmolLM2 GGUF.
 Sixteen greedy tokens and 32 sampled logits are archived. Two contexts
 shared one Model and replayed the first trajectory with exact in-run
-parity while interleaving the second. Cross-build is in progress.
+parity while interleaving the second.
 [Host evidence and metrics](research/evidence/e4-host/README.md)
 
 The optional E7 roadmap now includes E7g (multimodal workflow execution) and E7h (bounded ComfyUI API/workflow interoperability). These are future research targets above inference.library, dependent on relevant E6 capabilities, with no implementation authorized. See [workflow architecture](../docs/architecture.md#optional-audiovisual-workflows-e7g-e7h). E4 remains the active priority.
@@ -50,3 +50,9 @@ serially in the file-loading path, and the targeted retest passed.
 The client verified two sessions, 16 expected pieces, progress for a
 second session while the first had a full partial slot, cancellation and
 terminal publication with the slot full, drain, join and expunge.
+
+E4 SDK v4 implementation has reached acceptance review in ISSUE-0020.
+Hosted evidence covers real prefill/decode cancellation, a saturated
+partial slot, abandonment, expunge, deterministic generation, context
+and session limits and preserved E1–E3 results.
+[Acceptance report](research/2026-12-08-e4-acceptance.md)

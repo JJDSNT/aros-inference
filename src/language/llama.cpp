@@ -1,10 +1,15 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <new>
 
 extern "C" {
 #include <aros/symbolsets.h>
+#ifdef INFERENCE_TEST_ALLOCATIONS
+#include <aros/debug.h>
+#include <proto/dos.h>
+#endif
 #include <exec/memory.h>
 #include <libraries/inference.h>
 #include <proto/exec.h>
@@ -98,7 +103,8 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
     params.use_mmap = false;
     params.use_mlock = false;
     params.check_tensors = true;
-    auto *result = llama_model_load_from_file(reinterpret_cast<const char *>(path), params);
+    const char *paths[] = {reinterpret_cast<const char *>(path)};
+    auto *result = llama_model_load_from_splits(paths, 1, params);
     if (!result)
         return INF_MALFORMED;
     char architecture[16] = {};
@@ -137,16 +143,14 @@ extern "C" LONG inf_llama_create_session(void *model, InfLanguageSession **sessi
     params.type_k = GGML_TYPE_F16;
     params.type_v = GGML_TYPE_F16;
     auto *loaded = static_cast<llama_model *>(model);
-    auto *result = new (std::nothrow) InfLanguageSession{};
+    std::unique_ptr<InfLanguageSession> result(new (std::nothrow) InfLanguageSession{});
     if (!result)
         return INF_NO_MEMORY;
     result->context = llama_init_from_model(loaded, params);
-    if (!result->context) {
-        delete result;
+    if (!result->context)
         return INF_EXECUTION_FAILED;
-    }
     result->vocab = llama_model_get_vocab(loaded);
-    *session = result;
+    *session = result.release();
     ++sessions;
     return INF_OK;
 }
@@ -160,6 +164,45 @@ extern "C" void inf_llama_release_session(InfLanguageSession *session)
     }
 }
 
+namespace {
+struct DecodeCancel {
+    bool (*check)(void *);
+    void *data;
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    const char *stage = nullptr;
+    bool observed = false;
+#endif
+};
+
+bool check_decode_cancel(void *data)
+{
+    auto *cancel = static_cast<DecodeCancel *>(data);
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    if (cancel->stage && !cancel->observed) {
+        cancel->observed = true;
+        bug("E4 %s KERNEL ENTER\n", cancel->stage);
+        Delay(7);
+    }
+#endif
+    return cancel->check(cancel->data);
+}
+
+int decode(llama_context *context, llama_batch batch, DecodeCancel &cancel, const char *stage)
+{
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    cancel.stage = stage;
+#else
+    (void)cancel;
+    (void)stage;
+#endif
+    int rc = llama_decode(context, batch);
+#ifdef INFERENCE_TEST_ALLOCATIONS
+    bug("E4 %s KERNEL RETURN %ld\n", stage, (long)rc);
+#endif
+    return rc;
+}
+}
+
 extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run,
                                   const char *prompt, ULONG bytes, InfLanguagePiece *piece,
                                   bool (*cancel)(void *), void *cancel_data)
@@ -167,6 +210,7 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
     if (cancel(cancel_data))
         return INF_CANCELED;
     auto *context = session->context;
+    DecodeCancel decode_cancel{cancel, cancel_data};
     struct DecodeScope {
         llama_context *context;
         ~DecodeScope()
@@ -175,7 +219,7 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
             llama_set_abort_callback(context, nullptr, nullptr);
         }
     } scope{context};
-    llama_set_abort_callback(context, cancel, cancel_data);
+    llama_set_abort_callback(context, check_decode_cancel, &decode_cancel);
     if (!run->initialized) {
         const int count = llama_tokenize(session->vocab, prompt, bytes, run->tokens,
                                          context_length, true, false);
@@ -189,8 +233,8 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
     if (run->input_done < run->input_count) {
         const unsigned remaining = run->input_count - run->input_done;
         const unsigned count = remaining < 8 ? remaining : 8;
-        int status = llama_decode(context,
-            llama_batch_get_one(run->tokens + run->input_done, count));
+        int status = decode(context, llama_batch_get_one(run->tokens + run->input_done, count),
+                            decode_cancel, "PREFILL");
         if (status != 0)
             return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
         run->input_done += count;
@@ -211,7 +255,7 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
                                          sizeof(piece->data), 0, false);
     if (len < 0)
         return INF_EXECUTION_FAILED;
-    int status = llama_decode(context, llama_batch_get_one(&token, 1));
+    int status = decode(context, llama_batch_get_one(&token, 1), decode_cancel, "DECODE");
     if (status != 0)
         return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
     piece->token = token;

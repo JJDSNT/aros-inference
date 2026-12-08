@@ -420,7 +420,9 @@ LONG InfCopyResult(struct InfContext *context, const struct InfRequestID *id,
     ObtainSemaphore(&context->worker.gate);
     InfQueueEntry *entry = lookup(context, id);
     LONG status = INF_INVALID;
-    if (entry && entry->handle_live) {
+    if (entry && entry->handle_live && context->work[id->slot]->stream) {
+        status = INF_UNSUPPORTED;
+    } else if (entry && entry->handle_live) {
         struct InfAsyncStatus result;
         snapshot(context, entry, &result);
         status = result.status;
@@ -532,6 +534,25 @@ LONG InfAckPartial(struct InfContext *context, const struct InfRequestID *id, UL
                 reclaim(context, id->slot);
             status = INF_OK;
         }
+    }
+    ReleaseSemaphore(&worker->gate);
+    return status;
+}
+
+LONG InfGetLastSequence(struct InfContext *context, const struct InfRequestID *id,
+                        ULONG *sequence)
+{
+    if (!owns_context(context) || !sequence)
+        return INF_INVALID;
+    InfWorker *worker = &context->worker;
+    ObtainSemaphore(&worker->gate);
+    InfQueueEntry *entry = lookup(context, id);
+    LONG status = INF_INVALID;
+    if (entry) {
+        const struct Stream *stream = context->work[id->slot]->stream;
+        status = stream ? INF_OK : INF_UNSUPPORTED;
+        if (stream)
+            *sequence = stream->partial.sequence;
     }
     ReleaseSemaphore(&worker->gate);
     return status;

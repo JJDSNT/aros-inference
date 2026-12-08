@@ -82,9 +82,25 @@ static void saturation_and_rollback(void)
     assert(inf_queue_admit(&queue, &second, 1, 1, INF_QUEUE_SLOTS));
 }
 
+static void partial_receipt(void)
+{
+    InfQueue queue = {0};
+    InfQueueEntry *entry = inf_queue_admit(&queue, &first, 8, 1, 8);
+    assert(entry && inf_queue_take(&queue) == entry);
+    entry->partial_pending = true;
+    assert(!inf_queue_cancel(&queue, entry));
+    assert(inf_queue_finish(entry) && entry->canceled);
+    assert(!inf_queue_release(&queue, entry));
+    assert(!inf_queue_ack(&queue, entry));
+    assert(queue.retained_bytes == 8);
+    assert(inf_queue_ack_partial(&queue, entry));
+    assert(queue.retained_bytes == 0);
+}
+
 int main(void)
 {
     ordering();
     cancellation();
     saturation_and_rollback();
+    partial_receipt();
 }

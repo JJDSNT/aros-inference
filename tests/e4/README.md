@@ -51,3 +51,26 @@ COMPILER HOSTED_ROOT E1_UNWIND_OBJECT STAGE`. Stage
 the command runner above. The bootstrap log must contain
 `E4 DISK MODULE PASS` and the model trace must match the reference.
 Running the client without arguments isolates open/expunge/reopen.
+
+## Integrated library
+
+Build with `INFERENCE_LLAMA_SOURCE` set to the patched pinned source
+and `INFERENCE_LLAMA_BUILD` to the AROS runtime build directory. Run
+`scripts/build-e1.sh` with its usual pinned E1 arguments and stage the
+generated `inference.library`. Compile each independent client using
+the staged SDK, the AROS GCC and `-std=gnu11 -O2 -Wall -Wextra -Werror`.
+
+| Source | Guest command | Expected final marker |
+|---|---|---|
+| `integration-client.c` | `C:e4integration >SYS:e4-integration.log` | `E4 INTEGRATION PASS` |
+| `orphan-client.c` | `C:e4orphan` | `E4 ABANDONED FULL PARTIAL EXPUNGE PASS` |
+| `cancel-client.c` | `C:e4cancel` | `E4 PREFILL CANCEL PASS` |
+| `cancel-client.c` | `C:e4cancel --decode` | `E4 DECODE CANCEL PASS` |
+
+Stage the pinned model as `SYS:e4-model.gguf` and a file containing
+`garbage` as `SYS:e4-bad.gguf`. Run each command in a separate boot
+using the hosted runner above. Use the production library for integration
+and abandonment. Build with `INFERENCE_TEST_ALLOCATIONS=1` for the two
+cancellation runs to enable the observation window from the real
+decode callback. Check that the request marker precedes the return
+code 2 from the matching kernel and the terminal pass marker.

@@ -43,7 +43,7 @@ E1 through E3 are complete. Later milestones remain proposals unless marked comp
 | 0017 | AROS libstdc++ exception pool | Independent upstream contribution candidate for opt-in expunge cleanup |
 | 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
 | 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion, complete |
-| 0020 | E4 Language Models | Runtime viability and experimental incremental generation proposal |
+| 0020 | E4 Language Models | Hosted static CPU language backend and bounded partials, acceptance pending |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
