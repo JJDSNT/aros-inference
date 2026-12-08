@@ -61,3 +61,18 @@ Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; us
 - Multimodal models and pipelines combining text, image, audio or video.
 
 These are future backend capabilities. Their contracts should share lifecycle and resource rules while preserving modality-specific data and execution controls. Compute and optional agent integration remain separate tracks.
+
+## E7 — Inference Services and API Interoperability (optional)
+
+E7 is an optional application/service layer above inference.library, not a prerequisite for E4, E5, E6 or Compute. A bounded language-service prototype may follow E4 acceptance without waiting for all multimodal backends. Implementation requires separate approval.
+
+| Candidate stage | Scope |
+|---|---|
+| E7a | Native standalone HTTP inference server and model catalog |
+| E7b | OpenAI-compatible inference subset and streaming |
+| E7c | Ollama-compatible inference subset and streaming |
+| E7d | Anthropic Messages-compatible subset, subject to demand |
+| E7e | Optional mDNS/DNS-SD service discovery |
+| E7f | Service administration and expanded operational controls |
+
+Authentication, safe loopback defaults, explicit network exposure, bounded requests and resource quotas are prerequisites for network-facing operation, not deferred to E7f. Compatibility is versioned and capability-based, not a promise of full API parity. See [architecture](architecture.md#optional-inference-services-e7).
