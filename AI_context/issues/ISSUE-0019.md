@@ -60,3 +60,11 @@ requests after the client exited, including an event checked out by the
 client. Next bind copied inputs and results to context submissions and
 exercise real backends. Track abnormal ordinary library opens separately
 from the worker's own module reference.
+
+The [v3 SDK](../../docs/e3-experimental.md) and
+[backend evidence](../research/evidence/e3-backends/) establish native
+copied submissions, adaptive FIFO, queued ncnn cancellation, receipt
+drain, backpressure, allocation rollback, and expunge after abandoned
+real SNN work. Cancellation during a real mutable batch and a final
+compatibility check remain to be completed. Backend execution remains
+serialized even with concurrent context workers.

@@ -17,6 +17,7 @@ extern "C" {
 #include "datareader.h"
 #include "net.h"
 #include "snn/artifact.h"
+#include "async/backend.h"
 
 extern "C" {
 extern const unsigned char __eh_frame_start[];
@@ -258,10 +259,12 @@ struct InfModel {
     const Backend *backend;
     void *data = nullptr;
     Task *owner = FindTask(nullptr);
+    ULONG owner_id;
+    InfModel *next = nullptr;
     ULONG references = 1;
     bool public_handle = true;
 
-    explicit InfModel(const Backend *backend) : backend(backend) {}
+    explicit InfModel(const Backend *backend) : backend(backend) { owner_id = GetETaskID(owner); }
     ~InfModel() { backend->destroy(data); }
 };
 
@@ -271,19 +274,42 @@ struct InfSession {
     InfModel *model;
     LifSession *lif = nullptr;
     bool active = false;
+    InfSession *next = nullptr;
+    const void *async_context = nullptr;
+    ULONG async_pins = 0;
 };
 
 namespace {
 
+InfModel *live_models;
+InfSession *live_sessions;
+
 bool owns(const InfModel *model)
 {
-    return model && model->owner == FindTask(nullptr);
+    Task *current = FindTask(nullptr);
+    return model && model->owner == current && model->owner_id == GetETaskID(current);
 }
 
 void release(InfModel *model)
 {
-    if (--model->references == 0)
-        delete model;
+    if (--model->references != 0)
+        return;
+    auto **link = &live_models;
+    while (*link != model)
+        link = &(*link)->next;
+    *link = model->next;
+    delete model;
+}
+
+void destroy_session(InfSession *session)
+{
+    auto **link = &live_sessions;
+    while (*link != session)
+        link = &(*link)->next;
+    *link = session->next;
+    InfModel *model = session->model;
+    delete session;
+    release(model);
 }
 
 LONG evaluate(InfSession &session, const InfTensor &input, const InfTensor &output,
@@ -421,8 +447,11 @@ extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULON
         std::unique_ptr<InfModel> model(new InfModel(selected));
         LONG status = selected->load(static_cast<const unsigned char *>(bytes), size,
                                      fail_at, &model->data);
-        if (status == INF_OK)
+        if (status == INF_OK) {
+            model->next = live_models;
+            live_models = model.get();
             *result = model.release();
+        }
         return status;
     } catch (const std::bad_alloc &) {
         return INF_NO_MEMORY;
@@ -485,6 +514,8 @@ extern "C" LONG InfCreateSession(InfModel *model, InfSession **result, const Tag
         }
     }
     ++model->references;
+    session->next = live_sessions;
+    live_sessions = session;
     *result = session;
     return INF_OK;
 }
@@ -494,11 +525,9 @@ extern "C" LONG InfReleaseSession(InfSession *session)
     BackendLock lock;
     if (!session || !owns(session->model))
         return INF_INVALID;
-    if (session->active)
+    if (session->active || session->async_pins)
         return INF_BUSY;
-    InfModel *model = session->model;
-    delete session;
-    release(model);
+    destroy_session(session);
     return INF_OK;
 }
 
@@ -568,14 +597,23 @@ LONG advance(InfSession *session, const InfRequest &request)
     return INF_OK;
 }
 
-LONG run_prepared(InfSession *session, const PreparedRequest &prepared)
+LONG run_prepared(InfSession *session, const PreparedRequest &prepared,
+                  InfWorker *worker = nullptr, InfQueueEntry *entry = nullptr)
 {
     LONG status = validate_bindings(session, prepared);
     if (status != INF_OK)
         return status;
-    if (session->active)
+    if (session->active || (!worker && session->async_pins))
         return INF_BUSY;
 
+    if (worker) {
+        ObtainSemaphore(&worker->gate);
+        bool run = prepared.temporal ? inf_queue_begin_effects(entry)
+                                     : !entry->cancel_requested;
+        ReleaseSemaphore(&worker->gate);
+        if (!run)
+            return INF_CANCELED;
+    }
     session->active = true;
     try {
         const InfRequest &request = prepared.operation;
@@ -632,7 +670,7 @@ extern "C" LONG InfSessionControlA(InfSession *session, InfSessionControl *contr
         return INF_INVALID;
     if (!session->lif)
         return INF_UNSUPPORTED;
-    if (session->active)
+    if (session->active || session->async_pins)
         return INF_BUSY;
     switch (control->operation) {
     case INF_CONTROL_RESET:
@@ -656,5 +694,81 @@ extern "C" LONG InfSessionControlA(InfSession *session, InfSessionControl *contr
                                  control->used) == LIF_OK ? INF_OK : INF_MALFORMED;
     default:
         return INF_UNSUPPORTED;
+    }
+}
+
+extern "C" LONG inf_async_pin(InfSession *session, const void *context,
+                              ULONG operation, const InfRequest *request,
+                              InfTensorInfo *output)
+{
+    if (!session || !owns(session->model) || !request ||
+        request->size != sizeof(*request) || request->output || !request->input)
+        return INF_INVALID;
+    ULONG capability;
+    if (operation == INF_ASYNC_EVALUATE) {
+        capability = INF_CAP_EVALUATE;
+        if (request->flags || request->ticks)
+            return INF_INVALID;
+    } else if (operation == INF_ASYNC_ADVANCE) {
+        capability = INF_CAP_ADVANCE;
+        if (!request->ticks || request->ticks > LIF_MAX_TICKS ||
+            (request->flags & ~INF_REQUEST_REWARD) ||
+            ((request->flags & INF_REQUEST_REWARD) &&
+             (!(request->reward >= -1 && request->reward <= 1) ||
+              !(request->learning_rate >= 0 && request->learning_rate <= 1))))
+            return INF_INVALID;
+    } else {
+        return INF_UNSUPPORTED;
+    }
+    if (!(session->model->backend->info.capabilities & capability))
+        return INF_UNSUPPORTED;
+    if (!matching_tensor(*request->input, tensor_info(*session->model, INF_INPUT)))
+        return INF_INVALID;
+    *output = tensor_info(*session->model, INF_OUTPUT);
+    Forbid();
+    if (session->async_context && session->async_context != context) {
+        Permit();
+        return INF_BUSY;
+    }
+    session->async_context = context;
+    ++session->async_pins;
+    Permit();
+    return INF_OK;
+}
+
+extern "C" void inf_async_unpin(InfSession *session)
+{
+    Forbid();
+    if (--session->async_pins == 0)
+        session->async_context = nullptr;
+    Permit();
+}
+
+extern "C" LONG inf_async_execute(InfSession *session, ULONG operation,
+                                  const InfRequest *request, InfWorker *worker,
+                                  InfQueueEntry *entry)
+{
+    BackendLock lock;
+    return run_prepared(session, {*request, 0, operation == INF_ASYNC_ADVANCE},
+                        worker, entry);
+}
+
+extern "C" void inf_async_reap_owner(Task *owner, ULONG id)
+{
+    BackendLock lock;
+    for (auto *session = live_sessions; session;) {
+        auto *next = session->next;
+        const auto *model = session->model;
+        if (model->owner == owner && model->owner_id == id && !session->async_pins)
+            destroy_session(session);
+        session = next;
+    }
+    for (auto *model = live_models; model;) {
+        auto *next = model->next;
+        if (model->owner == owner && model->owner_id == id && model->public_handle) {
+            model->public_handle = false;
+            release(model);
+        }
+        model = next;
     }
 }

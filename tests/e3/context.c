@@ -25,6 +25,34 @@ static LONG abandoning_client(void)
     struct Library *InferenceBase = OpenLibrary((CONST_STRPTR)"inference.library", INF_E3_VERSION);
     struct InfContext *context = NULL;
     orphan_status = InferenceBase ? InfCreateContext(&context) : INF_UNSUPPORTED;
+    if (orphan_status == INF_OK) {
+        unsigned char artifact[512];
+        FILE *file = fopen("SYS:e2-model.lif", "rb");
+        ULONG size = file ? fread(artifact, 1, sizeof(artifact), file) : 0;
+        if (file)
+            fclose(file);
+        struct InfModel *model = NULL;
+        struct InfSession *session = NULL;
+        double level = 1;
+        struct InfTensor tensor = {.data = &level, .capacity = sizeof(level)};
+        struct InfRequest request = {.size = sizeof(request), .ticks = 4, .input = &tensor};
+        struct InfRequestID id;
+        struct InfAsyncStatus status;
+        if (InfLoadModel(INF_BACKEND_SNN_CPU, INF_FORMAT_LIF_BINARY64, artifact, size,
+                         &model, NULL) != INF_OK ||
+            InfGetTensorInfo(model, INF_INPUT, &tensor.info) != INF_OK ||
+            InfCreateSession(model, &session, NULL) != INF_OK ||
+            InfSubmitA(context, session, INF_ASYNC_ADVANCE, &request, &id) != INF_OK) {
+            orphan_status = INF_EXECUTION_FAILED;
+        } else {
+            LONG read;
+            while ((read = InfGetCompletion(context, &status)) == INF_EMPTY)
+                Wait(InfCompletionSignal(context));
+            if (read != INF_OK || status.status != INF_OK ||
+                InfSubmitA(context, session, INF_ASYNC_ADVANCE, &request, &id) != INF_OK)
+                orphan_status = INF_EXECUTION_FAILED;
+        }
+    }
     if (InferenceBase)
         CloseLibrary(InferenceBase);
     Signal(observer, ready);

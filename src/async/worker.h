@@ -19,6 +19,7 @@ typedef struct InfWorker {
     ULONG child_id;
     ULONG owner_id;
     bool stopping;
+    bool exit_requested;
     /* Execute outside gate. Notify with gate held after terminal arbitration. */
     void (*execute)(struct InfWorker *, InfQueueEntry *);
     void (*terminal)(struct InfWorker *, InfQueueEntry *);
@@ -33,6 +34,7 @@ typedef struct InfWorker {
 /* Storage survives until the owner has joined. Caller retains the module. */
 bool inf_worker_start(InfWorker *worker);
 void inf_worker_wake(InfWorker *worker);
+void inf_worker_quiesce(InfWorker *worker);
 void inf_worker_stop(InfWorker *worker);
 bool inf_worker_join(InfWorker *worker);
 

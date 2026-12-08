@@ -37,6 +37,28 @@
 #define INF_NO_MEMORY 4
 #define INF_BUSY 5
 #define INF_EXECUTION_FAILED 6
+#define INF_CANCELED 7
+#define INF_EMPTY 8
+
+#define INF_ASYNC_EVALUATE 1
+#define INF_ASYNC_ADVANCE 2
+#define INF_ASYNC_QUEUED 1
+#define INF_ASYNC_RUNNING 2
+#define INF_ASYNC_TERMINAL 3
+#define INF_ASYNC_CANCEL_REQUESTED 1
+#define INF_ASYNC_EFFECTS_COMMITTED 2
+
+struct InfRequestID {
+    UQUAD generation;
+    ULONG slot;
+};
+
+struct InfAsyncStatus {
+    struct InfRequestID id;
+    ULONG phase, flags;
+    LONG status;
+    ULONG result_bytes;
+};
 
 struct InfModel;
 struct InfSession;

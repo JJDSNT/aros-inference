@@ -37,3 +37,11 @@ orphan expunge. The private worker also recovered passive mailbox events and
 retained queue slots after client exit. A real module open spans the worker
 and its DOS exit handoff. Backend submission and remaining vectors are still
 pending. [Native module evidence](research/evidence/e3-module/README.md)
+
+The experimental v3 vectors now submit copied ncnn and SNN requests to
+context workers, cancel, poll, drain and acknowledge completions, and copy
+results. The hosted client verified numerical parity, adaptive FIFO,
+backpressure and shutdown. The instrumented binary verified allocation
+rollback. The disk orphan test confirmed final expunge after abandoning
+real SNN requests and an acquired event. Ordinary client library opens
+are a separate ownership limitation. [Experimental SDK](../docs/e3-experimental.md)

@@ -24,10 +24,10 @@ static LONG worker_entry(void)
         if (abandoned && !worker->stopping)
             stop_locked(worker);
         InfQueueEntry *entry = inf_queue_take(&worker->queue);
-        const bool stopping = worker->stopping;
+        const bool exiting = abandoned || worker->exit_requested;
         ReleaseSemaphore(&worker->gate);
         if (!entry) {
-            if (stopping) {
+            if (exiting) {
                 if (abandoned)
                     worker->orphaned(worker);
                 else if (worker->stopped)
@@ -74,23 +74,30 @@ bool inf_worker_start(InfWorker *worker)
 /* Called with gate held so the process cannot finish before Signal. */
 void inf_worker_wake(InfWorker *worker)
 {
-    if (!worker->stopping)
+    if (!worker->exit_requested)
         Signal(&worker->process->pr_Task, SIGBREAKF_CTRL_F);
+}
+
+void inf_worker_quiesce(InfWorker *worker)
+{
+    if (!worker->stopping)
+        stop_locked(worker);
 }
 
 void inf_worker_stop(InfWorker *worker)
 {
     ObtainSemaphore(&worker->gate);
-    if (!worker->stopping) {
-        stop_locked(worker);
-        Signal(&worker->process->pr_Task, SIGBREAKF_CTRL_F);
+    if (!worker->exit_requested) {
+        inf_worker_quiesce(worker);
+        inf_worker_wake(worker);
+        worker->exit_requested = true;
     }
     ReleaseSemaphore(&worker->gate);
 }
 
 bool inf_worker_join(InfWorker *worker)
 {
-    if (worker->owner != FindTask(NULL) || !worker->process || !worker->stopping)
+    if (worker->owner != FindTask(NULL) || !worker->process || !worker->exit_requested)
         return false;
     if (ChildWait(worker->child_id) <= CHILD_ACTIVE)
         return false;

@@ -103,7 +103,7 @@ for part in lif artifact; do
         -c "$root/src/snn/$part.c" -o "$output/$part.o"
 done
 for part in requests worker mailbox context; do
-    "$compiler-gcc" -std=gnu11 -O2 $flags -I"$sdk/include" -I"$dev/include" \
+    "$compiler-gcc" -std=gnu11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
         -c "$root/src/async/$part.c" -o "$output/$part.o"
 done
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference$suffix.o" \
