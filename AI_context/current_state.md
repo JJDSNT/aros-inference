@@ -19,3 +19,5 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 The combined-boot `Exec_43_RemHead` fault remains a separate record with cause undetermined. The original E2 binary reproduced it. Use separate boots for E1 lifecycle and E2 coexistence. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
 
 [E4 ISSUE-0020](issues/ISSUE-0020.md) is open for runtime research and proposal. Preserve evidence and artifacts in persistent project paths. Experimental SDK evolution awaits owner approval of the E4 strategy.
+
+The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The [E4 proposal](../docs/e4-language-proposal.md) awaits owner approval. Build and acquired artifacts belong in ignored `.e4-work/`.

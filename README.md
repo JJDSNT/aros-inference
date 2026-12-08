@@ -37,6 +37,7 @@ E1 through E3 are complete and approved on hosted x86_64 AROS. E3 adds shared Re
 - [Build and validate experimental E2](docs/build-e2.md)
 - [E3 experimental SDK and lifecycle](docs/e3-experimental.md)
 - [E3 asynchronous execution proposal](docs/e3-async-proposal.md)
+- [E4 language integration proposal](docs/e4-language-proposal.md)
 - [Post-E1 priorities for review](docs/post-e1-priorities.md)
 - [Experimental benches](docs/test-benches.md)
 - [Current state](AI_context/current_state.md)

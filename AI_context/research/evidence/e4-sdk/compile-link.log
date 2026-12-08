@@ -1,0 +1,11 @@
+10.5.0
+dlfcn FAILED
+<stdin>:1:10: fatal error: dlfcn.h: No such file or directory
+compilation terminated.
+filesystem LINKED
+pthread LINKED
+mapping FAILED
+<stdin>:1:10: fatal error: sys/mman.h: No such file or directory
+compilation terminated.
+file_io LINKED
+aligned_time LINKED

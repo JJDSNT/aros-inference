@@ -40,3 +40,5 @@ Audit AROS source at a pinned revision; demonstrate CPU inference and investigat
 
 ## Multimodal and generative evolution
 Distinguish tensor execution, optional generative requests and multi-model pipelines. Do not assume token-only outputs or single-step execution. Diffusion requires model-specific scheduling, latent state and optional progress/cancellation; keep these extensible and separate from OS scheduling. See [generative research](../AI_context/research/2026-12-07-generative-inference.md). E1 remains synchronous CPU inference.
+
+The [E4 proposal](e4-language-proposal.md) maps language Model and Session state to the same Request lifetime. Bounded, typed partial results preserve space for future image, audio and video adapters.
