@@ -31,3 +31,5 @@ Sixteen greedy tokens and 32 sampled logits are archived. Two contexts
 shared one Model and replayed the first trajectory with exact in-run
 parity while interleaving the second. Cross-build is in progress.
 [Host evidence and metrics](research/evidence/e4-host/README.md)
+
+The optional E7 roadmap now includes E7g (multimodal workflow execution) and E7h (bounded ComfyUI API/workflow interoperability). These are future research targets above inference.library, dependent on relevant E6 capabilities, with no implementation authorized. See [workflow architecture](../docs/architecture.md#optional-audiovisual-workflows-e7g-e7h). E4 remains the active priority.
