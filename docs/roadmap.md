@@ -74,5 +74,9 @@ E7 is an optional application/service layer above inference.library, not a prere
 | E7d | Anthropic Messages-compatible subset, subject to demand |
 | E7e | Optional mDNS/DNS-SD service discovery |
 | E7f | Service administration and expanded operational controls |
+| E7g | Optional multimodal workflow execution with bounded typed graphs |
+| E7h | ComfyUI API and workflow compatibility research, limited to supported nodes |
 
 Authentication, safe loopback defaults, explicit network exposure, bounded requests and resource quotas are prerequisites for network-facing operation, not deferred to E7f. Compatibility is versioned and capability-based, not a promise of full API parity. See [architecture](architecture.md#optional-inference-services-e7).
+
+E7g/E7h depend on the relevant E6 backend capabilities, not completion of every modality. Start with a small reproducible graph and explicit node mappings. ComfyUI is a de facto interoperability reference, not a formal standard or a commitment to port its Python runtime or custom-node ecosystem. See [workflow architecture](architecture.md#optional-audiovisual-workflows-e7g-e7h).
