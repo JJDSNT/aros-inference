@@ -18,7 +18,12 @@ E2 v2 is integrated and validated on hosted x86_64. Independent clients exercise
 
 The combined-boot `Exec_43_RemHead` fault remains a separate record with cause undetermined. The original E2 binary reproduced it. Use separate boots for E1 lifecycle and E2 coexistence. [Control and evidence](research/evidence/e3-dispatch-control/README.md)
 
-[E4 ISSUE-0020](issues/ISSUE-0020.md) is closed after owner acceptance and the final targeted checks. The next active project is aros-agents under D1–D4. E5 remains pending.
+[E4 ISSUE-0020](issues/ISSUE-0020.md) is closed after owner acceptance and the final targeted checks. aros-agents D4 is accepted and closed within its hosted x86_64 loopback scope
+(`4e9bdb9`, acceptance record `296a99d`). E5 is the active planning
+priority. [ISSUE-0021](issues/ISSUE-0021.md) and the
+[implementation proposal](../docs/e5-proposal.md) record the baseline,
+optional consumer profile and acceptance gates. There are no E5
+implementation changes in this checkpoint.
 
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 
@@ -32,7 +37,7 @@ shared one Model and replayed the first trajectory with exact in-run
 parity while interleaving the second.
 [Host evidence and metrics](research/evidence/e4-host/README.md)
 
-The optional E7 roadmap now includes E7g (multimodal workflow execution) and E7h (bounded ComfyUI API/workflow interoperability). These are future research targets above inference.library, dependent on relevant E6 capabilities, with no implementation authorized. See [workflow architecture](../docs/architecture.md#optional-audiovisual-workflows-e7g-e7h). E4 remains the active priority.
+The optional E7 roadmap now includes E7g (multimodal workflow execution) and E7h (bounded ComfyUI API/workflow interoperability). These are future research targets above inference.library, dependent on relevant E6 capabilities, with no implementation authorized. See [workflow architecture](../docs/architecture.md#optional-audiovisual-workflows-e7g-e7h). At that point E4 was the active priority.
 
 Owner-approved architectural clarification: E7g incubates an independent workflow execution component usable by conventional applications and agents; E7h adapts ComfyUI to that component. Neural graphs remain backend-owned; agent planning and autonomy remain in aros-agents. No mandatory dependency on agents or MCP, no new repository/library decision, and no change to active E4 scope. See the responsibility boundary in [architecture](../docs/architecture.md#responsibility-boundary-inference-workflows-and-agents).
 

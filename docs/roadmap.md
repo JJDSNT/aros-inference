@@ -1,6 +1,6 @@
 # Roadmap
 
-E1 through E3 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
+E1 through E4 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
 ## First delivery and sequencing
 
@@ -44,12 +44,20 @@ E1 through E3 are complete. Later milestones remain proposals unless marked comp
 | 0018 | E2 Stateful and Adaptive Neural Execution | Independent native C SNN/LIF backend and multi-backend hosted validation, complete |
 | 0019 | E3 Asynchronous Execution | Experimental request contract, bounded scheduling and native completion, complete |
 | 0020 | E4 Language Models | Hosted static CPU language backend and bounded partials, complete |
+| 0021 | E5 Consolidation | Preserve the standalone baseline and exercise optional consumer integration, proposal for review |
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
 ## Next delivery
 
-[ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4 acceptance. The next active work is the aros-agents D1–D4 plan. E5 remains pending. [E3](e3-experimental.md) is approved and closed. Parallel execution between backends is a future opportunity, with separate validation of runtimes, per-session exclusion and resource limits.
+[ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4
+acceptance. aros-agents D4 was accepted at `4e9bdb9` in its hosted loopback
+profile. E5 is now the priority. The [E5 implementation proposal](e5-proposal.md)
+uses existing experimental interfaces, consolidates native qualification and
+tests optional consumer composition. Implementation awaits review under
+[ISSUE-0021](../AI_context/issues/ISSUE-0021.md). Parallel backend execution
+remains a separate opportunity requiring evidence on runtimes and resource
+limits.
 
 ## Future modality coverage
 
