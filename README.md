@@ -16,7 +16,7 @@ E1 through E3 are complete and approved on hosted x86_64 AROS. E3 adds shared Re
 
 ## Optional inference services
 
-A future optional E7 service layer may expose selected inference capabilities through OpenAI-compatible, Ollama-compatible and Anthropic-compatible HTTP APIs, while keeping the native runtime independent of network protocols. See the [E7 roadmap](docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). This is planned research, not implemented API compatibility.
+A future optional E7 service layer may expose selected inference capabilities through OpenAI-compatible, Ollama-compatible and Anthropic-compatible HTTP APIs, while keeping the native runtime independent of network protocols. See the [E7 roadmap](docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). Optional audiovisual workflow execution and a bounded ComfyUI-compatible subset are also future research targets. This is planned research, not implemented API compatibility.
 
 ## Principles
 
