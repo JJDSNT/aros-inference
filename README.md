@@ -1,6 +1,6 @@
 # AROS Inference
 
-Native inference infrastructure for AROS, supported by research and architectural proofs of concept for heterogeneous computing.
+A native, multi-backend neural inference runtime for AROS, designed to support heterogeneous computing across CPUs, GPUs, NPUs, TPUs, FPGAs, and virtual accelerators.
 
 The project investigates CPU, GPU, NPU, TPU, FPGA and virtual accelerators, separating general compute infrastructure from model execution. It is independent of aros-agents and aros-mcp, while allowing future integration.
 
