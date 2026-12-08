@@ -4,7 +4,10 @@ set -eu
 source=$1
 output=$2
 root=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
-mkdir -p "$output"
+mkdir -p "$output/compiler-scratch"
+TMPDIR=$(CDPATH= cd "$output/compiler-scratch" && pwd)
+export TMPDIR
+export CCACHE_DISABLE=1
 cc=${CC:-cc}
 cxx=${CXX:-c++}
 cross_flags=

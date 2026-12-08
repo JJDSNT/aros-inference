@@ -1,0 +1,48 @@
+diff --git a/ggml/src/ggml-backend-reg.cpp b/ggml/src/ggml-backend-reg.cpp
+index 7002cb0..cd9b1a9 100644
+--- a/ggml/src/ggml-backend-reg.cpp
++++ b/ggml/src/ggml-backend-reg.cpp
+@@ -16,6 +16,8 @@
+ #        define NOMINMAX
+ #    endif
+ #    include <windows.h>
++#elif defined(__AROS__)
++#    include <unistd.h>
+ #elif defined(__APPLE__)
+ #    include <mach-o/dyld.h>
+ #    include <dlfcn.h>
+@@ -135,6 +137,18 @@ static void * dl_get_sym(dl_handle * handle, const char * name) {
+     return p;
+ }
+
++#elif defined(__AROS__)
++
++// The AROS build uses the statically registered CPU backend.
++using dl_handle = void;
++
++struct dl_handle_deleter {
++    void operator()(void *) const {}
++};
++
++static dl_handle * dl_load_library(const fs::path &) { return nullptr; }
++static void * dl_get_sym(dl_handle *, const char *) { return nullptr; }
++
+ #else
+
+ using dl_handle = void;
+diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
+index 47497cf..a5378e6 100644
+--- a/src/llama-mmap.cpp
++++ b/src/llama-mmap.cpp
+@@ -13,6 +13,11 @@
+ #ifdef __has_include
+     #if __has_include(<unistd.h>)
+         #include <unistd.h>
++        #if defined(__AROS__)
++            // The target SDK advertises POSIX options without a mapping API.
++            #undef _POSIX_MAPPED_FILES
++            #undef _POSIX_MEMLOCK_RANGE
++        #endif
+         #if defined(_POSIX_MAPPED_FILES)
+             #include <sys/mman.h>
+             #include <fcntl.h>

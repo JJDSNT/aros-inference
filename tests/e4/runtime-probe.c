@@ -45,6 +45,29 @@ static void memory(const char *stage)
     fflush(stdout);
 }
 
+#ifdef __AROS__
+static unsigned long load_free_min;
+
+static bool sample_load(float progress, void *data)
+{
+    (void)progress;
+    (void)data;
+    const unsigned long bytes = AvailMem(0);
+    if (bytes < load_free_min)
+        load_free_min = bytes;
+    return true;
+}
+
+static void guest_log(enum ggml_log_level level, const char *text, void *data)
+{
+    (void)data;
+    if (level >= GGML_LOG_LEVEL_WARN || strstr(text, "buffer size")) {
+        fputs(text, stdout);
+        fflush(stdout);
+    }
+}
+#endif
+
 static int prefill(struct llama_context *ctx, const struct llama_vocab *vocab,
                    const char *prompt, const char *label)
 {
@@ -105,10 +128,17 @@ int main(int argc, char **argv)
     int status = 20;
     llama_backend_init();
     memory("before_model");
+#ifdef __AROS__
+    llama_log_set(guest_log, NULL);
+    load_free_min = AvailMem(0);
+#endif
     struct llama_model_params model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0;
     model_params.use_mmap = false;
     model_params.use_mlock = false;
+#ifdef __AROS__
+    model_params.progress_callback = sample_load;
+#endif
     double start = seconds();
     model = llama_model_load_from_file(argv[1], model_params);
     if (!model)
@@ -116,11 +146,20 @@ int main(int argc, char **argv)
     printf("model bytes=%" PRIu64 " params=%" PRIu64 " load_s=%.6f\n",
            llama_model_size(model), llama_model_n_params(model), seconds() - start);
     memory("after_model");
+#ifdef __AROS__
+    printf("memory model_load sampled_min_guest_free_bytes=%lu\n", load_free_min);
+#endif
     const struct llama_vocab *vocab = llama_model_get_vocab(model);
     struct llama_context_params params = llama_context_default_params();
     params.n_ctx = context_size;
     params.n_batch = 32;
     params.n_ubatch = 32;
+#ifdef __AROS__
+    // The fixture prefill is smaller than this. Reduce scratch capacity
+    // while keeping the same prompt batching and context length.
+    params.n_batch = 8;
+    params.n_ubatch = 8;
+#endif
     params.n_seq_max = 1;
     params.n_threads = 1;
     params.n_threads_batch = 1;

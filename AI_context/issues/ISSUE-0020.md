@@ -16,3 +16,7 @@ The pinned SmolLM2-135M-Instruct Q4_K_M download matched the published SHA-256. 
 The [host reference](../research/evidence/e4-host/README.md) passed the
 first gate. Use the stored 16 tokens, byte pieces and 32 logits for the
 standalone hosted comparison. Proceed with the static CPU cross-build.
+
+The [AROS standalone and disk module gates](../research/evidence/e4-aros/README.md)
+passed with the pinned model and local static-runtime adaptations. Library
+integration and end-to-end incremental acceptance remain open.

@@ -1,0 +1,22 @@
+memory before_model guest_free_bytes=257121776
+model bytes=103668480 params=134515008 load_s=0.735011
+memory after_model guest_free_bytes=131297952
+memory after_session_a guest_free_bytes=68272800
+prompt baseline 504 3575 282 4649 314
+timing prefill_s=0.925021 first_token_s=0.925021 tokens=16 generation_s=2.959984 tokens_per_s=5.405
+step 0 token=7042 chosen=17.8387356 control=3.25873828 piece_hex=205061726973
+step 1 token=30 chosen=28.3199902 control=14.6630135 piece_hex=2e
+step 2 token=7042 chosen=19.9121914 control=7.22791767 piece_hex=205061726973
+step 3 token=314 chosen=30.715107 control=14.6209068 piece_hex=206973
+step 4 token=260 chosen=23.0154724 control=5.46766281 piece_hex=20746865
+step 5 token=3995 chosen=18.5579987 control=3.29602146 piece_hex=206c617267657374
+step 6 token=2240 chosen=20.3639679 control=4.53710699 piece_hex=2063697479
+step 7 token=281 chosen=32.5919037 control=14.3407269 piece_hex=20696e
+step 8 token=4649 chosen=24.1658001 control=6.2623682 piece_hex=204672616e6365
+step 9 token=284 chosen=32.4575958 control=15.3430119 piece_hex=20616e64
+step 10 token=260 chosen=22.4899616 control=3.699121 piece_hex=20746865
+step 11 token=1796 chosen=17.262661 control=4.0755291 piece_hex=207365636f6e64
+step 12 token=29 chosen=25.6564884 control=8.49947357 piece_hex=2d
+step 13 token=30489 chosen=22.4382324 control=9.50883293 piece_hex=6c617267657374
+step 14 token=2240 chosen=21.5983028 control=7.40854168 piece_hex=2063697479
+step 15 token=281 chosen=32.050808 control=16.1402149 piece_hex=20696e
