@@ -1,8 +1,22 @@
 # ISSUE-0019 — E3 asynchronous execution
 
-Status: experimental contract research, awaiting owner approval before adding public vectors.
+Status: implementation authorized. Keep this issue open until owner approval of the delivery.
 
 Introduce bounded async submission and native completion while preserving E1 and E2 synchronous behavior through shared dispatch. Validate Request ownership, cancel races, Session ordering, buffer retention, cooperative shutdown and module expunge on hosted x86_64. Preserve task affinity at public boundaries, serialize backend execution conservatively, and design ahead for iterative partial results. No language model, diffusion runtime, accelerator or agent integration is in E3 scope.
 
 - [Experimental contract](../../docs/e3-async-proposal.md)
 - [Exec and MCP audit and preflight](../research/2026-12-07-e3-async-research.md)
+
+## Private scheduler checkpoint
+
+`src/async/requests.c` provides bounded entries, byte accounting, per-session FIFO dispatch, generation-based identity, admission rollback, and terminal arbitration. The caller serializes transitions. A running cancellation records intent until the worker finishes. Once the worker crosses the mutable-state boundary, cancellation preserves the backend outcome. Both acknowledgment and handle release are needed to reclaim a terminal entry.
+
+Host assertions passed with AddressSanitizer and UndefinedBehaviorSanitizer. LeakSanitizer could not run under the execution wrapper. These checks exercise transition orderings with simulated interleavings. Native worker concurrency, actual allocation failures, client death recovery and library expunge remain to be validated.
+
+```sh
+mkdir -p .e3-work/host
+cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  -fno-omit-frame-pointer -g -no-pie src/async/requests.c tests/e3/requests.c \
+  -o .e3-work/host/requests
+ASAN_OPTIONS=detect_leaks=0 .e3-work/host/requests
+```
