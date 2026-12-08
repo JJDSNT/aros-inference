@@ -25,3 +25,9 @@ passed cancellation during synthetic computation and confirmed child reap on
 hosted x86_64. The backend adapter will run outside the scheduler gate.
 Library integration, actual backend cancellation boundaries, Message Port
 receipts and unexpected client death remain pending.
+
+The independent [Message Port receipt probe](research/evidence/e3-worker/README.md#terminal-receipt-through-exec-message-ports)
+passed terminal publication, GetMsg/ReplyMsg, and retention until receipt.
+Both ports targeted a live test owner. The disk library still requires
+persistent context ownership, safe signaling on client loss, fixed buffer
+quotas and a module hold spanning the worker and event lifetimes.

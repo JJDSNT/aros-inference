@@ -46,3 +46,9 @@ canceled a CPU-bound synthetic operation while execution held no scheduler
 lock. Terminal cancellation, resource acknowledgment and child reap passed.
 Next integrate the worker into inference.library with a module hold, copied
 backend bindings, and the Message Port completion transport.
+
+The worker's [Message Port receipt probe](../research/evidence/e3-worker/README.md#terminal-receipt-through-exec-message-ports)
+passed reservation through reply, then reclaimed the terminal slot. Port
+registration and destruction were exercised with a live owner. The
+unexpected-death case must be addressed before using this signaled port
+design in the disk library.
