@@ -10,6 +10,8 @@ The first neural KWS replay now runs from PCM through MFCC and disk-loaded infer
 
 Paced KWS replay on hosted x86_64 isolated ready-queue and backend-lock delays under SNN and language generation, with 18 of 100 windows missed and 14 recovered bursts. WebRTC VAD endpoint replay passed with a gap; the available AHI mode did not advertise recording. Trained Piper and JVscribe operators now have native typed probes. Full-model evaluation and live capture remain open. [Timing and operator evidence](research/2026-12-09-voice-latency.md)
 
+WSLg capture, playback and duplex passed the Linux controls with a process-local ALSA PulseAudio default. The matched AROS ALSA AHI driver implements playback only. Live guest capture remains open and contention work is paused. [Audio route and driver audit](research/2026-12-09-voice-wslg-ahi.md)
+
 ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 
 E1 uses the approved ncnn 20250503 reduced CPU FP32 backend and SDK version 1. The independent inferencetest CLI executes a converted trained MNIST-12 CNN through the disk-loaded inference.library. All 20 logits matched the independent reference in three production cycles and in the fault-instrumented run. Tests cover malformed artifacts and bindings, retained models, separate-task clients, shared-model session isolation, expunge and allocation recovery. The native build uses matching AROS lifecycle tooling and a module-local unwinder from the image's GCC source tree. Expunge releases the module's libstdc++ emergency exception pool.

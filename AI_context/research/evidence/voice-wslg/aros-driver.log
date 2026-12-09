@@ -1,0 +1,16 @@
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa.c:130:    _ret = ALSACALL(snd_pcm_open, &handle, CARDNAME, SND_PCM_STREAM_PLAYBACK, 0);
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa.c:170:    LONG rc = ALSACALL(snd_pcm_writei, handle, buffer, (snd_pcm_uframes_t)size);
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa_hostlib.c:14:    "snd_pcm_open",
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa_hostlib.c:25:    "snd_pcm_writei",
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa_hostlib.h:9:    int (*snd_pcm_open)(snd_pcm_t **pcmp, const char *name, snd_pcm_stream_t stream, int mode);
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-bridge/alsa_hostlib.h:20:    snd_pcm_sframes_t(*snd_pcm_writei)(snd_pcm_t *pcm, const void *buffer, snd_pcm_uframes_t size);
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:118:        return AHISF_ERROR;
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:122:        return AHISF_ERROR;
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:129:        return AHISF_ERROR;
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:136:        return AHISF_ERROR;
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:143:    return (AHISF_KNOWSTEREO | AHISF_MIXING | AHISF_TIMING);
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:205:    if(flags & AHISF_PLAY) {
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:238:    if(flags & AHISF_RECORD) {
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:268:    if(flags & AHISF_PLAY) {
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:283:    if(flags & AHISF_RECORD) {
+cf305037:workbench/devs/AHI/Drivers/Alsa/alsa-main.c:345:    case AHIDB_Record:
