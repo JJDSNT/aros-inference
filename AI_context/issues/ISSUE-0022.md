@@ -14,4 +14,6 @@ Status: active. On 2026-12-09 the owner authorized starting VO0–VO13 in this r
 
 The WSLg ALSA default is now reproducible per process. Linux duplex passed, and source plus runtime evidence identifies a playback-only ALSA AHI mode on the matched AROS build. [Audio route and driver audit](../research/2026-12-09-voice-wslg-ahi.md)
 
+Native VAD replay passed on a Linux duplex recording. AHI driver evolution is tracked independently in [ISSUE-0023](ISSUE-0023.md).
+
 Initial hypothesis: a real host synthesizer can supply two explicitly selected voices to one bounded PCM replay path while a separate native client queries the system synthesizer. Pass criteria are distinct PCM identities, valid frame rates and observed activity, silence/format/selection rejection, independent replay sessions, exact host/guest event parity and a successful native catalog query. Audible output is a separate result.

@@ -1,0 +1,3 @@
+frames 440220 rate 44100 channels 2
+peak [400 400] 440Hz_peak [399.05196063 399.05196063]
+100ms_blocks_with_440Hz_amplitude_above_100 [31 31]
