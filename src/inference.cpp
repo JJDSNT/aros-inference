@@ -926,17 +926,31 @@ extern "C" LONG inf_async_pin_generation(InfSession *session, const void *contex
 
 extern "C" LONG inf_async_generate(InfSession *session, InfLanguageRun *run,
                                      const char *prompt, ULONG bytes, InfLanguagePiece *piece,
-                                     bool (*cancel)(void *), void *cancel_data)
+                                     bool (*cancel)(void *), void *cancel_data, InfBackendTrace *trace)
 {
+    (void)trace;
 #ifdef INFERENCE_ENABLE_LLAMA
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace->between = inf_trace_wall();
+#endif
     BackendLock lock;
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace->acquired = inf_trace_wall();
+    trace->cpu_before = inf_trace_cpu();
+#endif
+    LONG status;
     try {
-        return inf_llama_slice(session->language, run, prompt, bytes, piece, cancel, cancel_data);
+        status = inf_llama_slice(session->language, run, prompt, bytes, piece, cancel, cancel_data);
     } catch (const std::bad_alloc &) {
-        return INF_NO_MEMORY;
+        status = INF_NO_MEMORY;
     } catch (...) {
-        return INF_EXECUTION_FAILED;
+        status = INF_EXECUTION_FAILED;
     }
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace->cpu_after = inf_trace_cpu();
+    trace->finished = inf_trace_wall();
+#endif
+    return status;
 #else
     (void)session; (void)run; (void)prompt; (void)bytes; (void)piece;
     (void)cancel; (void)cancel_data;
@@ -987,9 +1001,21 @@ extern "C" LONG inf_async_execute(InfSession *session, ULONG operation,
                                   const InfRequest *request, InfWorker *worker,
                                   InfQueueEntry *entry)
 {
+#ifdef INFERENCE_TRACE_REQUESTS
+    auto &trace = entry->backend_trace;
+    trace.between = inf_trace_wall();
+#endif
     BackendLock lock;
-    return run_prepared(session, {*request, 0, operation == INF_ASYNC_ADVANCE},
-                        worker, entry);
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace.acquired = inf_trace_wall();
+    trace.cpu_before = inf_trace_cpu();
+#endif
+    LONG status = run_prepared(session, {*request, 0, operation == INF_ASYNC_ADVANCE}, worker, entry);
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace.cpu_after = inf_trace_cpu();
+    trace.finished = inf_trace_wall();
+#endif
+    return status;
 }
 
 extern "C" void inf_async_reap_owner(Task *owner, ULONG id)

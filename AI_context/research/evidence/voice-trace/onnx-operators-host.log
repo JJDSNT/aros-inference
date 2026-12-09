@@ -1,0 +1,4 @@
+gather INT64 tokens=13 actual_values=2496 exact invalid-id and capacity checks passed
+gather INT64 tokens=31 actual_values=5952 exact invalid-id and capacity checks passed
+matmul U8xI8 -> I32 frames=8 values=4000 exact capacity check passed
+matmul U8xI8 -> I32 frames=16 values=8000 exact capacity check passed

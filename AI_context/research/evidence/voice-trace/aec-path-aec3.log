@@ -1,0 +1,2 @@
+engine=aec3 output_delay_samples=128 near_only_gain=1.000
+clock_contiguous delay_15_to_65_ms_at_3s erle_250ms_from_2s=25.66,25.20,24.94,24.82,12.17,13.13,17.23,22.27,21.42,21.14,21.21,21.35

@@ -10,4 +10,6 @@ Status: active. On 2026-12-09 the owner authorized starting VO0–VO13 in this r
 
 [First native neural replay and IFG1 evidence](../research/2026-12-09-voice-fixed-graph.md). The owner prioritized generic fixed-shape KWS execution and substitution through inference.library. The scheduling and live KWS gates stay open. Piper, JVscribe and independent half-duplex work proceed in parallel.
 
+[Paced replay, corpus, VAD, native operators and VO8 follow-up](../research/2026-12-09-voice-latency.md). Continue tracing queue dispatch and lock hold before changing scheduling. Qualify KWS with real positive utterances and identify a record-capable AHI configuration. Compare reduced ORT and bounded lowering for full typed neural models. Keep all three AEC engines selectable.
+
 Initial hypothesis: a real host synthesizer can supply two explicitly selected voices to one bounded PCM replay path while a separate native client queries the system synthesizer. Pass criteria are distinct PCM identities, valid frame rates and observed activity, silence/format/selection rejection, independent replay sessions, exact host/guest event parity and a successful native catalog query. Audible output is a separate result.

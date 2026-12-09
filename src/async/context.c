@@ -10,6 +10,16 @@
 #include "mailbox.h"
 #include "worker.h"
 
+#ifdef INFERENCE_TRACE_REQUESTS
+#include <aros/debug.h>
+enum { trace_limit = 1024 };
+struct TraceRow {
+    InfQueueEntry entry;
+    uint64_t observed;
+    unsigned operation, input_tokens, generated_tokens;
+};
+#endif
+
 enum { worker_limit = 4, session_limit = 8, context_bytes = 256 * 1024 };
 
 struct Stream {
@@ -36,12 +46,49 @@ struct InfContext {
     InfMailbox mailbox;
     BYTE completion_signal;
     struct Work *work[INF_QUEUE_SLOTS];
+#ifdef INFERENCE_TRACE_REQUESTS
+    unsigned trace_count, trace_dropped;
+    struct TraceRow trace[trace_limit];
+#endif
 #ifdef INFERENCE_TEST_ALLOCATIONS
     bool injected_failure;
 #endif
 };
 
 static unsigned active_workers;
+
+#ifdef INFERENCE_TRACE_REQUESTS
+/* Called under the existing gate; printing is deferred until an empty close. */
+static void trace_record(struct InfContext *context, InfQueueEntry *entry,
+                         unsigned operation, uint64_t observed, unsigned input, unsigned generated)
+{
+    if (context->trace_count == trace_limit) {
+        ++context->trace_dropped;
+        return;
+    }
+    context->trace[context->trace_count++] =
+        (struct TraceRow){*entry, observed, operation, input, generated};
+}
+
+static void trace_dump(const struct InfContext *context)
+{
+    for (unsigned i = 0; i < context->trace_count; ++i) {
+        const struct TraceRow *row = &context->trace[i];
+        const InfQueueEntry *entry = &row->entry;
+        const InfBackendTrace *timing = &entry->backend_trace;
+        bug("INFTRACE op=%u req=%lu ready=%u rest=%u admit=%lu dispatch=%lu wait=%lu acquired=%lu "
+            "finish=%lu publish=%lu seen=%lu cpu0=%lu cpu1=%lu prefill=%u tokens=%u\n",
+            row->operation, (unsigned long)entry->key.generation,
+            entry->ready_at_admit, entry->ready_at_dispatch,
+            (unsigned long)entry->admitted, (unsigned long)entry->dispatched,
+            (unsigned long)timing->between, (unsigned long)timing->acquired,
+            (unsigned long)timing->finished, (unsigned long)entry->published,
+            (unsigned long)row->observed, (unsigned long)timing->cpu_before,
+            (unsigned long)timing->cpu_after, row->input_tokens, row->generated_tokens);
+    }
+    bug("INFTRACE_END count=%u dropped=%u\n", context->trace_count, context->trace_dropped);
+}
+#endif
 
 static void execute(InfWorker *worker, InfQueueEntry *entry)
 {
@@ -64,6 +111,9 @@ static void notify(InfWorker *worker)
 static void terminal(InfWorker *worker, InfQueueEntry *entry)
 {
     struct InfContext *context = (struct InfContext *)worker;
+#ifdef INFERENCE_TRACE_REQUESTS
+    entry->published = inf_trace_wall();
+#endif
     inf_mailbox_publish(&context->mailbox, entry);
     notify(worker);
 }
@@ -96,8 +146,26 @@ static bool execute_slice(InfWorker *worker, InfQueueEntry *entry)
     struct Stream *stream = work->stream;
     struct CancelCheck cancel = {worker, entry};
     InfLanguagePiece piece = {0};
+#ifdef INFERENCE_TRACE_REQUESTS
+    const unsigned input_before = stream->run.input_done;
+    const unsigned generated_before = stream->run.generated;
+    InfBackendTrace timing = {0};
+#endif
     work->status = inf_async_generate(work->session, &stream->run,
-        (const char *)(stream + 1), stream->prompt_bytes, &piece, check_cancel, &cancel);
+        (const char *)(stream + 1), stream->prompt_bytes, &piece, check_cancel, &cancel,
+#ifdef INFERENCE_TRACE_REQUESTS
+        &timing
+#else
+        NULL
+#endif
+    );
+#ifdef INFERENCE_TRACE_REQUESTS
+    ObtainSemaphore(&worker->gate);
+    entry->backend_trace = timing;
+    trace_record(context, entry, INF_CAP_GENERATE, 0, stream->run.input_done - input_before,
+                 stream->run.generated - generated_before);
+    ReleaseSemaphore(&worker->gate);
+#endif
     if (piece.produced) {
         ObtainSemaphore(&worker->gate);
         stream->partial = (struct InfPartial){
@@ -248,6 +316,9 @@ LONG InfCloseContext(struct InfContext *context)
     ReleaseSemaphore(&context->worker.gate);
     if (busy)
         return INF_BUSY;
+#ifdef INFERENCE_TRACE_REQUESTS
+    trace_dump(context);
+#endif
     inf_worker_stop(&context->worker);
     /* The worker frees the context before DOS drops its module reference. */
     if (ChildWait(child_id) <= CHILD_ACTIVE)
@@ -323,6 +394,10 @@ LONG InfSubmitA(struct InfContext *context, struct InfSession *session, ULONG op
             work->request.input = &work->input;
             work->request.output = &work->output;
             context->work[entry->key.slot] = work;
+#ifdef INFERENCE_TRACE_REQUESTS
+            entry->admitted = inf_trace_wall();
+            entry->ready_at_admit = worker->queue.ready_count;
+#endif
             *id = (struct InfRequestID){entry->key.generation, entry->key.slot};
         }
     }
@@ -390,6 +465,11 @@ LONG InfGetCompletion(struct InfContext *context, struct InfAsyncStatus *result)
         InfQueueEntry *entry = inf_queue_find(&context->worker.queue, event->key);
         context->work[event->key.slot]->borrowed = true;
         snapshot(context, entry, result);
+#ifdef INFERENCE_TRACE_REQUESTS
+        const struct Work *work = context->work[event->key.slot];
+        if (!work->stream && entry->backend_trace.finished)
+            trace_record(context, entry, work->operation, inf_trace_wall(), 0, 0);
+#endif
     }
     ReleaseSemaphore(&context->worker.gate);
     return event ? INF_OK : INF_EMPTY;
@@ -490,6 +570,10 @@ LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session
             work->stream->prompt_bytes = options->prompt_bytes;
             CopyMem(options->prompt, work->stream + 1, options->prompt_bytes);
             context->work[entry->key.slot] = work;
+#ifdef INFERENCE_TRACE_REQUESTS
+            entry->admitted = inf_trace_wall();
+            entry->ready_at_admit = worker->queue.ready_count;
+#endif
             *id = (struct InfRequestID){entry->key.generation, entry->key.slot};
         }
     }

@@ -8,7 +8,6 @@ import tempfile
 import wave
 
 import numpy as np
-from tflite_runtime.interpreter import Interpreter
 
 from flite_replay import synthesize
 
@@ -49,6 +48,8 @@ def speech(text, count, rate):
 
 
 def main():
+    from tflite_runtime.interpreter import Interpreter
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model_directory", type=Path)
     parser.add_argument("output_directory", type=Path)

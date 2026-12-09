@@ -48,13 +48,13 @@ def dc_notch_reference(samples):
     return output
 
 
-def fixture(delay=240):
+def fixture(delay=240, change_delay=None):
     rng = random.Random(151)
     render = [rng.randrange(-7000, 7001) for _ in range(9 * RATE)]
-    echo = [
-        (3 * render[i - delay] + render[i - delay - 221]) // 8 if i >= delay + 221 else 0
-        for i in range(len(render))
-    ]
+    echo = []
+    for i in range(len(render)):
+        tap = change_delay if change_delay is not None and i >= 3 * RATE else delay
+        echo.append((3 * render[i - tap] + render[i - tap - 221]) // 8 if i >= tap + 221 else 0)
     near = [0] * len(render)
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "near.wav"
@@ -154,11 +154,20 @@ def score_delay(delay, latency, capture, clean, speech, output):
     print("window_erle_db=" + ",".join(f"{value:.2f}" for value in series))
 
 
-def run_delay_sweep(adapter, engine):
+def run_delay_sweep(adapter, engine, path_change):
     _, _, near, speech = fixture()
     control, _ = run(adapter, [0] * len(near), near, engine)
     latency, gain = measure_latency(near, speech, control)
     print(f"engine={engine} output_delay_samples={latency} near_only_gain={gain:.3f}")
+    if path_change:
+        render, capture, _, _ = fixture(240, 1040)
+        output, _ = run(adapter, render, capture, engine)
+        width = RATE // 4
+        values = [compare(capture[i:i + width], output[i + latency:i + width + latency])
+                  for i in range(2 * RATE, 5 * RATE, width)]
+        print("clock_contiguous delay_15_to_65_ms_at_3s erle_250ms_from_2s=" +
+              ",".join(f"{value:.2f}" for value in values))
+        return
     for delay in (0, 240, 1040, 2400):
         render, capture, clean, speech = fixture(delay)
         output, _ = run(adapter, render, capture, engine)
@@ -179,13 +188,15 @@ def main():
     parser.add_argument("--engine", choices=("speex", "aec3"), default="speex")
     parser.add_argument("--delay-sweep", action="store_true",
                         help="report convergence and speech preservation for several echo delays")
+    parser.add_argument("--path-change", action="store_true",
+                        help="measure recovery after a delay step without a stream reset")
     parser.add_argument("--echo-delay-samples", type=int, default=240,
                         help="select the first echo tap of a single fixture")
     args = parser.parse_args()
-    if args.delay_sweep:
+    if args.delay_sweep or args.path_change:
         if not args.adapter or args.export:
-            parser.error("delay sweep requires an adapter and no fixture export")
-        run_delay_sweep(c.CDLL(str(args.adapter.resolve())), args.engine)
+            parser.error("delay probes require an adapter and no fixture export")
+        run_delay_sweep(c.CDLL(str(args.adapter.resolve())), args.engine, args.path_change)
         return
     if not 0 <= args.echo_delay_samples <= 2400:
         parser.error("echo delay outside the fixture range")

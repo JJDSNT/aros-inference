@@ -1,0 +1,5 @@
+onset frame=25
+gap frame=60
+onset frame=61
+end frame=180
+frames=199 activity=144 silent_preroll_hits=0

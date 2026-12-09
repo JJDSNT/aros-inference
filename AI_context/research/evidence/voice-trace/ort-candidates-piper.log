@@ -1,0 +1,24 @@
+aros-piper-faber.onnx_sha256=858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7
+aros-piper-faber-config.json_sha256=7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f
+piper=1.3.0 ort=1.22.1 numpy=2.2.6
+sample_rate=22050 setup_seconds=2.202525
+phrase=1 ids=[31] samples=20736 first_audio_seconds=0.241648 rtf=0.257023 pcm_sha256=3fd6e2bab8cbf27dd70aeb1104da37155af390cb1f893cd255b94f02d532688c
+exact_repeat=passed
+phrase=2 ids=[141] samples=70656 first_audio_seconds=0.776423 rtf=0.242421 pcm_sha256=dfee9556eebf7bea970d28d84725eae059eadc9d614cd0886189205405a7e0be
+phrase=3 ids=[79, 105] samples=88576 first_audio_seconds=0.378043 rtf=0.208107 pcm_sha256=bbe588ee6675f3f1233a3bc7ca2f2c54b81ac93369b1b753fe1708e8568202ff
+fixed_phoneme_shape=[31] samples_at_scales_0.5_and_2=12032,37376
+caller_output_samples=20736 exact_output_match
+caller_output_samples=10368 expected_samples=20736 rejected_shape
+process_peak_rss_kib=211024
+faber.with_runtime_opt.ort_sha256=361e967fc7668401b381f527197fc14dde2834dd1a8c92cdc0e9154d4a5a4754
+aros-piper-faber-config.json_sha256=7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f
+piper=1.3.0 ort=1.22.1 numpy=2.2.6
+sample_rate=22050 setup_seconds=1.592124
+phrase=1 ids=[31] samples=20736 first_audio_seconds=0.194364 rtf=0.206717 pcm_sha256=56b5c441e95d8f59b1f5b76c4f7758c156b4c0bcbce5c2bef730e51f8eb70c34
+exact_repeat=passed
+phrase=2 ids=[141] samples=70656 first_audio_seconds=0.662123 rtf=0.206659 pcm_sha256=a00e852edd3806f63a6014ff3d5bedaa7dfb2516ff4dc38b01c22d0c717aeac0
+phrase=3 ids=[79, 105] samples=88576 first_audio_seconds=0.358403 rtf=0.201385 pcm_sha256=a2e3914babb65b51db61cd37bb8a993c36f9fcff22612c5fe50c474cd3430938
+fixed_phoneme_shape=[31] samples_at_scales_0.5_and_2=12032,37376
+caller_output_samples=20736 exact_output_match
+caller_output_samples=10368 expected_samples=20736 rejected_shape
+process_peak_rss_kib=248368

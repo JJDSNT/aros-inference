@@ -9,7 +9,7 @@ static int check_sessions(void)
     int16_t tone[VOICE_VAD_FRAME];
     for (size_t i = 0; i < VOICE_VAD_FRAME; ++i)
         tone[i] = 1000;
-    struct EnergyVad first = {0}, second = {0};
+    struct VoiceEndpoint first = {0}, second = {0};
     struct VoicePcm block = {tone, VOICE_VAD_FRAME, VOICE_VAD_RATE, 1, 0};
     if (voice_energy_vad_step(&first, &block) != ONSET || voice_energy_vad_step(&second, &block) != ONSET)
         return 1;
@@ -36,7 +36,7 @@ static int check_sessions(void)
 
 static int replay(FILE *file)
 {
-    struct EnergyVad vad = {0};
+    struct VoiceEndpoint vad = {0};
     int16_t samples[VOICE_VAD_FRAME];
     unsigned char bytes[VOICE_VAD_FRAME * 2];
     struct VoicePcm block = {samples, VOICE_VAD_FRAME, VOICE_VAD_RATE, 1, 0};

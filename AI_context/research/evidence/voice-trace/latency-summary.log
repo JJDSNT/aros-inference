@@ -1,0 +1,48 @@
+kws-trace-idle.log
+admission_to_observed_us n=300 p50=9997 p95=29981 p99=30049 max=40058
+ready_queue_us n=300 p50=9997 p95=29981 p99=30049 max=40058
+dispatch_to_gate_attempt_us n=300 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=300 p50=0 p95=0 p99=0 max=0
+backend_held_wall_us n=300 p50=0 p95=0 p99=0 max=0
+result_to_publish_us n=300 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=300 p50=0 p95=0 p99=0 max=0
+backend_task_cpu_sample_us n=300 p50=0 p95=0 p99=0 max=0
+ready_including_admitted {1: 100, 2: 100, 3: 100}
+ready_after_dispatch {0: 100, 1: 100, 2: 100}
+kws-trace-loaded.log
+admission_to_observed_us n=246 p50=20052 p95=189967 p99=254818 max=254818
+ready_queue_us n=246 p50=20039 p95=154999 p99=245199 max=254818
+dispatch_to_gate_attempt_us n=246 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=246 p50=0 p95=15077 p99=140004 max=170050
+backend_held_wall_us n=246 p50=0 p95=0 p99=4997 max=5018
+result_to_publish_us n=246 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=246 p50=0 p95=0 p99=5023 max=9962
+backend_task_cpu_sample_us n=246 p50=0 p95=0 p99=0 max=0
+ready_including_admitted {1: 82, 2: 82, 3: 82}
+ready_after_dispatch {0: 82, 1: 82, 2: 82}
+generation_prefill_tokens {5: 1}
+generation_prefill_hold_us n=1 p50=1364993 p95=1364993 p99=1364993 max=1364993
+generation_decode_tokens {1: 16}
+generation_decode_hold_us n=16 p50=219864 p95=284719 p99=284719 max=284719
+kws-trace-pinned.log
+admission_to_observed_us n=300 p50=9762 p95=30269 p99=34768 max=40108
+ready_queue_us n=300 p50=9762 p95=30269 p99=34768 max=40108
+dispatch_to_gate_attempt_us n=300 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=300 p50=0 p95=0 p99=0 max=0
+backend_held_wall_us n=300 p50=0 p95=0 p99=0 max=0
+result_to_publish_us n=300 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=300 p50=0 p95=0 p99=0 max=0
+backend_task_cpu_sample_us n=300 p50=0 p95=0 p99=0 max=0
+ready_including_admitted {1: 100, 2: 100, 3: 100}
+ready_after_dispatch {0: 100, 1: 100, 2: 100}
+kws-trace-host-busy.log
+admission_to_observed_us n=300 p50=19981 p95=41812 p99=47478 max=48063
+ready_queue_us n=300 p50=14981 p95=40005 p99=44950 max=45031
+dispatch_to_gate_attempt_us n=300 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=300 p50=0 p95=0 p99=0 max=0
+backend_held_wall_us n=300 p50=0 p95=0 p99=7835 max=8841
+result_to_publish_us n=300 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=300 p50=0 p95=8785 p99=8863 max=8916
+backend_task_cpu_sample_us n=300 p50=0 p95=0 p99=0 max=0
+ready_including_admitted {1: 100, 2: 100, 3: 100}
+ready_after_dispatch {0: 100, 1: 100, 2: 100}

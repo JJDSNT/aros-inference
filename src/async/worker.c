@@ -64,6 +64,12 @@ static LONG worker_entry(void)
         if (abandoned && !worker->stopping)
             stop_locked(worker);
         InfQueueEntry *entry = take_slice(worker);
+#ifdef INFERENCE_TRACE_REQUESTS
+        if (entry) {
+            entry->dispatched = inf_trace_wall();
+            entry->ready_at_dispatch = worker->queue.ready_count;
+        }
+#endif
         const bool exiting = abandoned || worker->exit_requested;
         ReleaseSemaphore(&worker->gate);
         if (!entry) {

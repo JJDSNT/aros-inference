@@ -1,0 +1,2 @@
+engine=speex output_delay_samples=0 near_only_gain=0.855
+clock_contiguous delay_15_to_65_ms_at_3s erle_250ms_from_2s=27.56,28.01,29.14,29.10,-2.14,-1.08,-0.55,-0.16,-0.01,0.24,0.36,0.34

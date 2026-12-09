@@ -1,0 +1,8 @@
+corpus_sha256=4e69a06fa5edc90921e5e7e39a7084881f8b3ed9c805c574f4f39c6fde27c603
+speech_clips=20 speakers=1 hop_ms=100
+'speech': windows=1689 triggers=4 max=0.973364
+'speech-noise-10db': windows=1689 triggers=16 max=0.988928
+'Hey assistant': windows=1 triggers=1 max=0.958695
+'Hey assistance': windows=1 triggers=0 max=0.409868
+'Hey a sister': windows=1 triggers=1 max=0.948994
+'The assistant is here': windows=1 triggers=0 max=0.242079

@@ -1,0 +1,1 @@
+matmul U8xI8 -> I32 frames=16 values=8000 exact capacity check passed

@@ -4,7 +4,7 @@ Host reference requires Python 3, a C compiler and Flite v2.2 shared libraries w
 
 ```sh
 cc -std=c11 -Wall -Wextra -Werror -pedantic -Isrc/voice \
-  tests/voice/replay.c src/voice/energy_vad.c -o /tmp/voice-replay
+  tests/voice/replay.c src/voice/energy_vad.c src/voice/endpoint.c -o /tmp/voice-replay
 /tmp/voice-replay --check
 python3 tests/voice/flite_replay.py kal16 /tmp/voice-replay
 python3 tests/voice/flite_replay.py slt /tmp/voice-replay --pcm-output /tmp/voice.pcm
@@ -16,7 +16,7 @@ For hosted testing, set `voice_guest` to a writable copy of the qualified x86_64
 
 ```sh
 "$voice_cc" --sysroot="$voice_guest/Developer" -std=gnu11 -O2 -Wall -Wextra -Werror \
-  -Isrc/voice tests/voice/replay.c src/voice/energy_vad.c -o "$voice_guest/C/voice-replay"
+  -Isrc/voice tests/voice/replay.c src/voice/energy_vad.c src/voice/endpoint.c -o "$voice_guest/C/voice-replay"
 "$voice_cc" --sysroot="$voice_guest/Developer" -std=gnu11 -O2 -Wall -Wextra -Werror \
   tests/voice/speech_probe.c -o "$voice_guest/C/speech-probe"
 cp /tmp/voice.pcm "$voice_guest/voice.pcm"
@@ -75,7 +75,7 @@ binary with capture, render and output PCM paths. To calibrate latency,
 run again with clean near-end capture and an equal-length zero render.
 Pass that output to the scorer with `--near-only`. The scorer also retains
 the original unaligned acceptance result. The independent WebRTC GMM VAD
-probe links `webrtc_vad_host.c` to the same archive and accepts one
+probe links `webrtc_vad_host.c` and `src/voice/endpoint.c` to the same archive and accepts one
 20 ms-framed replay file, such as the padded slt fixture.
 
 `python3 tests/voice/onnx_inventory.py <model.onnx>` uses the Python ONNX
@@ -197,3 +197,22 @@ python tests/voice/half_duplex_host.py --stt .voice-work/inputs/aros-jvscribe.on
 
 This prototype finishes file transcription before synthesis starts. It uses
 a deterministic reply, with no microphones, playback devices, KWS or agents.
+
+## Timing and trained operator probes
+
+Build with `INFERENCE_TRACE_REQUESTS=1` for the diagnostic library. Use
+`--pcm-paced` for one 120 ms window per deadline and `--pcm-sync` for
+an isolated synchronous CPU baseline. Collect `INFTRACE` rows after each
+context closes. Run `python tests/voice/kws_trace.py` with the raw logs
+to calculate latency distributions and queue depth.
+
+Compile `ahi_caps.c` with the matched AROS SDK and query it without
+opening a recording stream. Use the shared endpoint policy to build both
+VAD probes. For echo path changes, pass `--path-change` to
+`aec_replay.py` and select each shared engine explicitly.
+
+Use `onnx_native_fixtures.py` with ONNX and the pinned model assets to
+extract typed trained operations for `onnx_native_probe.c`. The fixtures
+and model packages can stay in `.voice-work/`. The
+[timing and operator report](../../AI_context/research/2026-12-09-voice-latency.md)
+links the pinned KWS corpus and the native and host outputs.

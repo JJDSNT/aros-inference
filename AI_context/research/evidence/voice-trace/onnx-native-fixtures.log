@@ -1,0 +1,4 @@
+faber_gather vocabulary=256 width=192 tokens=13 values=2496
+faber_gather vocabulary=256 width=192 tokens=31 values=5952
+jvscribe_matmul frames=8 inner=512 width=500 input_zero=168 weight_zero=0 ort_diff_values=16 ort_max_abs=2571 ort_matches_saturating_pairs=True
+jvscribe_matmul frames=16 inner=512 width=500 input_zero=168 weight_zero=0 ort_diff_values=32 ort_max_abs=2571 ort_matches_saturating_pairs=True

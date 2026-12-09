@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "trace.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,6 +33,11 @@ typedef struct {
     bool partial_pending;
     bool receipt_pending;
     bool handle_live;
+#ifdef INFERENCE_TRACE_REQUESTS
+    uint64_t admitted, dispatched, published;
+    unsigned ready_at_admit, ready_at_dispatch;
+    InfBackendTrace backend_trace;
+#endif
 } InfQueueEntry;
 
 typedef struct {

@@ -4,9 +4,33 @@
 #include <fstream>
 #include <vector>
 
+static bool evaluate(inf_graph::Model &model, const char *path)
+{
+    const auto &in = model.input;
+    std::ifstream fixture(path, std::ios::binary);
+    ncnn::Mat input(in.w, in.h, in.c, sizeof(float));
+    if (input.empty())
+        return false;
+    for (unsigned channel = 0; channel < in.c; ++channel) {
+        float *plane = input.channel(channel);
+        if (!fixture.read(reinterpret_cast<char *>(plane), in.w * in.h * sizeof(float)))
+            return false;
+    }
+    if (fixture.peek() != EOF)
+        return false;
+    auto request = model.net.create_extractor();
+    ncnn::Mat output;
+    if (request.input("b0", input) || request.extract("output", output) || !model.output.vector)
+        return false;
+    for (int i = 0; i < output.w; ++i)
+        std::printf("%s%.9g", i ? " " : "", double(output[i]));
+    std::puts("");
+    return true;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc != 3)
+    if (argc < 3)
         return 2;
     std::vector<unsigned char> artifact(inf_graph::max_artifact_bytes);
     std::ifstream source(argv[1], std::ios::binary);
@@ -23,22 +47,8 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    const auto &in = model->input;
-    std::ifstream fixture(argv[2], std::ios::binary);
-    ncnn::Mat input(in.w, in.h, in.c, sizeof(float));
-    for (unsigned channel = 0; channel < in.c; ++channel) {
-        float *plane = input.channel(channel);
-        if (!fixture.read(reinterpret_cast<char *>(plane), in.w * in.h * sizeof(float)))
+    for (int i = 2; i < argc; ++i)
+        if (!evaluate(*model, argv[i]))
             return 1;
-    }
-    if (fixture.peek() != EOF)
-        return 1;
-    auto request = model->net.create_extractor();
-    ncnn::Mat output;
-    if (request.input("b0", input) || request.extract("output", output) || !model->output.vector)
-        return 1;
-    for (int i = 0; i < output.w; ++i)
-        std::printf("%s%.9g", i ? " " : "", double(output[i]));
-    std::puts("");
     return 0;
 }

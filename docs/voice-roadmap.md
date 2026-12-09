@@ -6,6 +6,8 @@ VO0 is active. Replay exercises portions of VO1–VO8 and VO11 source investigat
 
 Priority is the first native KWS branch and independent VAD endpointing and capture investigation. Native fixed-window PCM replay, IFG1 model substitution and coexistence are demonstrated, with continuous timing and live audio pending. Piper and JVscribe drive later tensor and buffer requirements. The first half-duplex conversation can proceed independently of KWS, agents and VO8. [Neural replay and buffer evidence](../AI_context/research/2026-12-09-voice-fixed-graph.md)
 
+The paced native replay now measures eligible-request delay, backend-lock wait, service time and missed/recovered windows. VAD endpointing is demonstrated on replay, and AHI capture still needs a record-capable mode. Native trained-operator probes for Piper and JVscribe constrain typed dynamic bindings before a backend decision. [Timing and operator evidence](../AI_context/research/2026-12-09-voice-latency.md)
+
 ## Model selection and boundaries
 
 Preserve inference.library Model/Session/Request ownership, backend capability discovery, typed tensors, bounded asynchronous requests and terminal completion after quiescence. Voice is a consumer layer, not a second inference runtime. Conventional DSP and native speech.device remain independently usable. No mandatory agents/MCP, new library, repository, public ABI or universal graph IR.

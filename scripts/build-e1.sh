@@ -95,6 +95,9 @@ set --
 if [ -n "$suffix" ]; then
     set -- -DINFERENCE_TEST_ALLOCATIONS
 fi
+if [ "${INFERENCE_TRACE_REQUESTS:-0}" = 1 ]; then
+    set -- "$@" -DINFERENCE_TRACE_REQUESTS
+fi
 if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
     : "${INFERENCE_LLAMA_SOURCE:?Set INFERENCE_LLAMA_SOURCE to the pinned runtime source tree}"
     set -- "$@" -DINFERENCE_ENABLE_LLAMA
