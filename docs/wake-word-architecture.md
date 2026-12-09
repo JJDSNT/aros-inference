@@ -30,7 +30,9 @@ Detection event: version, registration/model ID, stream generation, sequence, sa
 
 Lifecycle: STOPPED -> STARTING -> WARMUP -> LISTENING -> COOLDOWN -> LISTENING; MUTE/STOPPING/ERROR from active states. Mute stops capture by default, invalidates pending events, clears audio and drains requests; restart warms up. Device loss and overflow reset generation. Policy uses threshold, consecutive/window score aggregation, optional VAD and cooldown; no universal threshold. Playback gating is initial self-trigger mitigation, echo cancellation later. No persistent raw audio, network or background autostart by default; visible listening state.
 
-## Qualification sequence (research gates, not roadmap milestones)
+## Preliminary qualification sequence (superseded numbering)
+
+The [W0–W9 development roadmap proposal](wake-word-roadmap.md) supersedes the W0–W5 identifiers below; retained for historical context only.
 
 W0 pinned source/model/license audit and host replay with independent reference.
 W1 native replay using existing disk-loaded inference.library; feature/logit/decision parity and bounded lifecycle, no AHI prerequisite.
