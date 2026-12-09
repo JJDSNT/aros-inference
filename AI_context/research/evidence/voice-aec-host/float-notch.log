@@ -1,0 +1,13 @@
+near_only_projection_gain=0.857
+notch_reference_projection_gain=0.857
+near_only_notch_residual_rms=0.290
+frames=450 adapter_seconds=0.074329
+duplicate, misaligned pair, gap, restart and retired generation checked
+far_only_erle_db=45.63
+double_talk_error_improvement_db=2.17 near_end_projection_gain=0.862
+Traceback (most recent call last):
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 166, in <module>
+    main()
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 162, in main
+    raise RuntimeError("synthetic fixture acceptance failed")
+RuntimeError: synthetic fixture acceptance failed

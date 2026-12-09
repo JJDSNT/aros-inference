@@ -1,0 +1,4 @@
+blocks=450 wall_sum_us=188070 wall_mean_us=417.93 wall_max_us=10120
+task_cpu_us=187129
+guest_free_before=265780896 open=265711264 minimum=265698976 closed=265768608
+stack_watermark_bytes=4784 stack_probe_bytes=65536

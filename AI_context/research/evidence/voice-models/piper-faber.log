@@ -1,0 +1,56 @@
+sha256=858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7
+opsets=ai.onnx:15
+input input: INT64 ['batch_size', 'phonemes']
+input input_lengths: INT64 ['batch_size']
+input scales: FLOAT [3]
+output output: FLOAT ['batch_size', 'time', 1, 'Unsqueezeoutput_dim_3']
+ai.onnx:Add 270
+ai.onnx:And 3
+ai.onnx:Cast 11
+ai.onnx:Ceil 1
+ai.onnx:Clip 1
+ai.onnx:Concat 138
+ai.onnx:ConstantOfShape 46
+ai.onnx:Conv 129
+ai.onnx:ConvTranspose 3
+ai.onnx:CumSum 7
+ai.onnx:Div 81
+ai.onnx:Equal 25
+ai.onnx:Erf 24
+ai.onnx:Exp 6
+ai.onnx:Expand 90
+ai.onnx:Gather 168
+ai.onnx:GatherElements 21
+ai.onnx:GatherND 15
+ai.onnx:GreaterOrEqual 6
+ai.onnx:LeakyRelu 16
+ai.onnx:Less 3
+ai.onnx:LessOrEqual 3
+ai.onnx:MatMul 26
+ai.onnx:Mul 268
+ai.onnx:Neg 10
+ai.onnx:NonZero 12
+ai.onnx:Not 3
+ai.onnx:Pad 58
+ai.onnx:Pow 39
+ai.onnx:RandomNormalLike 2
+ai.onnx:Range 39
+ai.onnx:ReduceMax 1
+ai.onnx:ReduceMean 72
+ai.onnx:ReduceSum 4
+ai.onnx:Relu 6
+ai.onnx:Reshape 164
+ai.onnx:ScatterND 30
+ai.onnx:Shape 144
+ai.onnx:Sigmoid 16
+ai.onnx:Slice 179
+ai.onnx:Softmax 12
+ai.onnx:Softplus 3
+ai.onnx:Split 9
+ai.onnx:Sqrt 39
+ai.onnx:Squeeze 13
+ai.onnx:Sub 114
+ai.onnx:Tanh 17
+ai.onnx:Transpose 141
+ai.onnx:Unsqueeze 237
+ai.onnx:Where 30

@@ -1,0 +1,13 @@
+blocks=450 wall_sum_us=40003 wall_mean_us=88.90 wall_max_us=5012
+task_cpu_us=46896
+guest_free_before=266231792 open=266162160 minimum=266149872 closed=266219504
+far_only_erle_db=45.63
+double_talk_error_improvement_db=2.17 near_end_projection_gain=0.862
+Traceback (most recent call last):
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 166, in <module>
+    main()
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 162, in main
+    raise RuntimeError("synthetic fixture acceptance failed")
+RuntimeError: synthetic fixture acceptance failed
+quality_exit=1
+3f8e06647b77674f30d38aa807f72da95a52b12e1248590009f0f42cc9bce44e

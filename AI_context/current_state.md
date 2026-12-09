@@ -2,7 +2,7 @@
 
 The owner authorized the integrated voice roadmap under [ISSUE-0022](issues/ISSUE-0022.md), superseding the prior voice implementation hold. Other E6 modalities and MCP expansion remain paused. VO0 is active. First evidence covers two explicit Flite voices on the host, the bounded PCM/energy replay control on the host and hosted x86_64, and a native speech.device catalog query. Audible native synthesis remains open because hosted ALSA did not have a default card/PCM. See the [audit, evidence and open gates](research/2026-12-09-voice-vo0.md).
 
-VO8 paired replay now exercises a real SpeexDSP adapter on the host. Both numeric builds passed pairing and reset checks. They reduced far-end echo and missed the double-talk error criterion. AEC quality, allocation failure, native replay and live duplex remain open. [VO8 evidence](research/2026-12-09-voice-vo0.md#vo8-paired-replay-increment)
+VO8 remains open. Both SpeexDSP numeric builds ran on hosted x86_64 with CPU, memory, stack and per-block timing recorded. The internal DC notch explains the host near-only attenuation in the floating reference. Host AEC3 reached the synthetic double-talk thresholds after accounting for a separately measured 128-sample delay. AEC3 port, acoustic quality, allocation failure and live duplex remain open. WebRTC GMM VAD and the Piper graph audit advanced independently. [Follow-up evidence](research/2026-12-09-voice-aec-replay.md)
 
 ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 

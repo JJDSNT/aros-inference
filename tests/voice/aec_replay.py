@@ -35,6 +35,19 @@ def projection(reference, observed):
     return sum(actual * target for actual, target in zip(observed, reference)) / power(reference)
 
 
+def dc_notch_reference(samples):
+    # Independent floating-point recurrence for the MDF input notch at 16 kHz.
+    radius = 0.982
+    denominator = radius**2 + 0.7 * (1 - radius)**2
+    first = second = 0.0
+    output = []
+    for sample in samples:
+        unscaled = first + sample
+        first, second = second + 2 * (radius * unscaled - sample), sample - denominator * unscaled
+        output.append(radius * unscaled)
+    return output
+
+
 def fixture():
     rng = random.Random(151)
     render = [rng.randrange(-7000, 7001) for _ in range(9 * RATE)]
@@ -111,12 +124,35 @@ def run(adapter, render, capture):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("adapter", type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--processed", type=Path, help="score raw PCM from an external replay")
+    mode.add_argument("--adapter", type=Path, help="run the host SpeexDSP adapter")
+    parser.add_argument("--export", type=Path, help="write paired PCM fixture for native replay")
+    parser.add_argument("--diagnostic-delay", type=int, default=0,
+                        help="also report speech diagnostics compensating an engine delay in samples")
+    parser.add_argument("--near-only", type=Path,
+                        help="calibrate the diagnostic delay from a separate zero-render run")
     args = parser.parse_args()
     render, capture, near, speech = fixture()
-    adapter = c.CDLL(str(args.adapter.resolve()))
-    observed, elapsed = run(adapter, render, capture)
-    near_only, _ = run(adapter, [0] * len(render), near)
+    if args.export:
+        args.export.mkdir(exist_ok=True)
+        for name, samples in (("render", render), ("capture", capture), ("near", near)):
+            (args.export / f"{name}.pcm").write_bytes(struct.pack(f"<{len(samples)}h", *samples))
+    if args.adapter:
+        adapter = c.CDLL(str(args.adapter.resolve()))
+        observed, elapsed = run(adapter, render, capture)
+        near_only, _ = run(adapter, [0] * len(render), near)
+        predicted = dc_notch_reference(near)
+        print(f"near_only_projection_gain={projection(near[speech], near_only[speech]):.3f}")
+        print(f"notch_reference_projection_gain={projection(near[speech], predicted[speech]):.3f}")
+        error = [actual - expected for actual, expected in zip(near_only[speech], predicted[speech])]
+        print(f"near_only_notch_residual_rms={math.sqrt(power(error) / len(error)):.3f}")
+        print(f"frames={len(observed) // FRAME} adapter_seconds={elapsed:.6f}")
+        print("duplicate, misaligned pair, gap, restart and retired generation checked")
+    else:
+        observed = [sample for (sample,) in struct.iter_unpack("<h", args.processed.read_bytes())]
+        if len(observed) != len(capture):
+            raise RuntimeError("processed sample count differs from fixture")
     far_only = slice(3 * RATE, 5 * RATE)
     erle = compare(capture[far_only], observed[far_only])
     mixed, clean, filtered = capture[speech], near[speech], observed[speech]
@@ -124,12 +160,29 @@ def main():
     after = [actual - target for actual, target in zip(filtered, clean)]
     improvement = compare(before, after)
     gain = projection(clean, filtered)
-    control_gain = projection(clean, near_only[speech])
     print(f"far_only_erle_db={erle:.2f}")
     print(f"double_talk_error_improvement_db={improvement:.2f} near_end_projection_gain={gain:.3f}")
-    print(f"near_only_projection_gain={control_gain:.3f}")
-    print(f"frames={len(observed) // FRAME} adapter_seconds={elapsed:.6f}")
-    print("duplicate, misaligned pair, gap, restart and retired generation checked")
+    delay = args.diagnostic_delay
+    if args.near_only:
+        control = [sample for (sample,) in struct.iter_unpack("<h", args.near_only.read_bytes())]
+        if len(control) != len(near) or len(near) - speech.stop < FRAME:
+            parser.error("near-only control must match the fixture and leave a full trailing frame")
+        stride = 8
+        sparse = near[speech.start:speech.stop:stride]
+        def control_gain(offset):
+            aligned = control[speech.start + offset:speech.stop + offset:stride]
+            return projection(sparse, aligned)
+
+        delay = max(range(FRAME + 1), key=control_gain)
+        print(f"calibration_delay_samples={delay} near_only_gain={control_gain(delay):.3f}")
+    if delay:
+        if delay < 0 or speech.stop + delay > len(observed):
+            parser.error("diagnostic delay falls outside the fixture")
+        delayed = observed[speech.start + delay:speech.stop + delay]
+        delayed_error = [actual - target for actual, target in zip(delayed, clean)]
+        print(f"diagnostic_delay_samples={delay} "
+              f"improvement_db={compare(before, delayed_error):.2f} "
+              f"near_end_gain={projection(clean, delayed):.3f}")
     if not (erle >= 10 and improvement >= 3 and 0.75 <= gain <= 1.25):
         raise RuntimeError("synthetic fixture acceptance failed")
 
