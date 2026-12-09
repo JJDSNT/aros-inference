@@ -1,6 +1,8 @@
 # Integrated voice roadmap — VO0–VO13
 
-2026-12-09. Approved documentation direction, not implementation authorization. Consolidates the 50 detailed proposed stages in the KWS, TTS, STT, DSP and integration documents into 14 architectural milestones. Existing Pestinha priority and E6 pause remain unchanged.
+2026-12-09. The owner authorized voice implementation under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). VO0–VO13 govern execution. The individual milestones in the research documents supply technical detail. Their earlier voice implementation hold is superseded. Pestinha remains an independent priority and the other E6 modalities and MCP expansion remain paused.
+
+VO0 is active. Replay exercises portions of VO1–VO4 and VO8, both VO7 tracks have initial probes, and VO11 source investigation has started. The host AEC quality gate remains open after the first double-talk comparison. See the [audit and evidence](../AI_context/research/2026-12-09-voice-vo0.md).
 
 ## Model selection and boundaries
 
@@ -35,7 +37,7 @@ VO0 precedes qualification. VO1–VO3 are incremental foundations developed with
 
 ## Cross-cutting acceptance
 
-Prove compatible model substitution without consumer source changes; two independent KWS models and sessions; explicit language/feature negotiation; conventional operation without neural backend; invalid descriptor/model/profile rejection; safe profile transition and rollback/recovery; bounded queues and memory, cancellation/drain, stale generation rejection; voice plus SNN/generation contention measured against shared execution gate (concurrent admission does not imply parallel kernels). Test host reference then matching hosted x86_64 SDK/image; physical m68k, SMP and hardware duplex not qualified by hosted replay. Freeze numeric budgets after baselines. Preserve component-specific WER/CER, false accepts/rejects, intelligibility, endpoint latency, RTF, ERLE and double-talk metrics. No model imports or tests performed by this documentation change.
+Prove compatible model substitution without consumer source changes; two independent KWS models and sessions; explicit language/feature negotiation; conventional operation without neural backend; invalid descriptor/model/profile rejection; safe profile transition and rollback/recovery; bounded queues and memory, cancellation/drain, stale generation rejection; voice plus SNN/generation contention measured against shared execution gate (concurrent admission does not imply parallel kernels). Test host reference then matching hosted x86_64 SDK/image; physical m68k, SMP and hardware duplex not qualified by hosted replay. Freeze numeric budgets after baselines. Preserve component-specific WER/CER, false accepts/rejects, intelligibility, endpoint latency, RTF, ERLE and double-talk metrics.
 
 See [integrated architecture](voice-architecture.md), [KWS](wake-word-roadmap.md), [TTS](tts-roadmap.md), [STT](stt-roadmap.md), [DSP](voice-dsp-research.md), [inference architecture](architecture.md) and [project roadmap](roadmap.md).
 

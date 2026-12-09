@@ -1,6 +1,6 @@
 # Roadmap
 
-E1 through E4 are complete. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
+E1 through E5 are complete within their documented profiles. Later milestones remain proposals unless marked complete. Inference is the delivery track; compute milestones are supporting research/PoCs and may proceed in parallel. See [ADR 0001](adr/0001-inference-first.md).
 
 ## First delivery and sequencing
 
@@ -71,8 +71,11 @@ execution and learned-state costs are preserved for later resource
 qualification. Exact external-draw replay is a diagnostic capability of
 the host engine. It is outside the present public SDK. Prioritize further
 SNN diagnostics, persistence or throughput work only from live application
-measurements and a concrete contract need. E6 scope stays planned and
-implementation remains paused. [Consumer evidence](https://github.com/JJDSNT/aros-pestinha/blob/01a7ed9/docs/evidence/p3-hosted/README.md)
+measurements and a concrete contract need. The remaining E6 modalities stay paused. [Consumer evidence](https://github.com/JJDSNT/aros-pestinha/blob/01a7ed9/docs/evidence/p3-hosted/README.md)
+
+## Integrated voice
+
+The owner authorized the [VO0–VO13 voice roadmap](voice-roadmap.md) under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). Voice starts alongside Pestinha with replay and native speech exploration. Other E6 modalities and deferred MCP work remain paused.
 
 ## Future modality coverage
 

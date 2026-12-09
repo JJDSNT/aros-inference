@@ -1,0 +1,17 @@
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+libflite1:amd64	2.2-6build3
+independent sessions, discontinuities and rate rejection passed
+voice=kal16 frames=44262 sha256=365d599f8160094c7d6f9ebe8404d687801cea0e6f0228095e96ec8c74638449
+synthesis_seconds=0.003511 rtf=0.001269
+onset 12160
+end 15040
+onset 15360
+end 51840
+samples 60480
+silence, malformed PCM and unsupported selection passed
+voice=slt frames=47440 sha256=d9b4aa849c32d92bf8ebaa6a6b501a9d55767f8c4bf4955fdbef984a1c290722
+synthesis_seconds=0.144910 rtf=0.048873
+onset 11520
+end 55040
+samples 63680
+silence, malformed PCM and unsupported selection passed

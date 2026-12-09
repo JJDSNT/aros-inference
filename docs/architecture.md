@@ -26,6 +26,10 @@ Pestinha is a candidate reference application for the adaptive mode. Its reporte
 
 The approved [E3 experimental contract](e3-experimental.md) implements shared dispatch, per-session FIFO, bounded workers and copied async buffers, with Exec notifications and a single terminal event after quiescence. Module references protect workers through final cleanup. Ordinary client opens remain application-owned, and forced task removal in critical regions is unsupported. Kernels currently share a library execution gate. Backend parallelism remains a future capability subject to runtime and ownership validation.
 
+## Integrated voice
+
+The [voice architecture](voice-architecture.md) composes native, conventional and neural capabilities through explicit selection. Neural adapters use inference.library Model, Session and Request; audio ownership, DSP and application profiles sit above them. Native agents cooperation is optional. The [VO0–VO13 roadmap](voice-roadmap.md) governs implementation and preserves separate TTS tracks and evidence-based packaging.
+
 ## Contracts to investigate
 - Capability negotiation: operator graphs versus programmable kernels, formats, precision, memory domains, queue limits and optional features.
 - Ownership: explicit context, buffer and job lifetimes; alignment, DMA mapping, cache coherence, address width, overflow and quotas.
