@@ -65,6 +65,15 @@ other pending roadmap items are retained. Parallel backend execution
 remains a separate opportunity requiring runtime and resource evidence.
 The MCP checkpoint and its existing deferrals stay in effect.
 
+The Pestinha P3 probe establishes a consumer-scale native SNN baseline.
+The full model ran through both request interfaces, and estimates for
+execution and learned-state costs are preserved for later resource
+qualification. Exact external-draw replay is a diagnostic capability of
+the host engine. It is outside the present public SDK. Prioritize further
+SNN diagnostics, persistence or throughput work only from live application
+measurements and a concrete contract need. E6 scope stays planned and
+implementation remains paused. [Consumer evidence](https://github.com/JJDSNT/aros-pestinha/blob/01a7ed9/docs/evidence/p3-hosted/README.md)
+
 ## Future modality coverage
 
 - Computer vision, including classification, detection and segmentation.

@@ -32,6 +32,13 @@ integration will inform future priorities in the three libraries.
 E6 and the other pending stages retain their scope. MCP expansion remains
 paused at the approved checkpoint. [Roadmap](../docs/roadmap.md)
 
+Pestinha P3 ran the original topology on hosted x86_64 through the
+existing v4 synchronous and asynchronous request APIs. Six batches
+returned identical results in both modes and matched the seeded host
+engine. Learned-only transfer and malformed-state rejection passed.
+The separate exact E2 host tape was reproduced. The D3 width rejection
+belongs to the agents adapter. [Native consumer evidence](https://github.com/JJDSNT/aros-pestinha/blob/01a7ed9/docs/evidence/p3-hosted/README.md)
+
 The [E4 runtime audit](research/2026-12-08-e4-runtime-audit.md) recommends a pinned static llama.cpp CPU port first. The SDK link probes confirmed several dependencies and found two missing POSIX headers. No native runtime or model execution has been established. The owner approved the [E4 proposal](../docs/e4-language-proposal.md) and implementation of ISSUE-0020. Build and acquired artifacts belong in ignored `.e4-work/`.
 
 E4 acquired the approved GGUF and verified its LFS digest. Its reproducible standalone probe records prompt token IDs, greedy continuation, logit samples, resource use and session isolation.
