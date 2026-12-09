@@ -53,3 +53,7 @@ Upstream documentation findings, not executed tests or pinned source audits:
 Compare fixed-window DS-CNN first for reuse of existing stateless ncnn contract, streaming microWakeWord second for compute efficiency, and PocketSphinx/native MFCC-DTW as independent controls. This is experiment ordering, not backend selection. Measure frontend and inference separately; model file size is not RAM or CPU cost. At 16 kHz mono signed 16-bit PCM, one second is 32,000 bytes; 49x10 FP32 features are 1,960 bytes before workspace. Tiny Keyword Spotting uses 44.1 kHz internally, so its actual one-second PCM buffer at that rate is 88,200 bytes; do not silently substitute a 16 kHz frontend.
 
 Shared audio capture and bounded PCM buffering can support KWS, VAD and subsequent STT, but feature representations may differ. VAD is optional gating, not a substitute for keyword detection; retain enough pre-roll and test clipped onset/false rejection. STT activates only after wake or explicit user request. No AHI driver audit or ncnn conversion was completed in this increment. No implementation, new dependency or roadmap change authorized.
+
+## Architecture follow-up
+
+See [proposed native wake-word architecture](wake-word-architecture.md) for the third research increment: ESPHome source observations, owner-task design, bounded capture, detector adapters, registration/event ownership and qualification gates. AHI recording details remain unverified. No implementation or roadmap change.
