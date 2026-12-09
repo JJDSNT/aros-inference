@@ -20,3 +20,12 @@ S4 pt-BR quality qualification, offline long-form and true streaming separately.
 S5 optional KWS/VAD/agents consumers, coexistence with TTS and generation; early contention probe in S2.
 S6 soak, rights, packaging and API review.
 Metrics WER/CER, silence false transcripts, command exact match, first partial/final latency, endpoint latency, RTF, peak RAM/CPU/stack, gaps and cancellation/quiescence. Use held-out pt-BR accents, noise and English control; CORAA/Common Voice/FLEURS candidates subject to corpus rights audit. Hosted x86_64 matching SDK/image first. No model downloaded, converted or executed; no native tests, full source/license audit or ABI decision. See [wake word](wake-word-architecture.md) and [TTS](tts-architecture.md).
+
+## Portuguese model research increment
+
+- [JVscribe PT-BR Zipformer-CTC 64M](https://huggingface.co/paulohenriquevn/jvscribe): author reports 15.99% WER, 7.30% CER and 40x audio-duration/compute-time on 100 FLEURS pt_br test clips, four threads, i7, ORT dynamic INT8 (2026-07-30). 80-bin log-mel, 16 kHz, 500-unit SentencePiece, greedy CTC. Promising specialized candidate; no independent replication, causal streaming evidence or ncnn conversion. License inherited from training corpora, not cleared. Audit FP32 export availability and quantization operators before conversion. Do not compare WER directly to Vosk on different corpora.
+- [Sherpa Portuguese NeMo FastConformer](https://k2-fsa.github.io/sherpa/onnx/tauri/app/vad-asr-file.html): catalog lists Portuguese CTC and transducer branches; offline catalog does not establish causal streaming. Audit artifacts, parameter count, license and frontend.
+- [Nemotron 3.5 streaming 0.6B](https://k2-fsa.github.io/sherpa/onnx/nemo/nemotron-streaming.html): multilingual streaming release includes pt-BR; advanced comparison, not compact first target.
+- [Qwen3-ASR 0.6B](https://github.com/k2-fsa/sherpa/blob/master/docs/source/onnx/qwen3-asr/pretrained.rst): Portuguese multilingual comparison, not first target.
+
+Prioritize English sherpa-ncnn streaming control and JVscribe Portuguese CTC conversion investigation in parallel, Whisper multilingual host quality baseline. Separate causal streaming, segmented offline and file transcription. No new backend or model import authorized. See [architecture](stt-architecture.md) and [roadmap](stt-roadmap.md).
