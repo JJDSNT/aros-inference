@@ -17,3 +17,5 @@ W0/S0/TA0/TB0/V0/A0 share source/driver audits; W1/W2, S1/S2, TA1, TB1–TB3, V1
 ## Model-selectable capability composition
 
 The [integrated VO0–VO13 roadmap](voice-roadmap.md) consolidates the detailed milestones and defines capability descriptors, adapter compatibility and declarative Voice Profiles. Preserve inference.library Model/Session/Request as the neural execution authority; voice descriptors add semantic metadata and do not duplicate model loading or scheduling. Conventional and native engines remain independently selectable. Explicit selection, no silent fallback, per-session mutable state, bounded admission and quiescent profile transitions are required. The VO roadmap refines the earlier I0–I4 integration sketch without changing project priority or approving implementation.
+
+See [voice and agents cooperation](voice-agents-integration.md) for VO12/VO13 native perception/action adapter, D2/D3 lifecycle and authority, model selection and coexistence evidence. No new milestone or dependency.
