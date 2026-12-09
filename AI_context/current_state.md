@@ -14,6 +14,8 @@ WSLg capture, playback and duplex passed the Linux controls with a process-local
 
 Direct AHI playback reached the WSLg RDPSink monitor. Native VAD replay also completed on Linux duplex capture, including gap recovery. AHI capture and duplex now have a separate [investigation](issues/ISSUE-0023.md).
 
+ISSUE-0023 now has experimental AROS bridge, capture and duplex commits on the fork. WSLg native callbacks, unit reads and basic duplex passed. Capability advertisement remains disabled pending extended qualification. Other workstreams are paused. [Implementation and evidence](research/2026-12-09-ahi-alsa-implementation.md)
+
 ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 
 E1 uses the approved ncnn 20250503 reduced CPU FP32 backend and SDK version 1. The independent inferencetest CLI executes a converted trained MNIST-12 CNN through the disk-loaded inference.library. All 20 logits matched the independent reference in three production cycles and in the fault-instrumented run. Tests cover malformed artifacts and bindings, retained models, separate-task clients, shared-model session isolation, expunge and allocation recovery. The native build uses matching AROS lifecycle tooling and a module-local unwinder from the image's GCC source tree. Expunge releases the module's libstdc++ emergency exception pool.

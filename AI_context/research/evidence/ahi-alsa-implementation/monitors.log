@@ -1,0 +1,3 @@
+bridge-monitor frames 352596 Hz 440 peak [399.05196063 399.05196063] 100ms_blocks_above_100 [30 30]
+capture-success-monitor frames 484126 Hz 440 peak [399.05196063 399.05196063] 100ms_blocks_above_100 [30 30]
+duplex-monitor frames 616896 Hz 660 peak [399.34365085 399.34365085] 100ms_blocks_above_100 [67 67]

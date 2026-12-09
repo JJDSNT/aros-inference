@@ -1,0 +1,13 @@
+[Bootstrap] RAM memory block allocated: 0x41053000 - 0x51053000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x51053000...
+[KRN] Protecting host process stack (0x00007ffd0b33fa30 - 0x00007ffd0b349a30)
+== ahi_pci_init 1
+== ahi_pci_init 2
+== ahi_pci_init 3
+== ahi_pci_exit 1
+== ahi_pci_exit 2
+== ahi_pci_exit 3
+== ahi_pci_exit 4
+Opened config file
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM ahi_test_missing_input
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM ahi_test_missing_input

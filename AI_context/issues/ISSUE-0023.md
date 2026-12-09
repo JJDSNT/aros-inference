@@ -1,9 +1,14 @@
 # ISSUE-0023 — ALSA capture and duplex in AROS hosted AHI
 
-Status: investigation open. Playback baseline, source audit and staged
-upstream proposal complete. The voice project tracks replay in ISSUE-0022.
+Status: implementation and qualification open. The AROS fork has separate
+bridge, capture-only and experimental duplex commits. Hosted x86_64
+capture callbacks, CMD_READ, basic duplex direction transitions and
+playback regression passed on WSLg. Record and full-duplex advertisement
+remain disabled.
 
-The matched AROS SDK and driver tree remain unchanged. Future work
-targets the AROS driver and ALSA bridge, with independent review and
-qualification. Follow the sequence in the
-[architecture and roadmap](../research/2026-12-09-ahi-alsa-capture.md).
+Complete device-level abort, real XRUN and removal qualification,
+playback-absent capture, rate coverage and duplex latency/drift controls
+before reviewing capability advertisement and eventual upstream submission.
+
+[Architecture and roadmap](../research/2026-12-09-ahi-alsa-capture.md) ·
+[Implementation and evidence](../research/2026-12-09-ahi-alsa-implementation.md)

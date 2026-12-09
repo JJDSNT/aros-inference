@@ -1,0 +1,2 @@
+rate=44100 channels=2 period=320 buffer=1920
+frames=44100 retries=182 partial=98
