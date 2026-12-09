@@ -127,6 +127,14 @@ static int check_duplex(BOOL endurance, BOOL disconnect)
                                                TAG_DONE);
     if (!audio)
         return 1;
+    ULONG record_frames = 0;
+    AHI_GetAudioAttrs(AHI_INVALID_ID, audio, AHIDB_MaxRecordSamples,
+                      (IPTR)&record_frames, TAG_DONE);
+    printf("advertised_record_frames=%lu\n", (unsigned long)record_frames);
+    if (record_frames != 882) {
+        AHI_FreeAudio(audio);
+        return 1;
+    }
     if (AHI_LoadSound(0, AHIST_SAMPLE, &sample, audio)) {
         AHI_FreeAudio(audio);
         return 1;

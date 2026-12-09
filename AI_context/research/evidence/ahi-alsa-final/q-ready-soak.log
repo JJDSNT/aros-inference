@@ -1,0 +1,4 @@
+advertised_record_frames=882
+order=2 start=0,0 stop=0,0 blocks=3003,3003 invalid=0
+guest_elapsed_ms=60094 capture_span_ms=60050 frames=2648646 first_signal_ms=94 hook_stack_margin=130504
+free_before=264761760 free_after=264757664 status=0

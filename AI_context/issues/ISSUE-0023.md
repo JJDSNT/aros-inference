@@ -1,17 +1,17 @@
 # ISSUE-0023 — ALSA capture and duplex in AROS hosted AHI
 
-Status: implementation and qualification open. The AROS fork has separate
-bridge, capture-only and experimental duplex commits. Hosted x86_64
-capture callbacks, CMD_READ, basic duplex direction transitions and
-playback regression passed on WSLg. Record and full-duplex advertisement
-remain disabled.
+Status: qualified for the hosted Linux x86_64 WSLg reference and available
+on the AROS fork. The ALSA AHI mode advertises record and full duplex.
+The selected host routes are checked at start. Upstream review is pending,
+with no pull request opened.
 
-Unit read abort, capture without playback, server transport loss and
-duplex reopen, the WSLg rate matrix and one-minute endurance controls
-passed. WSLg Pulse does not expose a hardware XRUN or independent clocks
-in this bench. Physical removal, real XRUN, pending writes on transport
-loss, and independent clock/latency qualification remain open.
+Unit and low-level duplex, read cancellation, pending write cancellation
+after transport loss, reopen, real Pulse playback XRUN recovery, playback
+regression and endurance passed. Physical hot unplug, hardware capture
+overrun and independent ADC/DAC clock measurements are documented
+coverage limits for this bench.
 
 [Architecture and roadmap](../research/2026-12-09-ahi-alsa-capture.md) ·
-[Implementation and evidence](../research/2026-12-09-ahi-alsa-implementation.md)
-[Extended qualification](../research/2026-12-09-ahi-alsa-qualification.md)
+[Implementation](../research/2026-12-09-ahi-alsa-implementation.md) ·
+[Extended qualification](../research/2026-12-09-ahi-alsa-qualification.md) ·
+[Final qualification](../research/2026-12-09-ahi-alsa-final.md)
