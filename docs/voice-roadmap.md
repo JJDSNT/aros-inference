@@ -1,0 +1,40 @@
+# Integrated voice roadmap — VO0–VO13
+
+2026-12-09. Approved documentation direction, not implementation authorization. Consolidates the 50 detailed proposed stages in the KWS, TTS, STT, DSP and integration documents into 14 architectural milestones. Existing Pestinha priority and E6 pause remain unchanged.
+
+## Model selection and boundaries
+
+Preserve inference.library Model/Session/Request ownership, backend capability discovery, typed tensors, bounded asynchronous requests and terminal completion after quiescence. Voice is a consumer layer, not a second inference runtime. Conventional DSP and native speech.device remain independently usable. No mandatory agents/MCP, new library, repository, public ABI or universal graph IR.
+
+A voice capability descriptor identifies capability, adapter/version, model artifact identity/digest, supported backend/format/precision, language, input/output semantics, streaming mode, frontend/tokenizer/decoder requirements, state/reset rules, optional features, resource limits and rights. Distinguish model identity from engine identity; native/conventional engines need not expose neural Model handles. Catalog is metadata, not executable plugin loading. Validate descriptors against actual backend and adapter capabilities; reject incompatible selections explicitly. New models using a supported adapter need no core changes; new architectures may need new adapters or separately approved backend extensions.
+
+A Voice Profile is a declarative selection of optional capabilities, exact model/engine identities, parameters, language and resource policy. Allow explicit per-capability selection, independent sessions, multiple KWS detectors and distinct profiles across clients. No silent substitution; fallback only by explicit policy and report effective selection. Example profiles (unqualified): conventional VAD/SpeexDSP/eSpeak; neural microWakeWord/Silero/JVscribe/Piper; hybrid native speech.device with independent STT/KWS. No claim these models run on AROS. Vosk is a comparison, not proven low-memory. Profile change validates and admits resources before activation where possible; drain old sessions and reject stale generations; failed transition must have documented recovery, never free in-flight state. Shared immutable models only where backend supports it; mutable state per session.
+
+## Milestones
+
+| ID | Scope and acceptance evidence | Detailed references |
+|---|---|---|
+| VO0 | Pin sources/models/licenses, native speech and AHI audits, operator/state contracts, host fixtures and platform budgets | W0, TA0, TB0, S0, V0, A0 |
+| VO1 | Common internal PCM/file/replay contracts, sample clocks, bounded queues, resampling, discontinuity and ownership; qualify live capture incrementally | W3, S5, TB4, V3, A3, I0–I1 |
+| VO2 | Capability descriptors/catalog, explicit engine/model selection, adapter validation and unsupported-selection errors; prove two compatible model identities without core changes | W1–W2, TB1, S1–S2, V1, A1 |
+| VO3 | Minimal sessions/profiles, independent capability use, bounded async lifecycle and admission; refine against real adapters rather than freeze speculative API | W4/W6, TB6, S7, I0 |
+| VO4 | Conventional VAD first, neural comparison, endpointing and selection | V1–V4 |
+| VO5 | Replay then live KWS, configurable phrases and multiple detectors | W1–W8 |
+| VO6 | Native STT, pt-BR, causal streaming and long-file modes separately qualified | S1–S7 |
+| VO7 | Native speech.device client and independent conventional/neural PCM TTS tracks; neither excludes the other | TA1–TA4, TB1–TB7 |
+| VO8 | AEC replay and own render reference, optional NS/AGC, verified live duplex and clock alignment | A1–A3/A5 |
+| VO9 | Shared capture and half-duplex conversation with explicit playback gating, no agent required | I1–I2, W8, TB7, S7 |
+| VO10 | Qualified full duplex and barge-in, cancellation to silence, near-end preservation, stale output rejection | A4, I3 |
+| VO11 | Actively pursue speech.device/SPEAK interoperability subject to feasibility/upstream agreement; preserve independent acceptance | TX, TA0/TB0 early investigation |
+| VO12 | Optional consumers Pestinha, agents, Cine Toaster; no mandatory MCP or agent dependency | TA3, W6, TB6, S7 |
+| VO13 | Resource/quality/lifecycle/rights/SDK qualification, multi-client contention and packaging/API review | W9, TA4, TB8, S8, V4, A5, I4 |
+
+## Sequencing
+
+VO0 precedes qualification. VO1–VO3 are incremental foundations developed with actual replay adapters, not a large framework prerequisite. VO4–VO8 may progress in parallel with host/replay work and relevant foundations. VO9 requires qualified capture, STT/TTS and appropriate endpointing; KWS optional (push-to-talk valid). VO10 requires VO9 plus qualified AEC/render reference and cancellation; no system-wide AEC claim. VO11 investigation begins in VO0, independent of VO10; failure does not block other deliveries. VO12 can begin with any qualified capability. VO13 qualifies implemented scope and records unsupported optional features, not a requirement that every candidate or TX succeed. No forced linear ordering or duplicate acceptance work.
+
+## Cross-cutting acceptance
+
+Prove compatible model substitution without consumer source changes; two independent KWS models and sessions; explicit language/feature negotiation; conventional operation without neural backend; invalid descriptor/model/profile rejection; safe profile transition and rollback/recovery; bounded queues and memory, cancellation/drain, stale generation rejection; voice plus SNN/generation contention measured against shared execution gate (concurrent admission does not imply parallel kernels). Test host reference then matching hosted x86_64 SDK/image; physical m68k, SMP and hardware duplex not qualified by hosted replay. Freeze numeric budgets after baselines. Preserve component-specific WER/CER, false accepts/rejects, intelligibility, endpoint latency, RTF, ERLE and double-talk metrics. No model imports or tests performed by this documentation change.
+
+See [integrated architecture](voice-architecture.md), [KWS](wake-word-roadmap.md), [TTS](tts-roadmap.md), [STT](stt-roadmap.md), [DSP](voice-dsp-research.md), [inference architecture](architecture.md) and [project roadmap](roadmap.md).
