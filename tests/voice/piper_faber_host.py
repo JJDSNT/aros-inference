@@ -21,6 +21,36 @@ PHRASES = (
 )
 
 
+def probe_output_binding(voice, scales):
+    sentence, = voice.phonemize(PHRASES[0])
+    ids = voice.phonemes_to_ids(sentence)
+    feeds = {
+        "input": np.asarray([ids], dtype=np.int64),
+        "input_lengths": np.asarray([len(ids)], dtype=np.int64),
+        "scales": scales,
+    }
+    expected, = voice.session.run(None, feeds)
+    time_axis, = [axis for axis, length in enumerate(expected.shape) if length > 1]
+    for capacity in (expected.size, expected.size // 2):
+        shape = list(expected.shape)
+        shape[time_axis] = capacity
+        output = np.empty(shape, dtype=np.float32)
+        binding = voice.session.io_binding()
+        for name, tensor in feeds.items():
+            binding.bind_cpu_input(name, tensor)
+        binding.bind_ortvalue_output("output", ort.OrtValue.ortvalue_from_numpy(output))
+        try:
+            voice.session.run_with_iobinding(binding)
+        except (ValueError, RuntimeError, ort.capi.onnxruntime_pybind11_state.Fail) as error:
+            if capacity == expected.size or "shape" not in str(error).lower():
+                raise
+            print(f"caller_output_samples={capacity} expected_samples={expected.size} rejected_shape")
+        else:
+            if capacity != expected.size or not np.array_equal(expected, output):
+                raise RuntimeError("unexpected caller-buffer behavior")
+            print(f"caller_output_samples={capacity} exact_output_match")
+
+
 def synthesize(voice, phrase, scales):
     sentences = voice.phonemize(phrase)
     if not sentences:
@@ -54,6 +84,7 @@ def main():
     parser.add_argument("model", type=Path)
     parser.add_argument("config", type=Path)
     parser.add_argument("--wav-dir", type=Path)
+    parser.add_argument("--buffer-probe", action="store_true")
     args = parser.parse_args()
 
     for artifact in (args.model, args.config):
@@ -98,6 +129,8 @@ def main():
     if fast_ids != slow_ids or fast.size >= slow.size:
         raise RuntimeError("expected output length to depend on rate at fixed input shape")
     print(f"fixed_phoneme_shape={fast_ids} samples_at_scales_0.5_and_2={fast.size},{slow.size}")
+    if args.buffer_probe:
+        probe_output_binding(voice, reference_scales)
     print(f"process_peak_rss_kib={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}")
 
 

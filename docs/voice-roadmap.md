@@ -4,6 +4,8 @@
 
 VO0 is active. Replay exercises portions of VO1–VO8 and VO11 source investigation has started. VO8 remains open after native SpeexDSP and AEC3 replay, explicit delay calibration and early SNN/language coexistence. Piper Faber synthesis, JVscribe transcription and trained KWS graph selection have host proofs. WebRTC GMM VAD has a native replay proof. [Initial audit](../AI_context/research/2026-12-09-voice-vo0.md) · [Current experimental evidence](../AI_context/research/2026-12-09-voice-native-increment.md)
 
+Priority is the first native KWS branch and independent VAD endpointing and capture investigation. Native fixed-window PCM replay, IFG1 model substitution and coexistence are demonstrated, with continuous timing and live audio pending. Piper and JVscribe drive later tensor and buffer requirements. The first half-duplex conversation can proceed independently of KWS, agents and VO8. [Neural replay and buffer evidence](../AI_context/research/2026-12-09-voice-fixed-graph.md)
+
 ## Model selection and boundaries
 
 Preserve inference.library Model/Session/Request ownership, backend capability discovery, typed tensors, bounded asynchronous requests and terminal completion after quiescence. Voice is a consumer layer, not a second inference runtime. Conventional DSP and native speech.device remain independently usable. No mandatory agents/MCP, new library, repository, public ABI or universal graph IR.

@@ -15,7 +15,7 @@ TEXT = b"The quick brown fox jumps over the lazy dog."
 VOICES = ("kal16", "slt")
 
 
-def synthesize(voice_name, path):
+def synthesize(voice_name, path, text=TEXT):
     flite = c.CDLL("libflite.so.1", mode=c.RTLD_GLOBAL)
     voice_lib = c.CDLL(f"libflite_cmu_us_{voice_name}.so.1")
     flite.flite_init.argtypes = []
@@ -35,7 +35,7 @@ def synthesize(voice_name, path):
     speak.restype = c.c_float
     try:
         start = time.perf_counter()
-        if not speak(TEXT, voice, bytes(path)) > 0:
+        if not speak(text, voice, bytes(path)) > 0:
             raise RuntimeError(f"Flite synthesis failed for {voice_name}")
         return time.perf_counter() - start
     finally:

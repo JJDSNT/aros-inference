@@ -1,0 +1,12 @@
+fixture=silence c_mfcc_max_abs_error=1.09394193e-08
+model=hey_assistant fixture=silence tflite_scores=[0.99609375, 0.0]
+fixture=wake c_mfcc_max_abs_error=7.38683434e-08
+model=hey_assistant fixture=wake tflite_scores=[0.05078125, 0.94921875]
+fixture=other c_mfcc_max_abs_error=8.16252328e-08
+model=hey_assistant fixture=other tflite_scores=[0.99609375, 0.0]
+fixture=silence c_mfcc_max_abs_error=1.09394193e-08
+model=小幫手 fixture=silence tflite_scores=[0.99609375, 0.0]
+fixture=wake c_mfcc_max_abs_error=7.38683434e-08
+model=小幫手 fixture=wake tflite_scores=[0.99609375, 0.0]
+fixture=other c_mfcc_max_abs_error=8.16252328e-08
+model=小幫手 fixture=other tflite_scores=[0.99609375, 0.0]

@@ -43,7 +43,7 @@ layers=$(sed -n 's/^ncnn_add_layer(\([A-Za-z0-9_]*\).*/\1/p' "$ncnn/src/CMakeLis
     tr '[:upper:]' '[:lower:]')
 for layer in $layers; do
     case "$layer" in
-        input|convolution|relu|pooling|padding|flatten|innerproduct) enabled=ON ;;
+        input|convolution|convolutiondepthwise|relu|pooling|padding|flatten|innerproduct|softmax) enabled=ON ;;
         *) enabled=OFF ;;
     esac
     set -- "$@" "-DWITH_LAYER_$layer=$enabled"
@@ -105,6 +105,8 @@ fi
 # flags contains only the three fixed compiler switches above.
 "$compiler-g++" -std=c++11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
     -I"$ncnn/src" -I"$output/backend/src" -c "$root/src/inference.cpp" -o "$output/inference$suffix.o"
+"$compiler-g++" -std=c++11 -O2 $flags -I"$ncnn/src" -I"$output/backend/src" \
+    -c "$root/src/ncnn/graph.cpp" -o "$output/ncnn-graph.o"
 for part in lif artifact; do
     "$compiler-gcc" -std=c11 -O2 -ffp-contract=off $flags -I"$dev/include" \
         -c "$root/src/snn/$part.c" -o "$output/$part.o"
@@ -122,7 +124,7 @@ fi
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference$suffix.o" \
     "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \
     "$output/requests.o" "$output/worker.o" "$output/mailbox.o" "$output/context.o" \
-    "$output/backend/src/libncnn.a" "$@" "$dev/lib/libautoinit.a" \
+    "$output/ncnn-graph.o" "$output/backend/src/libncnn.a" "$@" "$dev/lib/libautoinit.a" \
     "-Wl,-Map,$output/inference$suffix.map" -o "$stage/Libs/inference.library"
 set --
 if [ -n "$suffix" ]; then

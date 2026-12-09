@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <sys/stat.h>
+#include <string.h>
 #include <time.h>
 
 static int64_t now_us(void)
@@ -15,15 +16,31 @@ static int64_t now_us(void)
     return (int64_t)now.tv_sec * 1000000 + now.tv_nsec / 1000;
 }
 
+static int ready(const char *path, const char *marker)
+{
+    if (!marker) {
+        struct stat info;
+        return stat(path, &info) == 0 && info.st_size > 0;
+    }
+    FILE *file = fopen(path, "r");
+    if (!file)
+        return 0;
+    char line[256];
+    int found = 0;
+    while (fgets(line, sizeof(line), file) && !found)
+        found = strncmp(line, marker, strlen(marker)) == 0;
+    fclose(file);
+    return found;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc != 2 && argc != 3)
+    if (argc < 2 || argc > 4)
         return 2;
-    if (argc == 3) {
+    if (argc >= 3) {
         unsigned attempt;
         for (attempt = 0; attempt < 500; ++attempt) {
-            struct stat info;
-            if (stat(argv[2], &info) == 0 && info.st_size > 0)
+            if (ready(argv[2], argc == 4 ? argv[3] : NULL))
                 break;
             Delay(1);
         }

@@ -150,3 +150,50 @@ For Tiny KWS use a separate Python 3.11 environment with
 directory using `python tests/voice/kws_tflite_host.py <model-directory>`.
 The model revisions and observed results are in the
 [native and host evidence report](../../AI_context/research/2026-12-09-voice-native-increment.md).
+
+## Native neural KWS replay
+
+Build the E4-enabled library with the existing E1 build script and E4
+runtime options. Use the matching Developer SDK and generated inference
+include directory to compile `kws_aros.c` with `src/voice/mfcc.c`, the
+`src/voice` include directory and `-lm`. The independent native client uses
+only library vectors for model execution. See the [IFG1 contract](../../docs/fixed-graph-experimental.md).
+
+In the KWS host environment above, install `tflite==2.18.0`. The pinned
+Tiny KWS source archive contains the two example model directories. From the
+repository root, for each example:
+
+```sh
+python tests/graph/tflite_to_ifg.py "$voice_model_dir/model_int8.tflite" "$voice_output/$voice_model.ifg"
+python tests/voice/kws_fixture.py "$voice_model_dir" "$voice_output" "$voice_model"
+```
+
+Set `voice_output` to a writable directory under `.voice-work/inputs/`.
+Use `--verify-frontend <shared-library>` with a host build of
+`src/voice/mfcc.c` to check the frontend against NumPy. Stage both IFG1
+models and the silence/wake/other PCM fixtures from one example. Run the
+native client in a writable hosted guest with `Stack 131072`:
+
+```text
+C:voice-kws SYS:hey.ifg SYS:helper.ifg SYS:hey-silence.pcm SYS:hey-wake.pcm SYS:hey-other.pcm 1 --pcm
+```
+
+Use 220 batches to reproduce the unpaced workload. Start the SNN diagnostic
+through `voice-time` using `graph_start_us=` as the log marker so it begins
+after the KWS client starts submitting. Run `voice-language` in a separate
+task. A valid coexistence result includes the terminal marker and timing
+intervals for all three tasks.
+
+## Independent file-to-file turn
+
+With the pinned model inputs and Python environment above, run:
+
+```sh
+python tests/voice/half_duplex_host.py --stt .voice-work/inputs/aros-jvscribe.onnx \
+  --tokens .voice-work/inputs/aros-jvscribe-tokens.txt --tts .voice-work/inputs/aros-piper-faber.onnx \
+  --tts-config .voice-work/inputs/aros-piper-faber-config.json \
+  .voice-work/host/aros-piper-audio/faber-1.wav .voice-work/host/half-duplex-reply.wav
+```
+
+This prototype finishes file transcription before synthesis starts. It uses
+a deterministic reply, with no microphones, playback devices, KWS or agents.

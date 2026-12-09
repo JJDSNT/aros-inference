@@ -3,6 +3,7 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <vector>
 
 extern "C" {
 #include <aros/symbolsets.h>
@@ -17,6 +18,7 @@ extern "C" {
 
 #include "datareader.h"
 #include "net.h"
+#include "ncnn/graph.h"
 #include "snn/artifact.h"
 #include "async/backend.h"
 #ifdef INFERENCE_ENABLE_LLAMA
@@ -258,6 +260,14 @@ struct Backend {
 
 static LONG load_ncnn(const unsigned char *, ULONG, ULONG, void **);
 static LONG load_snn(const unsigned char *, ULONG, ULONG, void **);
+static LONG load_graph(const unsigned char *, ULONG, ULONG, void **);
+
+// Explicitly selectable format under the existing ncnn backend. Keep the
+// legacy backend enumeration and preferred format stable for v1–v4 clients.
+static const Backend graph_backend = {
+    {INF_BACKEND_NCNN_CPU, INF_FORMAT_NCNN_FIXED_FP32, INF_CAP_EVALUATE, 0, 0},
+    load_graph, [](void *data) { delete static_cast<inf_graph::Model *>(data); }
+};
 
 static const Backend backends[] = {
     {{INF_BACKEND_NCNN_CPU, INF_FORMAT_MNIST12_FP32, INF_CAP_EVALUATE, 0, 0},
@@ -337,9 +347,73 @@ void destroy_session(InfSession *session)
     release(model);
 }
 
+bool graph_stack_available()
+{
+    // The bounded ncnn chain still uses the owner's stack for synchronous
+    // calls. Reject short stacks before entering its importer or evaluator.
+    const char marker = 0;
+    const auto address = reinterpret_cast<uintptr_t>(&marker);
+    const Task *task = FindTask(nullptr);
+    const auto lower = reinterpret_cast<uintptr_t>(task->tc_SPLower);
+    const auto upper = reinterpret_cast<uintptr_t>(task->tc_SPUpper);
+    return lower && address >= lower && address < upper && address - lower >= 32 * 1024;
+}
+
+LONG evaluate_graph(InfSession &session, const InfTensor &input, const InfTensor &output,
+                    ULONG fail_at)
+{
+    if (!graph_stack_available())
+        return INF_NO_MEMORY;
+    const auto &graph = *static_cast<inf_graph::Model *>(session.model->data);
+    const auto &in = graph.input;
+    const auto &out = graph.output;
+    Workspace allocator(fail_at);
+    std::vector<float> values(out.elements());
+    {
+        ncnn::Mat data(in.w, in.h, in.c, sizeof(float), &allocator);
+        if (data.empty())
+            return INF_NO_MEMORY;
+        const auto *source = static_cast<const float *>(input.data);
+        for (size_t i = 0; i < in.elements(); ++i)
+            if (!(source[i] >= -256.0f && source[i] <= 256.0f))
+                return INF_INVALID;
+        const size_t plane = size_t(in.w) * in.h;
+        for (unsigned channel = 0; channel < in.c; ++channel)
+            std::memcpy(data.channel(channel), source + channel * plane, plane * sizeof(float));
+
+        auto request = graph.net.create_extractor();
+        request.set_blob_allocator(&allocator);
+        request.set_workspace_allocator(&allocator);
+        ncnn::Mat result;
+        if (request.input("b0", data) || request.extract("output", result))
+            return allocator.failed ? INF_NO_MEMORY : INF_EXECUTION_FAILED;
+        if (result.dims != (out.vector ? 1 : 3) || result.w != int(out.w) ||
+            result.elemsize != sizeof(float) || result.elempack != 1 ||
+            (!out.vector && (result.h != int(out.h) || result.c != int(out.c))))
+            return INF_EXECUTION_FAILED;
+        if (out.vector) {
+            std::memcpy(values.data(), result, values.size() * sizeof(float));
+        } else {
+            const size_t result_plane = size_t(out.w) * out.h;
+            for (unsigned channel = 0; channel < out.c; ++channel)
+                std::memcpy(values.data() + channel * result_plane, result.channel(channel),
+                            result_plane * sizeof(float));
+        }
+    }
+    if (allocator.live || allocator.invalid_free)
+        return INF_EXECUTION_FAILED;
+    for (float value : values)
+        if (!std::isfinite(value))
+            return INF_EXECUTION_FAILED;
+    std::memcpy(output.data, values.data(), output.info.bytes);
+    return INF_OK;
+}
+
 LONG evaluate(InfSession &session, const InfTensor &input, const InfTensor &output,
               ULONG fail_at, bool asynchronous)
 {
+    if (session.model->backend == &graph_backend)
+        return evaluate_graph(session, input, output, fail_at);
 #ifndef INFERENCE_TEST_ALLOCATIONS
     (void)asynchronous;
 #endif
@@ -449,6 +523,30 @@ static LONG load_ncnn(const unsigned char *data, ULONG size, ULONG fail_at, void
     return INF_OK;
 }
 
+static LONG load_graph(const unsigned char *data, ULONG size, ULONG fail_at, void **result)
+{
+    if (fail_at)
+        return INF_UNSUPPORTED;
+    if (size < 20 || size > inf_graph::max_artifact_bytes)
+        return INF_MALFORMED;
+    if (!graph_stack_available())
+        return INF_NO_MEMORY;
+    std::unique_ptr<unsigned char[]> snapshot(new unsigned char[size]);
+    std::memcpy(snapshot.get(), data, size);
+    std::unique_ptr<inf_graph::Model> model;
+    switch (inf_graph::load(snapshot.get(), size, model)) {
+    case inf_graph::ok:
+        *result = model.release();
+        return INF_OK;
+    case inf_graph::malformed:
+        return INF_MALFORMED;
+    case inf_graph::unsupported:
+        return INF_UNSUPPORTED;
+    default:
+        return INF_EXECUTION_FAILED;
+    }
+}
+
 extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULONG size,
                              InfModel **result, const TagItem *options)
 {
@@ -475,6 +573,9 @@ extern "C" LONG InfLoadModel(ULONG backend, ULONG format, CONST_APTR bytes, ULON
             break;
         }
     }
+    if (!selected && (backend == INF_BACKEND_AUTO || backend == INF_BACKEND_NCNN_CPU) &&
+        format == INF_FORMAT_NCNN_FIXED_FP32 && !(required & ~INF_CAP_EVALUATE))
+        selected = &graph_backend;
     if (!selected || !selected->load)
         return INF_UNSUPPORTED;
 
@@ -541,6 +642,15 @@ extern "C" LONG InfReleaseModel(InfModel *model)
 
 static InfTensorInfo tensor_info(const InfModel &model, ULONG direction)
 {
+    if (model.backend == &graph_backend) {
+        const auto &graph = *static_cast<const inf_graph::Model *>(model.data);
+        const auto &shape = direction == INF_INPUT ? graph.input : graph.output;
+        const ULONG bytes = static_cast<ULONG>(shape.elements() * sizeof(float));
+        if (shape.vector)
+            return {INF_ELEMENT_FP32, INF_LAYOUT_NC, 2, {1, shape.w, 0, 0}, bytes, alignof(float)};
+        return {INF_ELEMENT_FP32, INF_LAYOUT_NCHW, 4, {1, shape.c, shape.h, shape.w},
+                bytes, alignof(float)};
+    }
     if (model.backend->info.backend == INF_BACKEND_NCNN_CPU)
         return direction == INF_INPUT ? input_info : output_info;
     const auto *lif = static_cast<const LifModel *>(model.data);
@@ -635,8 +745,8 @@ LONG validate_bindings(InfSession *session, const PreparedRequest &prepared)
         if (!(session->model->backend->info.capabilities & INF_CAP_EVALUATE))
             return INF_UNSUPPORTED;
         if (!request.input || !request.output ||
-            !matching_tensor(*request.input, input_info) ||
-            !matching_tensor(*request.output, output_info) ||
+            !matching_tensor(*request.input, tensor_info(*session->model, INF_INPUT)) ||
+            !matching_tensor(*request.output, tensor_info(*session->model, INF_OUTPUT)) ||
             ranges_overlap(*request.input, *request.output))
             return INF_INVALID;
         return INF_OK;

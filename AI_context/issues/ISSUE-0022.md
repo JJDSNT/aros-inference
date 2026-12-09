@@ -8,4 +8,6 @@ Status: active. On 2026-12-09 the owner authorized starting VO0–VO13 in this r
 
 [Native AEC3, coexistence and functional host model evidence](../research/2026-12-09-voice-native-increment.md). Continue dynamic-path and recorded-room AEC qualification separately from the opt-in ncnn graph/buffer experiments. Preserve the validated v4 inference consumer paths.
 
+[First native neural replay and IFG1 evidence](../research/2026-12-09-voice-fixed-graph.md). The owner prioritized generic fixed-shape KWS execution and substitution through inference.library. The scheduling and live KWS gates stay open. Piper, JVscribe and independent half-duplex work proceed in parallel.
+
 Initial hypothesis: a real host synthesizer can supply two explicitly selected voices to one bounded PCM replay path while a separate native client queries the system synthesizer. Pass criteria are distinct PCM identities, valid frame rates and observed activity, silence/format/selection rejection, independent replay sessions, exact host/guest event parity and a successful native catalog query. Audible output is a separate result.

@@ -5,6 +5,9 @@ the static llama.cpp CPU backend alongside ncnn and the native SNN backend.
 Backend indexes remain discovery indexes. A client should enumerate until
 the first unsupported index.
 
+The ncnn backend also accepts an explicitly selected
+[experimental fixed FP32 graph format](fixed-graph-experimental.md).
+
 ## Open, load and submit
 
 Use `OpenLibrary("inference.library", INF_E4_VERSION)` on an E4-enabled
