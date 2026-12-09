@@ -1,0 +1,8 @@
+model=hey_assistant sha256=298b74a30c83fe08f34d22f266e9c4025dc9a8943388b7b4b1b9b172c033d98e
+metadata_sha256=70406c2b920ffb96146ac64985ed903cff0365eb2a1bbfc8a34901d1d4c21902
+case=zero quantized_scores=[127, -128] scores=[0.99609375, 0.0]
+case=ramp quantized_scores=[62, -62] scores=[0.7421875, 0.2578125]
+model=小幫手 sha256=8ecdab268c70640ea28ac7462fa07f57f75c6b3b6f1e81480412218bc76cbb48
+metadata_sha256=fb0203af07af2a77f1c13bf66c001234d372edf1a21d92b7fc461b0e2cf46d49
+case=zero quantized_scores=[109, -109] scores=[0.92578125, 0.07421875]
+case=ramp quantized_scores=[127, -128] scores=[0.99609375, 0.0]

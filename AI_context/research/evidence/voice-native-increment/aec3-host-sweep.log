@@ -1,0 +1,10 @@
+engine=aec3 output_delay_samples=128 near_only_gain=1.000
+echo_delay_ms=0.0 first_three_windows_seconds=2.0 final_three_over_10db=False double_talk_db=0.00 near_gain=0.994
+window_erle_db=29.66,27.84,26.56,0.53,0.00,0.00,0.00,0.00
+echo_delay_ms=15.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=6.76 near_gain=0.872
+window_erle_db=29.59,27.90,26.58,25.42,24.88,24.41,23.83,21.35
+echo_delay_ms=65.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=6.97 near_gain=0.886
+window_erle_db=29.30,27.89,26.59,25.47,24.84,24.39,23.83,21.32
+echo_delay_ms=150.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=3.67 near_gain=0.760
+window_erle_db=29.38,27.79,26.61,25.47,24.90,24.40,23.86,21.32
+pairing and transition checks passed on all runs

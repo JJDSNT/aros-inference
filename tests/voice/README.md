@@ -81,3 +81,72 @@ probe links `webrtc_vad_host.c` to the same archive and accepts one
 `python3 tests/voice/onnx_inventory.py <model.onnx>` uses the Python ONNX
 package to report an artifact digest, tensors and operators without executing
 the graph or loading external weights.
+
+## Native AEC3 and persistent workspace
+
+Use `.voice-work/inputs` for pinned archives and weights, `.voice-work/host`
+for reference environments and audio, `.voice-work/native` for the matching
+Developer SDK guest copy and builds, and `.voice-work/logs` for raw local
+diagnostics. Git ignores this directory. Publish compact evidence and source
+in the repository. On a fresh workspace use the build script to regenerate
+absolute-path-dependent caches.
+
+With Meson, Ninja, CMake and pkg-config on PATH, build the isolated native
+client from the WebRTC 1.3 and Abseil 20220623.1 source archives like this:
+
+```sh
+sh tests/voice/build-aec3-aros.sh "$voice_cc_prefix" "$voice_guest/Developer" \
+  .voice-work/native/aec3-release .voice-work/inputs/aros-abseil-20220623.1.tar.gz \
+  .voice-work/inputs/aros-webrtc-apm-1.3.tar.xz
+cp .voice-work/native/aec3-release/aec-aec3 "$voice_guest/C/"
+```
+
+It checks the release digests and applies the local AROS port patches to the
+extracted dependency trees. In the writable guest, run the named engine
+binary with capture/render/output PCM paths. Add `--transitions` after the
+output path to check rejection and reset detection on the native engine.
+Run again with clean `near.pcm` and a zero-padded render file of the same
+length for output latency calibration. The same command layout accepts
+`--bypass` or `--bypass-unbuffered` in place of `--transitions` for the
+resource control.
+
+Use `aec_replay.py --echo-delay-samples <tap> --export <directory>` with the
+host adapter to export one case from the delay sweep. Use
+`--processed <output> --near-only <calibration-output> --echo-delay-samples
+<tap>` to score a native run. The comparison always reports the unaligned
+acceptance score and separately reports scores after latency compensation.
+
+The native ncnn probe can be linked as a standalone C++17 client with the
+same archive and headers produced by the E1 build. Include
+`ncnn-20250503/src` and the generated `backend/src`, and link
+`backend/src/libncnn.a` with `-Wa,-mrelax-relocations=no`. It exercises the
+shape-dependent pooling operator independently of the public loader.
+
+The coexistence probe uses the E5-qualified inference.library and matching
+SDK clients, the pinned E2 LIF and E4 GGUF artifacts, and
+`language_load.c` and `timed_command.c` compiled with matching headers.
+Run AEC3 on the paired capture/render files concatenated 12 times. The
+language client verifies the existing v4 16-token reference. The timed
+wrapper can wait for a new nonempty output file before starting the SNN
+command. Confirm timestamp overlap and compare AEC3 output against the
+same replay without other work before recording a coexistence result.
+
+## Functional neural host probes
+
+Create a Python 3.11 environment in `.voice-work/host` with
+`piper-tts==1.3.0`, `onnxruntime==1.22.1`, `numpy==2.2.6` and, for STT,
+`kaldi-native-fbank==1.22.3`. Run the host synthesis and transcription with
+the pinned weights, Faber JSON and JVscribe token file:
+
+```sh
+python tests/voice/piper_faber_host.py .voice-work/inputs/aros-piper-faber.onnx \
+  .voice-work/inputs/aros-piper-faber-config.json --wav-dir .voice-work/host/faber
+python tests/voice/jvscribe_host.py .voice-work/inputs/aros-jvscribe.onnx \
+  .voice-work/inputs/aros-jvscribe-tokens.txt .voice-work/host/faber/faber-*.wav
+```
+
+For Tiny KWS use a separate Python 3.11 environment with
+`tflite-runtime==2.14.0` and `numpy==1.26.4`. Select one example model
+directory using `python tests/voice/kws_tflite_host.py <model-directory>`.
+The model revisions and observed results are in the
+[native and host evidence report](../../AI_context/research/2026-12-09-voice-native-increment.md).

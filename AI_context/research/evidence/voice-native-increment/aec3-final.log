@@ -1,0 +1,8 @@
+pairing, gap reset, restart and retired generation passed
+blocks=450 wall_sum_us=210002 wall_mean_us=466.67 wall_max_us=5029
+replay_start_us=145026 replay_end_us=375028
+task_cpu_us=221805
+guest_free_before=264281152 open=263654464 minimum=263502912 closed=264264768
+guest_free_first_capture=263650368 first_render=263646272 first_engine=263507008 first_write=263502912
+stack_watermark_bytes=19232 stack_probe_bytes=65536
+guest_free_before_stream_close=264264768 capture_closed=264269376 render_closed=264273984 output_closed=264278592

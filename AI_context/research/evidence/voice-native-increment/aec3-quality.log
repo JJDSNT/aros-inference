@@ -1,0 +1,12 @@
+far_only_erle_db=22.49
+double_talk_error_improvement_db=-8.37 near_end_projection_gain=-0.497
+calibration_delay_samples=128 near_only_gain=1.000
+diagnostic_delay_samples=128 improvement_db=6.04 near_end_gain=0.855
+echo_delay_ms=15.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=6.04 near_gain=0.855
+window_erle_db=29.58,27.90,26.58,25.43,24.87,24.40,23.83,21.35
+Traceback (most recent call last):
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 244, in <module>
+    main()
+  File "/home/jaime/aros-inference/tests/voice/aec_replay.py", line 240, in main
+    raise RuntimeError("synthetic fixture acceptance failed")
+RuntimeError: synthetic fixture acceptance failed

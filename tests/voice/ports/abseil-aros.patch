@@ -1,0 +1,28 @@
+--- a/absl/base/config.h
++++ b/absl/base/config.h
+@@ -474,0 +475,2 @@
++#elif defined(__AROS__)
++// The AROS SDK does not expose alarm().
+--- a/absl/base/internal/thread_identity.h
++++ b/absl/base/internal/thread_identity.h
+@@ -145,0 +146,3 @@
++#ifdef __AROS__
++    alignas(void*) char data[520];
++#else
+@@ -146,0 +150 @@
++#endif
+--- a/absl/debugging/failure_signal_handler.cc
++++ b/absl/debugging/failure_signal_handler.cc
+@@ -50,0 +51 @@
++#ifndef __AROS__
+@@ -51,0 +53 @@
++#endif
+@@ -54,0 +57 @@
++#ifndef __AROS__
+@@ -55,0 +59 @@
++#endif
+--- a/absl/debugging/internal/elf_mem_image.h
++++ b/absl/debugging/internal/elf_mem_image.h
+@@ -34 +34 @@
+-#if defined(__ELF__) && !defined(__OpenBSD__) && !defined(__QNX__) && \
++#if defined(__ELF__) && !defined(__AROS__) && !defined(__OpenBSD__) && !defined(__QNX__) && \

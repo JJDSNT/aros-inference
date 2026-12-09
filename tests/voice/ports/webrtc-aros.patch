@@ -1,0 +1,31 @@
+--- a/meson.build
++++ b/meson.build
+@@ -93,0 +94,3 @@
++elif host_system == 'aros'
++  have_posix = true
++  os_deps += [cc.find_library('pthread')]
+@@ -149,2 +152,4 @@
+-  have_avx2 = true
+-  arch_cflags += ['-DWEBRTC_ENABLE_AVX2']
++  if host_system != 'aros'
++    have_avx2 = true
++    arch_cflags += ['-DWEBRTC_ENABLE_AVX2']
++  endif
+--- a/webrtc/rtc_base/platform_thread_types.cc
++++ b/webrtc/rtc_base/platform_thread_types.cc
+@@ -42 +42 @@
+-#elif defined(__EMSCRIPTEN__)
++#elif defined(__EMSCRIPTEN__) || defined(__AROS__)
+--- a/webrtc/rtc_base/platform_thread_types.h
++++ b/webrtc/rtc_base/platform_thread_types.h
+@@ -41,0 +42,3 @@
++#ifdef __AROS__
++typedef pthread_t PlatformThreadId;
++#else
+@@ -42,0 +46 @@
++#endif
+--- a/webrtc/rtc_base/event_tracer.cc
++++ b/webrtc/rtc_base/event_tracer.cc
+@@ -173,0 +174,2 @@
++#elif defined(__AROS__)
++                ", \"tid\": %u"

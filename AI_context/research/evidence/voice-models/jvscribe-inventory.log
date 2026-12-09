@@ -1,0 +1,50 @@
+sha256=1ac8bc5d3c8adb262db2e090891d74af09734e2b8de2877bbe7440fc9dc950cf
+opsets=ai.onnx:13
+input x: FLOAT ['N', 'T', 80]
+input x_lens: INT64 ['N']
+output log_probs: FLOAT ['N', 'T', 500]
+output log_probs_len: INT64 ['N']
+ai.onnx:Abs 10
+ai.onnx:Add 651
+ai.onnx:Atan 6
+ai.onnx:Cast 551
+ai.onnx:Concat 319
+ai.onnx:Constant 3268
+ai.onnx:ConstantOfShape 73
+ai.onnx:Conv 38
+ai.onnx:Cos 6
+ai.onnx:Div 74
+ai.onnx:DynamicQuantizeLinear 264
+ai.onnx:Equal 128
+ai.onnx:Exp 101
+ai.onnx:Expand 114
+ai.onnx:Gather 443
+ai.onnx:GatherElements 16
+ai.onnx:GreaterOrEqual 7
+ai.onnx:If 6
+ai.onnx:Log 90
+ai.onnx:LogSoftmax 1
+ai.onnx:MatMul 80
+ai.onnx:MatMulInteger 290
+ai.onnx:Max 4
+ai.onnx:Mul 1065
+ai.onnx:Neg 10
+ai.onnx:Pow 34
+ai.onnx:Range 69
+ai.onnx:ReduceMax 1
+ai.onnx:ReduceMean 17
+ai.onnx:ReduceSum 6
+ai.onnx:Reshape 268
+ai.onnx:ScatterND 18
+ai.onnx:Shape 587
+ai.onnx:Sigmoid 32
+ai.onnx:Sign 6
+ai.onnx:Sin 6
+ai.onnx:Slice 285
+ai.onnx:Softmax 16
+ai.onnx:Sub 388
+ai.onnx:Tanh 16
+ai.onnx:Tile 16
+ai.onnx:Transpose 227
+ai.onnx:Unsqueeze 879
+ai.onnx:Where 176

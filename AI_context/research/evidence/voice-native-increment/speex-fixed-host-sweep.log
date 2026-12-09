@@ -1,0 +1,10 @@
+engine=speex output_delay_samples=0 near_only_gain=0.855
+echo_delay_ms=0.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=2.34 near_gain=0.853
+window_erle_db=20.13,24.60,26.56,28.40,29.58,30.44,31.19,31.44
+echo_delay_ms=15.0 first_three_windows_seconds=2.0 final_three_over_10db=True double_talk_db=2.32 near_gain=0.854
+window_erle_db=17.77,24.10,26.40,27.78,29.12,29.46,30.23,30.63
+echo_delay_ms=65.0 first_three_windows_seconds=2.5 final_three_over_10db=True double_talk_db=2.36 near_gain=0.854
+window_erle_db=8.58,19.13,22.02,23.96,25.48,27.02,28.47,29.13
+echo_delay_ms=150.0 first_three_windows_seconds=none final_three_over_10db=False double_talk_db=-1.98 near_gain=0.854
+window_erle_db=0.05,0.05,0.05,0.04,0.05,0.05,0.04,0.05
+pairing and transition checks passed on all runs

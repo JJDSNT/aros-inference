@@ -1,0 +1,3 @@
+pool input=4x4 output=2x2 first=2.50
+pool input=6x4 output=3x2 first=3.50
+pool input=4x4 output=2x2 first=2.50

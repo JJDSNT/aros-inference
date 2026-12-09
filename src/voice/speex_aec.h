@@ -1,17 +1,11 @@
 #ifndef VOICE_SPEEX_AEC_H
 #define VOICE_SPEEX_AEC_H
 
-#include "pcm.h"
+#include "aec.h"
 
 enum { VOICE_AEC_RATE = 16000, VOICE_AEC_FRAME = 320 };
 
 struct VoiceSpeexAec;
-
-enum VoiceAecResult {
-    VOICE_AEC_INVALID = -1,
-    VOICE_AEC_OK,
-    VOICE_AEC_RESET
-};
 
 struct VoiceSpeexAec *voice_speex_aec_open(void);
 void voice_speex_aec_close(struct VoiceSpeexAec *aec);

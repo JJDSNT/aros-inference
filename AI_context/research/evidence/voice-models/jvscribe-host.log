@@ -1,0 +1,4 @@
+ort=1.22.1 kaldi_native_fbank=1.22.3
+file=faber-1.wav feature_frames=94 score_frames=22 inference_seconds=0.512610 transcript='olá mundo'
+file=faber-2.wav feature_frames=320 score_frames=78 inference_seconds=1.493713 transcript='a voz do arus pode ser usada por diferentes aplicações'
+file=faber-3.wav feature_frames=402 score_frames=99 inference_seconds=1.369674 transcript='são três horas e 20nte minutos a temperatura está em 22 graus'

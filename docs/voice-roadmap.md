@@ -2,7 +2,7 @@
 
 2026-12-09. The owner authorized voice implementation under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). VO0–VO13 govern execution. The individual milestones in the research documents supply technical detail. Their earlier voice implementation hold is superseded. Pestinha remains an independent priority and the other E6 modalities and MCP expansion remain paused.
 
-VO0 is active. Replay exercises portions of VO1–VO4 and VO8, both VO7 tracks have initial probes, and VO11 source investigation has started. VO8 remains open after native SpeexDSP replay and a latency-calibrated host AEC3 comparison. Independent voice capabilities continue in parallel. [Initial audit](../AI_context/research/2026-12-09-voice-vo0.md) · [Native and comparative evidence](../AI_context/research/2026-12-09-voice-aec-replay.md)
+VO0 is active. Replay exercises portions of VO1–VO8 and VO11 source investigation has started. VO8 remains open after native SpeexDSP and AEC3 replay, explicit delay calibration and early SNN/language coexistence. Piper Faber synthesis, JVscribe transcription and trained KWS graph selection have host proofs. WebRTC GMM VAD has a native replay proof. [Initial audit](../AI_context/research/2026-12-09-voice-vo0.md) · [Current experimental evidence](../AI_context/research/2026-12-09-voice-native-increment.md)
 
 ## Model selection and boundaries
 

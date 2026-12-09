@@ -1,0 +1,7 @@
+blocks=5400 wall_sum_us=3367555 wall_mean_us=623.62 wall_max_us=5301
+replay_start_us=5600030 replay_end_us=13075059
+task_cpu_us=3626487
+guest_free_before=253927584 open=253300896 minimum=70963824 closed=71730080
+guest_free_first_capture=253296800 first_render=253292704 first_engine=253153440 first_write=253149344
+stack_watermark_bytes=20080 stack_probe_bytes=65536
+guest_free_before_stream_close=71725984 capture_closed=71730592 render_closed=71735216 output_closed=71739824

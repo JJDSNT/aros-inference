@@ -1,0 +1,22 @@
+[Bootstrap] RAM memory block allocated: 0x41e1e000 - 0x51e1e000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x40f8c000...
+[KRN] Protecting host process stack (0x00007ffc6606ebd0 - 0x00007ffc66078bd0)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+E4 SESSION A READY
+[STDC:Shared] __stdc_jmp2exit: Trying to exit without proper initialization
+[UserAlert] Program failed
+Task : 0x0000000043257EE0 - C:e4integration
+Error: 0x80080000 - Unknown CPU error
+PC   : 0x0000000042F60072
+Module stdc.library Segment 1 .text (0x0000000042F59660) Offset 0x0000000000006A12
+Function __stdc_jmp2exit (0x0000000042F5FEE0) Offset 0x0000000000000192
+Wait for disk activity to finish.
+[KRN] Trap signal 11, SysBase 0000000042e20900, KernelBase 0000000042e21fb8
+    RSP=00000000433427b0  RBP=00000000433428e0  RIP=0000000040f9c52b
+    RAX=0000000042e21473  RBX=0000000042e24380  RCX=0000000000000000  RDX=0000000000000000
+    RDI=0000000042e21464  RSI=0000000040fac43c  RFLAGS=0000000000010246
+    R8 =0000000042e20900  R9 =0000000042f5fee0  R10=0000000000000010  R11=0000000000000000
+    R12=0000000000000000  R13=0000000042e21473  R14=0000000000000000  R15=0000000042e20900
+[Exec] Task 0x0000000043257ee0 'C:e4integration' crashed: alert 80080000 at 0x0000000042f60072. No requester possible, task suspended.

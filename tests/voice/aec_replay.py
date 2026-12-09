@@ -48,11 +48,11 @@ def dc_notch_reference(samples):
     return output
 
 
-def fixture():
+def fixture(delay=240):
     rng = random.Random(151)
     render = [rng.randrange(-7000, 7001) for _ in range(9 * RATE)]
     echo = [
-        (3 * render[i - 240] + render[i - 461]) // 8 if i >= 461 else 0
+        (3 * render[i - delay] + render[i - delay - 221]) // 8 if i >= delay + 221 else 0
         for i in range(len(render))
     ]
     near = [0] * len(render)
@@ -71,17 +71,20 @@ def fixture():
     return render, capture, near, slice(start, start + len(speech))
 
 
-def run(adapter, render, capture):
-    adapter.voice_speex_aec_open.argtypes = []
-    adapter.voice_speex_aec_open.restype = c.c_void_p
-    adapter.voice_speex_aec_close.argtypes = [c.c_void_p]
-    adapter.voice_speex_aec_close.restype = None
-    step = adapter.voice_speex_aec_step
+def run(adapter, render, capture, engine="speex"):
+    prefix = {"speex": "voice_speex_aec", "aec3": "voice_aec3"}[engine]
+    open_engine = getattr(adapter, prefix + "_open")
+    close_engine = getattr(adapter, prefix + "_close")
+    open_engine.argtypes = []
+    open_engine.restype = c.c_void_p
+    close_engine.argtypes = [c.c_void_p]
+    close_engine.restype = None
+    step = getattr(adapter, prefix + "_step")
     step.argtypes = [c.c_void_p, c.POINTER(Pcm), c.POINTER(Pcm), c.POINTER(c.c_int16)]
     step.restype = c.c_int
-    state = adapter.voice_speex_aec_open()
+    state = open_engine()
     if not state:
-        raise RuntimeError("could not open SpeexDSP adapter")
+        raise RuntimeError(f"could not open {engine} adapter")
 
     frame = c.c_int16 * FRAME
     render_block, capture_block, output = frame(), frame(), frame()
@@ -118,8 +121,49 @@ def run(adapter, render, capture):
         playback.generation = microphone.generation = 1
         expect(-1)  # Late pair from a retired generation.
     finally:
-        adapter.voice_speex_aec_close(state)
+        close_engine(state)
     return samples, elapsed
+
+
+def measure_latency(near, speech, control):
+    stride = 8
+    sparse = near[speech.start:speech.stop:stride]
+
+    def gain(offset):
+        return projection(sparse, control[speech.start + offset:speech.stop + offset:stride])
+
+    latency = max(range(FRAME + 1), key=gain)
+    return latency, gain(latency)
+
+
+def score_delay(delay, latency, capture, clean, speech, output):
+    window = RATE // 2
+    series = []
+    for start in range(window, 5 * RATE - window, window):
+        end = start + window
+        series.append(compare(capture[start:end], output[start + latency:end + latency]))
+    qualifying = next((index for index in range(len(series) - 2)
+                       if min(series[index:index + 3]) >= 10), None)
+    convergence = "none" if qualifying is None else f"{(qualifying + 4) / 2:.1f}"
+    aligned = output[speech.start + latency:speech.stop + latency]
+    before = [actual - target for actual, target in zip(capture[speech], clean[speech])]
+    after = [actual - target for actual, target in zip(aligned, clean[speech])]
+    print(f"echo_delay_ms={delay * 1000 / RATE:.1f} first_three_windows_seconds={convergence} "
+          f"final_three_over_10db={min(series[-3:]) >= 10} "
+          f"double_talk_db={compare(before, after):.2f} near_gain={projection(clean[speech], aligned):.3f}")
+    print("window_erle_db=" + ",".join(f"{value:.2f}" for value in series))
+
+
+def run_delay_sweep(adapter, engine):
+    _, _, near, speech = fixture()
+    control, _ = run(adapter, [0] * len(near), near, engine)
+    latency, gain = measure_latency(near, speech, control)
+    print(f"engine={engine} output_delay_samples={latency} near_only_gain={gain:.3f}")
+    for delay in (0, 240, 1040, 2400):
+        render, capture, clean, speech = fixture(delay)
+        output, _ = run(adapter, render, capture, engine)
+        score_delay(delay, latency, capture, clean, speech, output)
+    print("pairing and transition checks passed on all runs")
 
 
 def main():
@@ -132,21 +176,34 @@ def main():
                         help="also report speech diagnostics compensating an engine delay in samples")
     parser.add_argument("--near-only", type=Path,
                         help="calibrate the diagnostic delay from a separate zero-render run")
+    parser.add_argument("--engine", choices=("speex", "aec3"), default="speex")
+    parser.add_argument("--delay-sweep", action="store_true",
+                        help="report convergence and speech preservation for several echo delays")
+    parser.add_argument("--echo-delay-samples", type=int, default=240,
+                        help="select the first echo tap of a single fixture")
     args = parser.parse_args()
-    render, capture, near, speech = fixture()
+    if args.delay_sweep:
+        if not args.adapter or args.export:
+            parser.error("delay sweep requires an adapter and no fixture export")
+        run_delay_sweep(c.CDLL(str(args.adapter.resolve())), args.engine)
+        return
+    if not 0 <= args.echo_delay_samples <= 2400:
+        parser.error("echo delay outside the fixture range")
+    render, capture, near, speech = fixture(args.echo_delay_samples)
     if args.export:
         args.export.mkdir(exist_ok=True)
         for name, samples in (("render", render), ("capture", capture), ("near", near)):
             (args.export / f"{name}.pcm").write_bytes(struct.pack(f"<{len(samples)}h", *samples))
     if args.adapter:
         adapter = c.CDLL(str(args.adapter.resolve()))
-        observed, elapsed = run(adapter, render, capture)
-        near_only, _ = run(adapter, [0] * len(render), near)
-        predicted = dc_notch_reference(near)
+        observed, elapsed = run(adapter, render, capture, args.engine)
+        near_only, _ = run(adapter, [0] * len(render), near, args.engine)
         print(f"near_only_projection_gain={projection(near[speech], near_only[speech]):.3f}")
-        print(f"notch_reference_projection_gain={projection(near[speech], predicted[speech]):.3f}")
-        error = [actual - expected for actual, expected in zip(near_only[speech], predicted[speech])]
-        print(f"near_only_notch_residual_rms={math.sqrt(power(error) / len(error)):.3f}")
+        if args.engine == "speex":
+            predicted = dc_notch_reference(near)
+            print(f"notch_reference_projection_gain={projection(near[speech], predicted[speech]):.3f}")
+            error = [actual - expected for actual, expected in zip(near_only[speech], predicted[speech])]
+            print(f"near_only_notch_residual_rms={math.sqrt(power(error) / len(error)):.3f}")
         print(f"frames={len(observed) // FRAME} adapter_seconds={elapsed:.6f}")
         print("duplicate, misaligned pair, gap, restart and retired generation checked")
     else:
@@ -167,14 +224,8 @@ def main():
         control = [sample for (sample,) in struct.iter_unpack("<h", args.near_only.read_bytes())]
         if len(control) != len(near) or len(near) - speech.stop < FRAME:
             parser.error("near-only control must match the fixture and leave a full trailing frame")
-        stride = 8
-        sparse = near[speech.start:speech.stop:stride]
-        def control_gain(offset):
-            aligned = control[speech.start + offset:speech.stop + offset:stride]
-            return projection(sparse, aligned)
-
-        delay = max(range(FRAME + 1), key=control_gain)
-        print(f"calibration_delay_samples={delay} near_only_gain={control_gain(delay):.3f}")
+        delay, gain = measure_latency(near, speech, control)
+        print(f"calibration_delay_samples={delay} near_only_gain={gain:.3f}")
     if delay:
         if delay < 0 or speech.stop + delay > len(observed):
             parser.error("diagnostic delay falls outside the fixture")
@@ -183,6 +234,8 @@ def main():
         print(f"diagnostic_delay_samples={delay} "
               f"improvement_db={compare(before, delayed_error):.2f} "
               f"near_end_gain={projection(clean, delayed):.3f}")
+    if args.near_only:
+        score_delay(args.echo_delay_samples, delay, capture, near, speech, observed)
     if not (erle >= 10 and improvement >= 3 and 0.75 <= gain <= 1.25):
         raise RuntimeError("synthetic fixture acceptance failed")
 
