@@ -1,0 +1,3 @@
+read=-2 expired=1 bytes=77616 peak=3811
+read=0 expired=0 bytes=17640 peak=3811
+free_before=264621680 free_after=264566384 status=0

@@ -1,0 +1,41 @@
+cycle=0 start=0 stop=0 blocks=71 frames=62622 peak=3316 invalid=0 after_stop=0
+rate=44100 first_callback_ms=6 callback_span_ms=1198 stop_ms=44 hook_stack_margin=130504
+cycle=1 start=0 stop=0 blocks=69 frames=60858 peak=3236 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1184 stop_ms=24 hook_stack_margin=130504
+cycle=2 start=0 stop=0 blocks=70 frames=61740 peak=2920 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1191 stop_ms=34 hook_stack_margin=130504
+cycle=3 start=0 stop=0 blocks=71 frames=62622 peak=5690 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1200 stop_ms=44 hook_stack_margin=130504
+cycle=4 start=0 stop=0 blocks=70 frames=61740 peak=3329 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1186 stop_ms=29 hook_stack_margin=130504
+cycle=5 start=0 stop=0 blocks=70 frames=61740 peak=2585 invalid=0 after_stop=0
+rate=44100 first_callback_ms=4 callback_span_ms=1195 stop_ms=54 hook_stack_margin=130504
+cycle=6 start=0 stop=0 blocks=69 frames=60858 peak=4317 invalid=0 after_stop=0
+rate=44100 first_callback_ms=20 callback_span_ms=1165 stop_ms=25 hook_stack_margin=130504
+cycle=7 start=0 stop=0 blocks=69 frames=60858 peak=3782 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1180 stop_ms=35 hook_stack_margin=130504
+cycle=8 start=0 stop=0 blocks=70 frames=61740 peak=3602 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1199 stop_ms=44 hook_stack_margin=130504
+cycle=9 start=0 stop=0 blocks=69 frames=60858 peak=4368 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1194 stop_ms=40 hook_stack_margin=130504
+cycle=10 start=0 stop=0 blocks=68 frames=59976 peak=4989 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1199 stop_ms=49 hook_stack_margin=130504
+cycle=11 start=0 stop=0 blocks=68 frames=59976 peak=4116 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1186 stop_ms=34 hook_stack_margin=130504
+cycle=12 start=0 stop=0 blocks=69 frames=60858 peak=2406 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1199 stop_ms=44 hook_stack_margin=130504
+cycle=13 start=0 stop=0 blocks=69 frames=60858 peak=2865 invalid=0 after_stop=0
+rate=44100 first_callback_ms=25 callback_span_ms=1171 stop_ms=49 hook_stack_margin=130504
+cycle=14 start=0 stop=0 blocks=69 frames=60858 peak=3350 invalid=0 after_stop=0
+rate=44100 first_callback_ms=24 callback_span_ms=1175 stop_ms=39 hook_stack_margin=130504
+cycle=15 start=0 stop=0 blocks=69 frames=60858 peak=3141 invalid=0 after_stop=0
+rate=44100 first_callback_ms=25 callback_span_ms=1160 stop_ms=26 hook_stack_margin=130504
+cycle=16 start=0 stop=0 blocks=69 frames=60858 peak=4246 invalid=0 after_stop=0
+rate=44100 first_callback_ms=20 callback_span_ms=1159 stop_ms=24 hook_stack_margin=130504
+cycle=17 start=0 stop=0 blocks=70 frames=61740 peak=2840 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1200 stop_ms=49 hook_stack_margin=130504
+cycle=18 start=0 stop=0 blocks=69 frames=60858 peak=3604 invalid=0 after_stop=0
+rate=44100 first_callback_ms=20 callback_span_ms=1164 stop_ms=30 hook_stack_margin=130504
+cycle=19 start=0 stop=0 blocks=70 frames=61740 peak=3245 invalid=0 after_stop=0
+rate=44100 first_callback_ms=0 callback_span_ms=1199 stop_ms=45 hook_stack_margin=130504
+free_before=264763184 free_after=264759088 status=0

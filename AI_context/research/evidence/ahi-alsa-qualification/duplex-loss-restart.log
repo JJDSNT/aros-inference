@@ -1,0 +1,16 @@
+ready
+disconnecting established transports 3
+cycle=0 start=0 stop=0 blocks=103 frames=90846 peak=3462 invalid=0 after_stop=0
+rate=44100 first_callback_ms=785 callback_span_ms=2040 stop_ms=0 hook_stack_margin=130504
+free_before=264763152 free_after=264759056 status=0
+[Bootstrap] RAM memory block allocated: 0x405f2000 - 0x505f2000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x505f2000...
+[KRN] Protecting host process stack (0x00007fff41603330 - 0x00007fff4160d330)
+== ahi_pci_init 1
+== ahi_pci_init 2
+== ahi_pci_init 3
+== ahi_pci_exit 1
+== ahi_pci_exit 2
+== ahi_pci_exit 3
+== ahi_pci_exit 4
+Opened config file

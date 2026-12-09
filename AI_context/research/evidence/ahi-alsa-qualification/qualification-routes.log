@@ -1,0 +1,6 @@
+route=null
+rate=44100 channels=2 period=320 buffer=2048
+frames=44403 retries=0 partial=0
+route=file
+rate=44100 channels=2 period=320 buffer=2048
+frames=44403 retries=0 partial=0

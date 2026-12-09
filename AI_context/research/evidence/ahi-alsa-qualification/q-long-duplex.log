@@ -1,0 +1,3 @@
+order=2 start=0,0 stop=0,0 blocks=3004,3004 invalid=0
+guest_elapsed_ms=60088 capture_span_ms=60049 frames=2649528 first_signal_ms=98 hook_stack_margin=130504
+free_before=264763136 free_after=264759040 status=0

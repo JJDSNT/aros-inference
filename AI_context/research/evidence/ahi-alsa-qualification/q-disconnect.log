@@ -1,0 +1,3 @@
+cycle=0 start=0 stop=0 blocks=103 frames=90846 peak=3462 invalid=0 after_stop=0
+rate=44100 first_callback_ms=785 callback_span_ms=2040 stop_ms=0 hook_stack_margin=130504
+free_before=264763152 free_after=264759056 status=0

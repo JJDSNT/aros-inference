@@ -1,0 +1,32 @@
+requested 8000 1 80 320
+rate=8000 channels=1 period=80 buffer=320
+frames=8071 retries=185 partial=99
+requested 16000 1 160 640
+rate=16000 channels=1 period=160 buffer=640
+frames=16150 retries=183 partial=98
+requested 22050 2 220 880
+rate=22050 channels=2 period=220 buffer=880
+frames=22261 retries=186 partial=98
+requested 44100 2 320 2048
+rate=44100 channels=2 period=320 buffer=1920
+frames=44100 retries=183 partial=97
+requested 48000 1 240 960
+rate=48000 channels=1 period=240 buffer=960
+frames=48352 retries=186 partial=97
+requested 48000 2 960 4096
+rate=48000 channels=2 period=960 buffer=3840
+frames=48352 retries=186 partial=97
+requested 96000 2 480 1920
+rate=96000 channels=2 period=480 buffer=1920
+frames=96344 retries=184 partial=97
+requested 44100 3 320 2048
+open failed -22 Invalid argument
+exit=1
+requested 44100 2 1024 256
+open failed -22 Invalid argument
+exit=1
+requested 44100 2 320 2048 stall
+rate=44100 channels=2 period=320 buffer=1920
+after_stall_avail=1919
+frames=44403 retries=0 partial=0
+modprobe: FATAL: Module snd-aloop not found in directory /lib/modules/6.18.58.1-microsoft-standard-WSL2
