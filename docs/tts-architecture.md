@@ -16,3 +16,7 @@ Track A client and Track B client may coexist. Future adapter to speech.device r
 
 ## Reference
 [Sherpa C API](https://k2-fsa.github.io/sherpa/onnx/c-api/html/c-api_8h.html) documents opaque engines, generation configuration, incremental callbacks with borrowed samples, cancellation and explicit result destruction. [Model families](https://k2-fsa.github.io/sherpa/onnx/c-api/html/tts.html) illustrate model-specific frontends; current docs describe lexicon/prephonemized input rather than assuming eSpeak in all versions. Reference design only, not a selected dependency. No runtime tests performed.
+
+## Owner clarification — interoperability priority
+
+Interoperability is architecturally optional but a highly desirable strategic objective, not a low-priority nice-to-have. Preserve independent acceptance and execution of both tracks. Investigate the speech.device extension contract early in TA0/TB0 and preserve a feasible adapter boundary during TB design; TX remains a distinct, explicitly pursued integration milestone, conditional on technical feasibility and upstream agreement. Prefer exposing our engines through native speech.device/SPEAK: where feasible while retaining independent PCM/file and advanced controls. No mandatory merger, upstream change, or dependency on successful TX; document blockers and alternatives if integration proves infeasible.
