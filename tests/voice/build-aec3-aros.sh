@@ -28,7 +28,7 @@ prepare() {
     if [ ! -f "$source_dir/.voice-patched" ]; then
         mkdir "$source_dir"
         tar -xf "$archive" -C "$source_dir" --strip-components=1
-        patch -d "$source_dir" -p1 < "$patch_file"
+        patch --batch --fuzz=0 -d "$source_dir" -p1 < "$patch_file"
         touch "$source_dir/.voice-patched"
     fi
 }
@@ -69,7 +69,7 @@ cpp_args = ['-Wa,-mrelax-relocations=no']
 CONFIG
 if [ ! -f "$work/aec3-build/build.ninja" ]; then
     meson setup "$work/aec3-build" "$work/webrtc" --cross-file "$work/cross.ini" \
-        --buildtype=release -Ddefault_library=static -Db_staticpic=false
+        --buildtype=release --wrap-mode=nodownload -Ddefault_library=static -Db_staticpic=false
 fi
 ninja -C "$work/aec3-build" -j "$jobs"
 
@@ -87,3 +87,15 @@ libs=$(pkg-config --static --libs absl_base absl_flags absl_strings absl_synchro
 # shellcheck disable=SC2086
 "$prefix-g++" --sysroot="$sdk" -o "$work/aec-aec3" "$work/aec-native.o" "$work/aec3-engine.o" \
     "$work/aec3-build/webrtc/modules/audio_processing/libwebrtc-audio-processing-1.a" $libs -lpthread -lm
+
+for source in tests/voice/webrtc_vad_host.c tests/voice/ahi_pcm_input.c src/voice/endpoint.c; do
+    object=$work/$(basename "$source" .c).o
+    "$prefix-gcc" --sysroot="$sdk" -std=gnu11 -O2 -Wall -Wextra -Werror \
+        -Wa,-mrelax-relocations=no -I"$root/src/voice" -I"$work/webrtc/webrtc" \
+        -c "$root/$source" -o "$object"
+done
+# The VAD subset is available in the same static archive.
+"$prefix-g++" --sysroot="$sdk" -o "$work/webrtc-vad" "$work/webrtc_vad_host.o" \
+    "$work/ahi_pcm_input.o" "$work/endpoint.o" \
+    "$work/aec3-build/webrtc/modules/audio_processing/libwebrtc-audio-processing-1.a" \
+    $libs -lpthread -lm

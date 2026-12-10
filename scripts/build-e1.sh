@@ -21,7 +21,8 @@ fi
 sdk=$stage/Developer
 generated=$output/generated
 ncnn=$output/ncnn-20250503
-generator=$hosted/tools/genmodule
+generator=${AROS_GENMODULE:-"$hosted/tools/genmodule"}
+dev=${AROS_DEVELOPER:-"$hosted/AROS/Developer"}
 gcc_source=${GCC_SOURCE:-"$hosted/Ports/host/gcc/gcc-10.5.0"}
 if [ "$("$compiler-gcc" -dumpmachine)" != x86_64-aros ] ||
    [ "$("$compiler-gcc" -dumpfullversion)" != 10.5.0 ]; then
@@ -53,8 +54,8 @@ cmake -S "$ncnn" -B "$output/backend" "$@" -DNCNN_DISABLE_PIC=ON \
     "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_CXX_FLAGS=$flags"
 cmake --build "$output/backend" --parallel "${BUILD_JOBS:-6}"
 
-# Use the fixed DWARF unwinder from the hosted AROS GCC source tree.
-# The installed cross compiler's bundled object aborts before unwinding.
+# Keep the qualified module-local DWARF unwinder. The GCC source files can
+# come from the locked GNU archive independently of the image build tree.
 unwind=$output/unwind
 mkdir -p "$unwind"
 (
@@ -85,7 +86,6 @@ cp "$root/include/libraries/inference.h" "$sdk/include/libraries/"
 "$generator" -c "$conf" -d "$generated" writelibdefs inference library
 "$generator" -c "$conf" -d "$sdk/include" writeincludes inference library
 
-dev=$hosted/AROS/Developer
 for part in start end; do
     "$compiler-gcc" -I"$sdk/include" -I"$dev/include" -I"$generated" \
         -include inference_libdefs.h -c "$generated/inference_$part.c" \

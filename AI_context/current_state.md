@@ -1,10 +1,10 @@
 # Current state — 2026-12-10
 
-The owner resumed work on the ONNX Runtime port using the qualified central hosted x86_64 application pair. Bench migrations and other architectures are deferred. The next stages are reproducible recipes for the remaining ports, a unified build, a README refresh and voice roadmap resumption. [Execution order](../docs/roadmap.md#next-delivery)
+The owner accepted the standalone ONNX Runtime qualification in its demonstrated CPU-only profile. The active step is regularizing the remaining external ports on the qualified central hosted x86_64 application pair. Bench migrations, other architectures, the unified build, the README refresh and voice feature work remain deferred. [Execution order](../docs/roadmap.md#next-delivery) · [Port inventory](issues/ISSUE-0024.md)
 
 The ORT AROS environment uses the central application pair. The standalone native controls passed for file operations, aligned allocation, monotonic timing, thread join and destruction, exception handling and RAII. The rebuilt pair resolves the compatibility-object requirements from the earlier SDK experiment. [ORT platform work](research/2026-12-10-ort-aros-platform.md)
 
-The owner made reproducibility a permanent requirement for external AROS ports. The ORT recipe, patches, input checksums and licensing are tracked in Git. Earlier gaps are deferred under ISSUE-0024. [Port requirement](../docs/aros-port-reproducibility.md) · [ORT recipe](../ports/onnxruntime/README.md)
+The owner made reproducibility a permanent requirement for external AROS ports. The ORT recipe, patches, input checksums and licensing are tracked in Git. [Port requirement](../docs/aros-port-reproducibility.md) · [ORT recipe](../ports/onnxruntime/README.md)
 
 The reduced CPU-only ORT 1.20.1 port passed the dynamic INT64 control on Linux and hosted x86_64 AROS. Both buffer and file loading passed on AROS with the central SDK. Binary size and guest memory samples are recorded. [Native control and scope](research/2026-12-10-ort-aros-platform.md#native-cpu-control)
 
