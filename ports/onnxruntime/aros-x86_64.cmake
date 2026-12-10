@@ -1,0 +1,7 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(AROS_ORT_EXPERIMENT ON CACHE BOOL "Select the AROS ORT experiment")
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CMAKE_ASM_COMPILER "${CMAKE_C_COMPILER}")
+set(CMAKE_C_FLAGS_INIT "-Wa,-mrelax-relocations=no")
+set(CMAKE_CXX_FLAGS_INIT "-Wa,-mrelax-relocations=no")

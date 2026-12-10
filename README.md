@@ -38,6 +38,7 @@ A future optional E7 service layer may expose selected inference capabilities th
 - [Research references](docs/references.md)
 - [E1 source audit](AI_context/research/2026-12-07-e1-source-audit.md)
 - [E1 backend viability report](AI_context/research/2026-12-07-e1-viability.md)
+- [Reproducibility of external AROS ports](docs/aros-port-reproducibility.md)
 - [Build and validate E1](docs/build-e1.md)
 - [E1 implementation and acceptance report](AI_context/research/2026-12-07-e1-implementation.md)
 - [Build and validate experimental E2](docs/build-e2.md)

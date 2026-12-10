@@ -1,0 +1,23 @@
+Versioned recipe validation / Linux x86_64 / AROS hosted x86_64
+CPython 3.11.15, host GCC 13.3.0, cross GCC 10.5.0, CMake 3.28.3
+
+Empty work directory, fetched and verified all 16 source archives.
+Installed ten host wheels from the hash-pinned requirements.
+Regenerated ONNX and ORT Fixed fixtures and matched both SHA-256 values.
+Regenerated the required Add INT64 manifest and matched the tracked operator entry.
+
+AROS: applied both patches, configured Basic MinSizeRel and built the Abseil debugging archive.
+AROS: linked the C and C++ platform probes and cross-compiled the two graph probe objects.
+AROS guest exit 0: open/fstat/lseek/read, align64, monotonic: PASS
+onnxruntime_common exit 1: platform/posix/env.cc:20:10: fatal error: dlfcn.h: No such file or directory
+
+Linux C probe against the previously built ORT 1.20.1 Basic library:
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+ONNX format model is not supported in this build.
+
+A fresh Linux source tree configured and began compiling with the checked-in recipe.
+All 116 ORT Boolean/string CMake settings matched the prior linked Linux build.
+The generated CPU kernel registry and type overrides matched byte for byte.
+The duplicate Linux compilation was stopped after these comparisons. The new
+fixture and probe were executed against the already qualified Linux binary.

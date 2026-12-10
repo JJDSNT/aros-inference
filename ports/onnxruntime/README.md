@@ -1,0 +1,63 @@
+# ONNX Runtime on AROS hosted x86_64
+
+This recipe rebuilds the CPU-only Linux reference and the experimental AROS cross-build through the current platform checkpoint. The native ORT runtime still stops at `platform/posix/env.cc` because the SDK lacks `dlfcn.h`. The independent platform probes build for AROS. The dynamic INT64 control graph runs on Linux. [Feasibility results](../../AI_context/research/2026-12-10-ort-aros-feasibility.md)
+
+## Inputs
+
+- ONNX Runtime v1.20.1, commit `5c1b7ccbff7e5141c1da7a9d963d660e5741c319`. [Source and dependency lock](sources.tsv)
+- Linux x86_64 host with CPython 3.11, C and C++ compilers, CMake, Ninja, curl, GNU tar, unzip, patch and GNU time. The reference used Python 3.11.15, GCC 13.3.0 and CMake 3.28.3. The source lock provides host protoc 21.12. Target libraries are compiled separately.
+- AROS hosted x86_64 GCC 10.5.0 and the matching image's `Developer` sysroot. The qualified image and SDK come from JJDSNT/AROS commit `cf305037adbc34dbe47cc1777f2a560eda58232d`. Supply the two cross compiler executables and the sysroot as arguments. [AROS source](https://github.com/JJDSNT/AROS/tree/cf305037adbc34dbe47cc1777f2a560eda58232d) · [SDK and image evidence](../../docs/e5-qualification.md)
+- The experimental cross build applies the two tracked patches to fresh ORT and Abseil source trees. The toolchain file selects the AROS workaround explicitly. The build retains exceptions, uses Basic minimal, disables ML and contrib ops, and uses the tracked Add operator/type manifest. The JVscribe manifest remains separate. [JVscribe operator manifest](../../AI_context/research/evidence/jvscribe-native/jvscribe-ort-ops.config)
+
+## Rebuild from the repository root
+
+```sh
+work="$PWD/.voice-work/ort-rebuild"
+python3.11 -m venv "$work/venv"
+py="$work/venv/bin/python"
+"$py" -m pip install --require-hashes --only-binary=:all: -r ports/onnxruntime/fixture-requirements.txt
+
+"$py" ports/onnxruntime/build.py fetch --work "$work"
+"$py" ports/onnxruntime/build.py host --work "$work" --jobs 8 --probe
+"$py" ports/onnxruntime/build.py aros --work "$work" --jobs 4 \
+  --cc /path/to/x86_64-aros-gcc --cxx /path/to/x86_64-aros-g++ \
+  --sdk /path/to/guest/Developer
+```
+
+The fetch step verifies all archives by SHA-256. The ORT source archive alone is about 230 MiB. The fetch step can run with system Python 3.11 or newer before the build environment is installed. For a disconnected build, place the verified archives in `$work/archives` with the lock ID and original archive suffix, for example `ort.tar.gz` and `protobuf.zip`. The driver checks cached files again and supplies the archives to CMake as a local mirror of upstream URLs. To change the recipe, inputs or SDK, use a fresh work directory. The previous directory can serve as a verified archive cache.
+
+The Linux build writes `host/MinSizeRel/libonnxruntime.so.1.20.1`. With `--probe`, it generates the Fixed ORT package using the pinned Python ONNX and ORT wheels, checks the generated files against `fixture.sha256`, runs both INT64 lengths in the same session and verifies that Basic minimal rejects a direct ONNX file. The probe reports CPU time and peak process RSS. The standalone `fixture` command generates and verifies the same inputs without compiling.
+
+The AROS build writes `aros/ort-platform`, `aros/ort-platform-cpp` and the two relocatable C probe objects. It also builds the patched Abseil debug archive. The final `onnxruntime_common` command exits nonzero at the known `dlfcn.h` checkpoint. Errors earlier in the script are distinct from that expected result.
+
+## Run the platform controls
+
+Use a writable copy of the matching guest. The hosted runner writes its Startup-Sequence.
+
+```sh
+guest=/path/to/writable/guest
+cp "$work/aros/ort-platform" "$guest/C/"
+cp "$work/aros/ort-platform-cpp" "$guest/C/"
+cp "$work/fixture/dynamic-int64.ort" "$guest/"
+"$py" tests/e3/run_hosted.py --timeout 15 "$guest" "$work/platform-boot.log" \
+  'FailAt 21' 'C:ort-platform >SYS:ort-platform.log SYS:dynamic-int64.ort'
+cat "$guest/ort-platform.log"
+
+for mode in threads exceptions; do
+  "$py" tests/e3/run_hosted.py --timeout 12 "$guest" "$work/$mode-boot.log" \
+    'FailAt 21' 'Stack 65536' \
+    "C:ort-platform-cpp >SYS:ort-platform-$mode.log $mode"
+  cat "$guest/ort-platform-$mode.log"
+done
+```
+
+The C control reports successful file operations, alignment and monotonic timing. The threads control previously reached join and failed before cleanup. The exception control timed out before the catch marker. Keep these diagnostics in separate bounded boots.
+
+## Licenses and notices
+
+The source lock records the principal license for each native dependency. Full text and attribution stay with the exact pinned sources.
+
+- ORT includes `LICENSE` and `ThirdPartyNotices.txt`. Eigen includes `COPYING.README` and the associated `COPYING.*` texts. Preserve per-file notices in both trees.
+- Abseil, FlatBuffers, nsync, GSL, ONNX, protobuf, cpuinfo, RE2, SafeInt and utf8_range include `LICENSE`. Also retain ONNX's `LICENSES/`, and `deps/clog/LICENSE` for CLOG, which is built from the same cpuinfo archive. Howard Hinnant date uses `LICENSE.txt`, nlohmann/json uses `LICENSE.MIT` and Boost.MP11 headers identify the Boost Software License 1.0.
+- Keep `readme.txt` from the protoc distribution and the matching protobuf `LICENSE`. The [Python lock](fixture-requirements.txt) records exact PyPI wheels and SHA-256 hashes for the Linux host. Consult each wheel's `.dist-info` notices and metadata, including the bundled library notices in NumPy and ONNX Runtime.
+- Review the applicable AROS SDK and GCC runtime notices before distributing linked target binaries. The recipe provides project build inputs. Third-party source archives, wheels and AROS binaries are fetched or supplied separately.

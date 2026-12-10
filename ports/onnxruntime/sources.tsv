@@ -1,0 +1,17 @@
+# id	url	sha256	license (see README for notices)
+ort	https://codeload.github.com/microsoft/onnxruntime/tar.gz/refs/tags/v1.20.1	d4c005506a2bbf88a838b14f8d1578406b8be2fb64abb50beeff908fb272529e	MIT
+eigen	https://codeload.github.com/eigen-mirror/eigen/tar.gz/e7248b26a1ed53fa030c5c459f7ea095dfd276ac	f9dd558b4e0c4b8cafdec90b902c1722d40cf6230a77d53c947af1cfa27d1afa	MPL-2.0 and per-file notices
+abseil_cpp	https://github.com/abseil/abseil-cpp/archive/refs/tags/20240722.0.zip	95e90be7c3643e658670e0dd3c1b27092349c34b632c6e795686355f67eca89f	Apache-2.0
+date	https://github.com/HowardHinnant/date/archive/refs/tags/v3.0.1.zip	f4300b96f7a304d4ef9bf6e0fa3ded72159f7f2d0f605bdde3e030a0dba7cf9f	MIT
+flatbuffers	https://github.com/google/flatbuffers/archive/refs/tags/v23.5.26.zip	57bd580c0772fd1a726c34ab8bf05325293bc5f9c165060a898afa1feeeb95e1	Apache-2.0
+google_nsync	https://github.com/google/nsync/archive/refs/tags/1.26.0.zip	a723c8d8e48f12d94d01dc6245552193f4ddb7009a687849d8cfcf8cdd86e89f	Apache-2.0
+microsoft_gsl	https://github.com/microsoft/GSL/archive/refs/tags/v4.0.0.zip	eb91fcb10a6aa5ccb1d224e07a56c8ecffe9a1bb601fa1848276ec46a2200bfb	MIT
+mp11	https://github.com/boostorg/mp11/archive/refs/tags/boost-1.82.0.zip	81431bdc44c439a324e02c07ed067f8f556419fd86f2d8b486ff568df6aac899	BSL-1.0
+json	https://github.com/nlohmann/json/archive/refs/tags/v3.10.5.zip	ea4b0084709fb934f92ca0a68669daa0fe6f2a2c6400bf353454993a834bb0bb	MIT
+onnx	https://github.com/onnx/onnx/archive/refs/tags/v1.16.1.zip	f9921d97a3d49b976c02bb15b728c6815e707035217388a679b31f6a61c3d33a	Apache-2.0
+protobuf	https://github.com/protocolbuffers/protobuf/archive/refs/tags/v21.12.zip	6a31b662deaeb0ac35e6287bda2f3369b19836e6c9f8828d4da444346f420298	BSD-3-Clause
+pytorch_cpuinfo	https://github.com/pytorch/cpuinfo/archive/ca678952a9a8eaa6de112d154e8e104b22f9ab3f.zip	ea028ced757dbc3309518ae7038ed625b02d58190078a5801d30e7b28f8b9e9c	BSD-2-Clause
+re2	https://github.com/google/re2/archive/refs/tags/2024-07-02.zip	a835fe55fbdcd8e80f38584ab22d0840662c67f2feb36bd679402da9641dc71e	BSD-3-Clause
+safeint	https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28.zip	3ffbd9a2fdff45da77da3e7269e9aa512ea43bed5c38ce8fd8f3d1068a032c3f	MIT
+utf8_range	https://github.com/protocolbuffers/utf8_range/archive/72c943dea2b9240cd09efde15191e144bc7c7d38.zip	dffb52973f0226fe5df6d9ed40b0d1af1bb89f54beec6a64b66d25e7db9c4152	MIT
+protoc_linux_x64	https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip	3a4c1e5f2516c639d3079b1586e703fc7bcfa2136d58bda24d1d54f949c315e8	BSD-3-Clause
