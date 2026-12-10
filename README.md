@@ -1,53 +1,53 @@
 # AROS Inference
 
-A native, multi-backend, multimodal neural inference runtime for AROS, designed to support heterogeneous computing across CPUs, GPUs, NPUs, TPUs, FPGAs, and virtual accelerators.
+`inference.library` is a native, disk-loadable inference runtime for AROS. Applications use it to load models, create isolated sessions, and submit requests for evaluation, adaptive neural execution, or text generation. The public SDK and ABI are experimental.
 
-The project aims to support conventional, stateful, adaptive, and generative neural inference across text, images, speech, audio, music, and video, including multimodal models.
+## Architecture
 
-It separates general compute infrastructure from model execution and remains independent of aros-agents and aros-mcp, while allowing future integration.
+The library exposes a common Model, Session, and Request interface with typed tensors and explicit model format and backend selection. Applications can query capabilities before loading a model. Each backend handles its own model formats and execution, while the library manages request and resource lifetimes. Synchronous execution and bounded asynchronous requests share the same model and session contracts. Asynchronous clients receive native Exec notifications, with cancellation and terminal completion defined by the lifecycle contract. Backend execution currently shares a serialization gate. [Architecture](docs/architecture.md) · [Asynchronous SDK](docs/e3-experimental.md)
 
-The production target is the inference layer (`inference.library`). The compute layer is explicitly limited to research, reference architecture, and bounded PoCs; a production compute subsystem is out of scope.
+Qualified backends currently execute on the CPU. The long-term design separates inference from hardware-specific execution so appropriate backends can use CPUs, GPUs, NPUs, TPUs, FPGAs, or virtual accelerators as those paths are validated. General compute and accelerator work is at the research and proof-of-concept stage. Applications can use the library on its own, and optional cooperation with `agents.library` and `mcp.library` has been qualified in a bounded hosted loopback profile. [Scope decision](docs/adr/0001-inference-first.md) · [Integration qualification](docs/e5-qualification.md)
 
-## First functional delivery (E1)
+## Qualified library capabilities
 
-An experimental disk-loadable `inference.library`, CPU backend, SDK declarations and independent CLI executing a small trained neural network locally on AROS. See [E1 acceptance criteria](docs/first-delivery.md). Compute PoCs are parallel research, not prerequisites.
+| Backend | Scope on AROS hosted x86_64 |
+| --- | --- |
+| **ncnn CPU** | FP32 evaluation of the trained MNIST classifier and bounded fixed-shape graphs through the experimental IFG1 format, demonstrated with two trained keyword-spotting models. [MNIST validation](docs/build-e1.md) · [IFG1 contract](docs/fixed-graph-experimental.md) |
+| **Native C SNN/LIF** | Temporal execution, adaptive learning, reset, and learned-state import and export, with independent mutable state per session. [SNN validation](docs/build-e2.md) |
+| **llama.cpp CPU** | Optional static backend for bounded GGUF text generation. The qualified SmolLM2 Q4_K_M profile exercises deterministic generation, partial results, backpressure, and cancellation. [Language SDK](docs/e4-experimental.md) · [Acceptance results](AI_context/research/2026-12-08-e4-acceptance.md) |
 
-## Status
+## Standalone experimental ports
 
-E1 through E3 are complete and approved on hosted x86_64 AROS. E3 adds shared Request dispatch, bounded asynchronous execution and native Exec completion for ncnn and the C SNN/LIF backend. E4 is complete and approved on hosted x86_64, with the experimental static CPU language backend and bounded partial results. The SDK API and ABI remain experimental.
+**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. Integration as an `inference.library` backend and broader graph coverage remain open. [Port and native results](ports/onnxruntime/README.md)
 
-## Optional inference services
+## Voice support
 
-A future optional E7 service layer may expose selected inference capabilities through OpenAI-compatible, Ollama-compatible and Anthropic-compatible HTTP APIs, while keeping the native runtime independent of network protocols. See the [E7 roadmap](docs/roadmap.md#e7--inference-services-and-api-interoperability-optional). Optional audiovisual workflow execution and a bounded ComfyUI-compatible subset are also future research targets. This is planned research, not implemented API compatibility.
+- **Neural keyword spotting (KWS).** Two trained models run through `inference.library` using IFG1. Controlled hosted tests qualified PCM replay and live capture through AHI, including explicit model selection, session isolation, and gap recovery. Live capture used the qualified AHI/ALSA branch. [KWS qualification](AI_context/research/2026-12-09-kws-ahi.md)
+- **Standalone audio components.** WebRTC VAD passed hosted replay and controlled live AHI tests for speech onset, endpointing, and gap recovery. WebRTC AEC3 and fixed- and floating-point SpeexDSP passed native replay controls. Echo cancellation quality and live duplex qualification remain open. [AHI/VAD qualification](AI_context/research/2026-12-09-ahi-vad.md) · [Native port results](AI_context/research/evidence/unified-build/hosted-components.txt)
+- **Speech recognition and synthesis experiments.** The JVscribe frontend extracts features natively with Kaldi-native-fbank and KissFFT. The complete Portuguese transcription graph has run on the Linux host. Piper with the Brazilian Portuguese Faber voice and a file-to-file conversational turn also have host references. Full native STT and TTS remain planned. The roadmap covers independent and composable voice capabilities, per-application profiles, and interoperability with native AROS speech services. [JVscribe results](AI_context/research/2026-12-09-jvscribe-native.md) · [Voice architecture](docs/voice-architecture.md) · [Voice roadmap](docs/voice-roadmap.md)
 
-## Principles
+## Platforms and build
 
-- Reuse existing AROS graphics, Vulkan, Exec, OOP and HIDD infrastructure where evidence supports it.
-- Keep hardware-specific drivers separate from inference runtimes.
-- Treat capabilities, memory ownership, asynchronous completion, cancellation, isolation and recovery explicitly.
-- Do not assume all accelerators support programmable kernels, coherent memory or preemption.
-- Validate inference on supported backends; use representative software, GPU and virtual compute experiments as evidence where feasible. Physical accelerator coverage is not a release gate.
-- Consider x86, ARM and m68k constraints without promising equal hardware support.
+**AROS hosted x86_64** is the qualified native platform. Linux x86_64 provides the build host and reference tests. m68k has limited compile and endian-path evidence, and AArch64 remains outside the qualified build and runtime profiles. With the current central SDK, the integrated language profile passed at **320 MiB** of guest RAM. Compatibility at **256 MiB** remains open. [Platform and port evidence](AI_context/issues/ISSUE-0024.md)
 
-## Documentation
+Build on Linux with GNU Make, Python 3.11 or newer, a C compiler, CMake, Ninja, curl, GNU tar, patch, and sha256sum. Select the qualified hosted x86_64 GCC 10.5.0 and SDK pair with `AROS_SDK` if it is installed outside the default `~/aros-sdk/hosted-x86_64/current`. The build guide lists additional host tools for the standalone ports and tests. [Build prerequisites and outputs](docs/build.md)
 
-- [Vision](docs/vision.md)
-- [Scope decision](docs/adr/0001-inference-first.md)
-- [Architecture](docs/architecture.md)
-- [Roadmap and research backlog](docs/roadmap.md)
-- [Research references](docs/references.md)
-- [E1 source audit](AI_context/research/2026-12-07-e1-source-audit.md)
-- [E1 backend viability report](AI_context/research/2026-12-07-e1-viability.md)
-- [Reproducibility of external AROS ports](docs/aros-port-reproducibility.md)
-- [Build and validate E1](docs/build-e1.md)
-- [E1 implementation and acceptance report](AI_context/research/2026-12-07-e1-implementation.md)
-- [Build and validate experimental E2](docs/build-e2.md)
-- [E3 experimental SDK and lifecycle](docs/e3-experimental.md)
-- [E3 asynchronous execution proposal](docs/e3-async-proposal.md)
-- [E4 experimental SDK and build](docs/e4-experimental.md)
-- [E4 language integration proposal](docs/e4-language-proposal.md)
-- [Post-E1 priorities for review](docs/post-e1-priorities.md)
-- [Experimental benches](docs/test-benches.md)
-- [Current state](AI_context/current_state.md)
+```sh
+make hosted-x86_64-core        # ncnn and SNN
+make hosted-x86_64-language    # core plus llama.cpp
+make hosted-x86_64-all         # both profiles and all standalone ports
+make check-hosted-x86_64-all   # build prerequisites and run native smoke tests
+```
 
-License: MIT (see LICENSE).
+The Makefile acquires and verifies pinned sources and stages artifacts under `.inference-build/hosted-x86_64/`. Test targets acquire their own fixtures and run in writable copies of the qualified guest. Run `make help` for individual component targets. [Build and test guide](docs/build.md) · [Native regression results](AI_context/research/evidence/unified-build/hosted-components.txt)
+
+## Roadmap and documentation
+
+The roadmap tracks integrated voice, broader multimodal inference, accelerator research, and optional inference services. Future capabilities are qualified by backend, model, and platform. [Project roadmap](docs/roadmap.md) · [Vision](docs/vision.md)
+
+- [Architecture and execution model](docs/architecture.md)
+- [Experimental SDK contracts](docs/experimental-contract.md) · [Asynchronous requests](docs/e3-experimental.md) · [Language generation](docs/e4-experimental.md)
+- [Voice architecture and roadmap](docs/voice-roadmap.md) · [Optional agent cooperation](docs/voice-agents-integration.md)
+- [Port reproducibility](docs/aros-port-reproducibility.md) · [Research references](docs/references.md)
+
+[MIT license](LICENSE). Third-party sources and models retain their own notices.
