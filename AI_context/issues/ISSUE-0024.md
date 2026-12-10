@@ -47,13 +47,7 @@ The build components are inputs to the future unified build. Retire
 redundant entry points after equivalence and clean-clone construction have
 passed. [Consolidation order](../../docs/roadmap.md#next-delivery)
 
-The reusable interfaces are `acquire.py CACHE ID...` and
-`prepare.py CACHE {gcc,llama,speexdsp} DESTINATION`. Pass the prepared GCC
-directory as `GCC_SOURCE` to the existing E1 builder and supply the
-central `AROS_DEVELOPER` and matching `AROS_GENMODULE`. Pass the prepared
-llama.cpp tree to the existing E4 builder. The AEC3 builder takes the
-locked Abseil and WebRTC archive files. `build-speexdsp.py CACHE PAIR WORK`
-produces both archives and their native replay executables.
+The inference library consumes these dependencies through the [project Makefile](../../docs/build.md). AEC3, VAD and SpeexDSP remain separate voice replay consumers.
 
 ## Hosted validation
 

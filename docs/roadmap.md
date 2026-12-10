@@ -60,7 +60,7 @@ The owner approved the following execution order.
 
 The unified build will supersede the existing build recipes in full. Incorporate the source acquisition, integrity verification, preparation, dependency and compilation procedures for every port into the automated build. Before removing redundant recipes and scripts, verify functional equivalence and build from a clean clone. Keep the patches, manifests, licenses and relevant technical evidence in the repository. Git history retains the superseded procedures.
 
-Step 1 was accepted within its demonstrated static CPU profile. [ISSUE-0024](../AI_context/issues/ISSUE-0024.md) tracks step 2. Legacy image-build migration and other AROS bench maintenance are deferred unless they block the active work.
+Step 1 was accepted within its demonstrated static CPU profile. Step 2 was accepted for the qualified hosted x86_64 ports. Step 3 passed clean-clone builds of both hosted profiles and native regressions. The README refresh is a separate step. Legacy image-build migration and other AROS bench maintenance remain deferred. [Port inventory](../AI_context/issues/ISSUE-0024.md) · [Unified build](build.md)
 
 [ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4
 acceptance. aros-agents D4 was accepted at `4e9bdb9` in its hosted loopback

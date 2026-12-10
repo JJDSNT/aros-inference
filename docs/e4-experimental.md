@@ -69,13 +69,12 @@ This contract does not promise stable ABI or hardware offload.
 
 ## Build and verification
 
-Use [the pinned source and model](../AI_context/research/2026-12-08-e4-runtime-audit.md)
-and [AROS port instructions](../tests/e4/README.md). After the AROS static
-runtime build, set `INFERENCE_LLAMA_SOURCE` and `INFERENCE_LLAMA_BUILD`
-when invoking the [existing library builder](build-e1.md). The E4 native
-build uses the same module-local exception unwinder and also routes
-static C++ exit registrations to the module's expunge hook. A build
-without the two runtime paths preserves E1–E3 operation and reports the
+Use `make hosted-x86_64-language` through the
+[project Makefile](build.md) and use the
+[pinned model](../AI_context/research/2026-12-08-e4-runtime-audit.md) for
+verification. The E4 native build uses the same module-local exception
+unwinder and routes static C++ exit registrations to the module's
+expunge hook. The core profile provides E1–E3 operation and reports the
 language format as unsupported.
 
 See [the acceptance report](../AI_context/research/2026-12-08-e4-acceptance.md)

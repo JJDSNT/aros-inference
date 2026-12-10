@@ -1,16 +1,16 @@
 # Build and verify E2
 
-Use the pinned hosted x86_64 AROS SDK, GCC source and ncnn archive from [E1](build-e1.md). The current tree stages the latest experimental library and two independent E1/E2 clients. The E1 and E2 version requirements and vector positions remain available.
+Build the core profile with the [project Makefile](build.md). The current tree stages the latest experimental library and two independent E1/E2 clients. The E1 and E2 version requirements and vector positions remain available.
 
 Keep the build, guest copy and acquired inputs in ignored `.e2-work/`. The repository holds generators, code, checksums and evidence. It excludes third-party archives, model weights, SDK binaries, generated tapes and copied AROS images.
 
 ```sh
-mkdir -p .e2-work/inputs .e2-work/build
-# Acquire the pinned ncnn archive and generate mnist.bin using docs/build-e1.md.
+mkdir -p .e2-work/inputs
+# Generate mnist.bin using docs/build-e1.md.
 python3 tests/e2/make_model.py .e2-work/inputs/synthetic.lif
-scripts/build-e1.sh .e2-work/inputs/ncnn-20250503.tar.gz /path/x86_64-aros \
-  /path/bin/linux-x86_64 .e2-work/build
-python3 scripts/verify-e1.py /path/bin/linux-x86_64/AROS .e2-work/build/stage \
+make hosted-x86_64-core
+python3 scripts/verify-e1.py "$HOME/aros-sdk/hosted-x86_64/current/guest" \
+  .inference-build/hosted-x86_64/core \
   .e2-work/inputs/mnist.bin .e2-work/native-evidence \
   --snn-model .e2-work/inputs/synthetic.lif --guest-dir .e2-work/guest --snn-only
 ```

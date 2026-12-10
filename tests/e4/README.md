@@ -3,13 +3,7 @@
 Use llama.cpp b6500 at commit `a7a98e0fffed794396b3fbad4dcdbbc184963645`
 and the QuantFactory Q4_K_M artifact pinned in the
 [runtime audit](../../AI_context/research/2026-12-08-e4-runtime-audit.md).
-Keep the source, model and outputs in ignored `.e4-work/`. Verify the
-download SHA-256 against the audit before use.
-
-```sh
-sh tests/e4/build-runtime.sh .e4-work/llama.cpp-a7a98e0fffed794396b3fbad4dcdbbc184963645 .e4-work/host
-.e4-work/host/runtime-probe .e4-work/smollm2-q4_k_m.gguf >.e4-work/host-trace.log 2>.e4-work/host-runtime.log
-```
+Keep the model and evidence in ignored `.e4-work/`. Verify the model SHA-256 against the audit before use. The recorded [Linux reference](../../AI_context/research/evidence/e4-host/) supplies the comparison trace.
 
 The client uses a 256-position context, a batch cap of 32 and greedy
 sampling. It prints the prompt token IDs, generated token IDs, selected
@@ -26,10 +20,7 @@ granularity and interpretation differ.
 
 ## AROS standalone
 
-Apply `tests/e4/aros-static.patch` to a separate copy of the pinned
-runtime source. Pass the x86_64-aros compiler prefix as the third argument
-to `build-runtime.sh`. Stage `runtime-probe` as `C:e4runtime` and the
-digest-verified GGUF as `SYS:e4-model.gguf` in a persistent guest copy.
+Build `make hosted-x86_64-language` using the [project Makefile](../../docs/build.md). It stages `C/e4runtime` alongside the library and SDK. Copy the client into a writable guest and stage the digest-verified model as `SYS:e4-model.gguf`.
 
 ```sh
 python3 tests/e3/run_hosted.py --timeout 60 .e4-work/guest .e4-work/native.log \
@@ -54,10 +45,7 @@ Running the client without arguments isolates open/expunge/reopen.
 
 ## Integrated library
 
-Build with `INFERENCE_LLAMA_SOURCE` set to the patched pinned source
-and `INFERENCE_LLAMA_BUILD` to the AROS runtime build directory. Run
-`scripts/build-e1.sh` with its usual pinned E1 arguments and stage the
-generated `inference.library`. Compile each independent client using
+Stage `Libs/inference.library` from the language profile. Compile each independent client using
 the staged SDK, the AROS GCC and `-std=gnu11 -O2 -Wall -Wextra -Werror`.
 
 | Source | Guest command | Expected final marker |

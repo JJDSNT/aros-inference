@@ -1,6 +1,6 @@
 # Current state — 2026-12-10
 
-The owner accepted the standalone ONNX Runtime qualification in its demonstrated CPU-only profile. The active step is regularizing the remaining external ports on the qualified central hosted x86_64 application pair. Bench migrations, other architectures, the unified build, the README refresh and voice feature work remain deferred. [Execution order](../docs/roadmap.md#next-delivery) · [Port inventory](issues/ISSUE-0024.md)
+The owner accepted the standalone ONNX Runtime profile and the hosted x86_64 port regularization. The unified build passed in clean clones for both hosted profiles, including SDK validation, source integrity, incremental builds and native regressions. The integrated language profile passed at 320 MiB. Its 256 MiB compatibility remains pending. Bench migrations, other architectures, the README refresh and voice feature work remain deferred. [Execution order](../docs/roadmap.md#next-delivery) · [Build](../docs/build.md) · [Evidence](research/evidence/unified-build/hosted-x86_64.txt)
 
 The ORT AROS environment uses the central application pair. The standalone native controls passed for file operations, aligned allocation, monotonic timing, thread join and destruction, exception handling and RAII. The rebuilt pair resolves the compatibility-object requirements from the earlier SDK experiment. [ORT platform work](research/2026-12-10-ort-aros-platform.md)
 

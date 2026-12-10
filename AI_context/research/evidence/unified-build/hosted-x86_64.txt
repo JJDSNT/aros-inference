@@ -1,0 +1,49 @@
+Clean local clones of source commit cccad65, empty build and download directories
+make hosted-x86_64-language BUILD_JOBS=8: exit 0
+make hosted-x86_64-core BUILD_JOBS=6, separate clean clone: exit 0
+Core source archives (no language dependency):
+728f0f57b4f18cf1017da1cfcb4d8331bdade41f4ed817c8c38fb072bb3a376d  aros-cf305037.tar.gz
+25109543fdf46f397c347b5d8b7a2c7e5694a5a51cce4b9c6e1ea8a71ca307c1  gcc-10.5.0.tar.xz
+3afea4cf092ce97d06305b72c6affbcfb3530f536ae8e81a4f22007d82b729e9  ncnn-20250503.tar.gz
+
+Language source archives:
+728f0f57b4f18cf1017da1cfcb4d8331bdade41f4ed817c8c38fb072bb3a376d  aros-cf305037.tar.gz
+25109543fdf46f397c347b5d8b7a2c7e5694a5a51cce4b9c6e1ea8a71ca307c1  gcc-10.5.0.tar.xz
+4d78e6aa4a9124b58dff994416525294fbab2990fe905a640d4cbd26bf563a31  llama-a7a98e0.tar.gz
+3afea4cf092ce97d06305b72c6affbcfb3530f536ae8e81a4f22007d82b729e9  ncnn-20250503.tar.gz
+
+Core artifacts:
+0be3a343f545be651e8cd8c65c55c4f5593da48ba80ca0e95766af071bd4dabb  Libs/inference.library
+7c7f595c0aed3c29a6a507cb69fcd346f3fcfd89b16c3a462467a715650a3261  C/inferencetest
+85a7f3867a7042fedaaa80cdaf334a72b1b3bd75c046107efca6c60d32600829  C/snntest
+b28371071ee5c092e08df94c3d15c9a6e016f78c2505ca023a196ea08bc212d2  Developer/include/proto/inference.h
+
+Language artifacts:
+76773712cb5bd84908072d38d78693350c2063a44294a3dfffccb407856072c9  Libs/inference.library
+4ba79e91d280288b2a58c0556dccd29ebcef0392b93ca9b0168735838d935bb5  C/e4runtime
+
+Incremental and cleanup controls:
+Up to date: hosted-x86_64 core
+Up to date: hosted-x86_64 language
+source edit rebuilt the stage and reused the ncnn archive; restoration reused the original stage
+clean kept downloads and removed generated artifacts; distclean removed the cache
+No such file or directory
+Unsupported target: hosted-m68k
+Unqualified SDK artifact: compiler
+
+Native references and regression markers:
+e1-cycle-1: zeros 10/10 max_abs=3.57627872e-10
+e1-cycle-1: ramp 10/10 max_abs=4.17040863e-07
+e2-coexist: zeros 10/10 max_abs=3.57627872e-10
+e2-coexist: ramp 10/10 max_abs=4.17040863e-07
+e1-cycle-1: zeros 10/10 max_abs=3.57627872e-10
+e1-cycle-1: ramp 10/10 max_abs=4.17040863e-07
+E3 ASYNC BACKENDS PASS
+token_steps=16 logit_samples=32 max_abs_error=0
+E4 RUNTIME PROBE PASS
+[Bootstrap] RAM memory block allocated: 0x4068c000 - 0x5468c000 (335544320 bytes)
+E4 INTEGRATION MODEL LOADED
+E4 CONTEXT LIMIT PASS
+E4 INTEGRATION FIRST TOKEN
+E4 INTEGRATION TOKEN AND BACKPRESSURE PASS
+E4 INTEGRATION PASS
