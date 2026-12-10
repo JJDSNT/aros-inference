@@ -1,0 +1,15 @@
+--- a/internal/sem.h
++++ b/internal/sem.h
+@@ -23,7 +23,12 @@
+ NSYNC_CPP_START_
+ 
+ typedef struct nsync_semaphore_s_ {
++#ifdef __AROS__
++	/* The hosted x86_64 pthread mutex and condition variable total 512 bytes. */
++	void *sem_space[65]; /* plus the semaphore count and padding */
++#else
+ 	void *sem_space[32]; /* space used by implementation */
++#endif
+ } nsync_semaphore;
+ 
+ /* Initialize *s; the initial value is 0. */

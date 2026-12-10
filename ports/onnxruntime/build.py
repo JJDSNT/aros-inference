@@ -104,6 +104,10 @@ def prepare(work, sources, cross):
         unpack(sources["abseil_cpp"][1], abseil, strip=True,
                patches=("aros-abseil-elf-experiment.patch",))
         definitions["FETCHCONTENT_SOURCE_DIR_ABSEIL_CPP"] = abseil
+        nsync = build / "MinSizeRel/_deps/google_nsync-src"
+        unpack(sources["google_nsync"][1], nsync, strip=True,
+               patches=("aros-nsync-storage.patch",))
+        definitions["FETCHCONTENT_SOURCE_DIR_GOOGLE_NSYNC"] = nsync
     return build, ort, definitions
 
 
@@ -119,6 +123,7 @@ def configure(args, build, ort, definitions):
             "CMAKE_CXX_COMPILER": args.cxx.resolve(strict=True),
             "AROS_ORT_PROBE_CMAKE": PORT / "aros-probe.cmake",
             "AROS_ORT_PROBE_DIR": ROOT / "tests/voice",
+            "FLATBUFFERS_BUILD_FLATC": "OFF",
         })
     run(sys.executable, ort / "tools/ci_build/build.py", "--build_dir", build,
         "--config", "MinSizeRel", "--cmake_generator", "Ninja",

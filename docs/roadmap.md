@@ -58,6 +58,8 @@ The owner approved the following execution order.
 4. Update the README to describe demonstrated capabilities and the unified build procedure.
 5. Resume the integrated voice roadmap.
 
+The unified build will supersede the existing build recipes in full. Incorporate the source acquisition, integrity verification, preparation, dependency and compilation procedures for every port into the automated build. Before removing redundant recipes and scripts, verify functional equivalence and build from a clean clone. Keep the patches, manifests, licenses and relevant technical evidence in the repository. Git history retains the superseded procedures.
+
 The current session covers step 1. Legacy image-build migration and other AROS bench maintenance are deferred unless they block the active work.
 
 [ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4
