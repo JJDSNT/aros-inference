@@ -93,17 +93,58 @@ static int check(struct MsgPort *port, BOOL loss, BOOL read_first, BOOL underrun
     return failed;
 }
 
+/* The baseline unit has four voices. A fifth equal-priority write
+ * must advance while those voices remain occupied. */
+static int check_silent(struct MsgPort *port)
+{
+    enum { voices = 4 };
+    struct AHIRequest *writers[voices + 1] = {0};
+    int failed = 0;
+    for (unsigned i = 0; i <= voices; ++i) {
+        writers[i] = open_unit(port);
+        if (!writers[i]) {
+            failed = 1;
+            break;
+        }
+        ULONG bytes = i == voices ? rate * frame_bytes : sizeof(playback);
+        submit(writers[i], CMD_WRITE, playback, bytes);
+    }
+    if (!failed) {
+        failed = finish(writers[voices], 160, FALSE, rate * frame_bytes);
+        unsigned occupied = 0;
+        for (unsigned i = 0; i < voices; ++i)
+            occupied += !CheckIO((struct IORequest *)writers[i]);
+        printf("occupied_at_fifth_completion=%u\n", occupied);
+        failed |= occupied != voices;
+    }
+    for (unsigned i = 0; i <= voices; ++i) {
+        if (!writers[i])
+            continue;
+        if (i < voices) {
+            struct IORequest *io = (struct IORequest *)writers[i];
+            BOOL pending = !CheckIO(io);
+            if (pending)
+                AbortIO(io);
+            int error = WaitIO(io);
+            failed |= !pending || error != IOERR_ABORTED;
+        }
+        close_unit(writers[i]);
+    }
+    return failed;
+}
+
 int main(int argc, char **argv)
 {
     BOOL loss = argc == 2 && strcmp(argv[1], "--loss") == 0;
     BOOL underrun = argc == 2 && strcmp(argv[1], "--xrun") == 0;
-    if (argc != 1 && !loss && !underrun)
+    BOOL silent = argc == 2 && strcmp(argv[1], "--silent") == 0;
+    if (argc != 1 && !loss && !underrun && !silent)
         return 2;
     struct MsgPort *port = CreateMsgPort();
     if (!port)
         return 1;
-    int failed = check(port, loss, FALSE, underrun);
-    if (!loss && !underrun)
+    int failed = silent ? check_silent(port) : check(port, loss, FALSE, underrun);
+    if (!loss && !underrun && !silent)
         failed |= check(port, FALSE, TRUE, FALSE);
     DeleteMsgPort(port);
     printf("status=%d\n", failed);

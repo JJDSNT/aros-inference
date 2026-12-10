@@ -16,7 +16,7 @@ Direct AHI playback reached the WSLg RDPSink monitor. Native VAD replay also com
 
 ISSUE-0023 now has experimental AROS bridge, capture and duplex commits on the fork. WSLg native callbacks, unit reads and basic duplex passed. Capability advertisement remains disabled pending extended qualification. Other workstreams are paused. [Implementation and evidence](research/2026-12-09-ahi-alsa-implementation.md)
 
-ISSUE-0023 qualified hosted x86_64 AHI ALSA record and full duplex on WSLg, including unit I/O, pending write cancellation after loss, real playback XRUN recovery and playback regression. The capability report describes the driver mode, with route availability checked at start. The driver is on the fork awaiting upstream review. Other workstreams remain paused. [Final qualification](research/2026-12-09-ahi-alsa-final.md)
+ISSUE-0023 qualified hosted x86_64 AHI ALSA record and full duplex on WSLg, including unit I/O, pending write cancellation after loss, real playback XRUN recovery and playback regression. The capability report describes the driver mode, with route availability checked at start. The submission passed targeted regression against the new AHI device base and is open as [AROS PR #2620](https://github.com/aros-development-team/AROS/pull/2620). Other workstreams remain paused. [Final qualification](research/2026-12-09-ahi-alsa-final.md)
 
 ISSUE-0014 is closed following owner approval. E1 is complete on hosted x86_64 AROS. [Implementation report](research/2026-12-07-e1-implementation.md) · [Build and verify](../docs/build-e1.md)
 
