@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Run bounded native smoke regressions using artifacts staged by Make."""
+import argparse
+import base64
+import hashlib
+import math
+import os
+import runpy
+import shutil
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import mkdtemp
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ports"))
+from acquire import acquire
+
+BUILD = ROOT / ".inference-build"
+FIXTURE_LOCK = ROOT / "tests/hosted-fixtures.tsv"
+ORT = ROOT / "ports/onnxruntime"
+
+
+def run(*args, **options):
+    subprocess.run(args, check=True, **options)
+
+
+def require_log(path, marker):
+    output = path.read_text()
+    print(output.strip(), flush=True)
+    if marker not in output:
+        raise ValueError(f"Missing {marker!r} in {path}")
+
+
+def fixture(cache, name):
+    return acquire(cache, name, FIXTURE_LOCK)
+
+
+def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.log"):
+    environment = dict(os.environ)
+    environment.pop("DISPLAY", None)
+    launcher = ("xvfb-run", "-a") if xvfb else ()
+    run(*launcher, sys.executable, ROOT / "tests/e3/run_hosted.py", "--timeout", str(timeout), guest,
+        out / log, "FailAt 21", f"Stack {stack}", *commands, env=environment)
+
+
+def make_guest(image, out):
+    guest = out / "guest"
+    run("cp", "-a", "--reflink=auto", image, guest)
+    return guest
+
+
+def core(image, stage, out, cache):
+    model = fixture(cache, "mnist")
+    uv = shutil.which("uv")
+    if uv is None:
+        raise ValueError("Install uv to prepare the pinned CPython 3.11 MNIST conversion environment")
+    environment = out / "venv"
+    base_lock = ORT / "fixture-requirements.txt"
+    lock = out / "mnist-requirements.txt"
+    lock.write_text("\n".join(line for line in base_lock.read_text().splitlines()
+                              if line.startswith(("numpy==", "onnx==", "protobuf=="))) + "\n")
+    uv_env = dict(os.environ, UV_CACHE_DIR=str(cache / "uv"))
+    run(uv, "venv", "--python", "3.11", environment, env=uv_env)
+    python = environment / "bin/python"
+    run(uv, "pip", "install", "--python", python, "--require-hashes", "--only-binary", ":all:",
+        "-r", lock, env=uv_env)
+    run(python, ROOT / "AI_context/research/evidence/e1-probe/convert.py", model, out)
+    verify = ROOT / "scripts/verify-e1.py"
+    run(sys.executable, verify, image, stage, out / "mnist.bin", out / "mnist")
+    snn = out / "snn.lif"
+    run(sys.executable, ROOT / "tests/e2/make_model.py", snn)
+    guest = out / "guest"
+    run(sys.executable, verify, image, stage, out / "mnist.bin", out / "snn",
+        "--snn-only", "--snn-model", snn, "--guest-dir", guest)
+    compile_client(image, stage, ROOT / "tests/e3/async_backends.c", guest / "C/e3async")
+    boot(guest, out, ["C:e3async >SYS:e3-async.log"])
+    require_log(guest / "e3-async.log", "E3 ASYNC BACKENDS PASS")
+
+
+def compile_client(image, stage, source, output):
+    compiler = image.parent / "bin/x86_64-aros-gcc"
+    run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+        "-I", stage / "Developer/include", source, "-o", output)
+
+
+def language(image, stage, out, cache):
+    guest = make_guest(image, out)
+    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+    shutil.copy2(fixture(cache, "smollm"), guest)
+    (guest / "e4-bad.gguf").write_text("garbage")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 320\n")
+    compile_client(image, stage, ROOT / "tests/e4/integration-client.c", guest / "C/e4integration")
+    boot(guest, out, ["C:e4integration >SYS:e4.log"], timeout=90)
+    require_log(guest / "e4.log", "E4 INTEGRATION PASS")
+
+
+def onnxruntime(image, stage, out, _cache):
+    guest = make_guest(image, out)
+    data = base64.b64decode((ROOT / "tests/fixtures/dynamic-int64.ort.b64").read_text())
+    expected = next(line.split()[0] for line in (ORT / "fixture.sha256").read_text().splitlines()
+                    if line.endswith(" dynamic-int64.ort"))
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("ORT fixture SHA-256 mismatch")
+    (guest / "dynamic-int64.ort").write_bytes(data)
+    shutil.copy2(stage / "C/ort-native-probe", guest / "C")
+    verify = runpy.run_path(str(ORT / "run-native.py"))["verify"]
+    for mode in ("buffer", "file"):
+        flag = "--file " if mode == "file" else ""
+        boot(guest, out, [f"C:ort-native-probe >SYS:ort-{mode}.log {flag}SYS:dynamic-int64.ort"],
+             timeout=60, stack=262144, xvfb=True, log=f"ort-{mode}.boot.log")
+        verify(guest / f"ort-{mode}.log", mode)
+
+
+def replay(image, stage, out, _cache):
+    guest = make_guest(image, out)
+    # 80 complete 20 ms blocks at 16 kHz. Include a gap in the VAD control.
+    (guest / "silence.pcm").write_bytes(bytes(80 * 320 * 2))
+    names = ("aec-aec3",) if stage.name == "webrtc" else ("aec-speex-fixed", "aec-speex-float")
+    probes = [stage / "C" / name for name in names]
+    commands = []
+    for probe in probes:
+        shutil.copy2(probe, guest / "C")
+        commands.append(f"C:{probe.name} >SYS:{probe.name}.log SYS:silence.pcm "
+                        f"SYS:silence.pcm SYS:{probe.name}.pcm --transitions")
+    vad = stage / "C/webrtc-vad"
+    if stage.name == "webrtc":
+        shutil.copy2(vad, guest / "C")
+        commands.append("C:webrtc-vad >SYS:vad.log SYS:silence.pcm --gap")
+    boot(guest, out, commands)
+    for probe in probes:
+        require_log(guest / f"{probe.name}.log", "pairing, gap reset, restart and retired generation passed")
+        if (guest / f"{probe.name}.pcm").read_bytes() != bytes(80 * 320 * 2):
+            raise ValueError(f"{probe.name} did not preserve the silence control")
+    if stage.name == "webrtc":
+        require_log(guest / "vad.log", "onsets=0 ends=0 gaps=1")
+
+
+def frontend(image, stage, out, _cache):
+    guest = make_guest(image, out)
+    shutil.copy2(stage / "C/stt-fbank", guest / "C")
+    samples = [((i * 311) % 16000) - 8000 for i in range(16000)]
+    (guest / "signal.pcm").write_bytes(struct.pack("<16000h", *samples))
+    boot(guest, out, ["C:stt-fbank >SYS:fbank.log SYS:signal.pcm SYS:features.f32",
+                      "C:stt-fbank >SYS:repeat.log SYS:signal.pcm SYS:repeat.f32"])
+    require_log(guest / "fbank.log", "samples=16000 frames=100 feature_bytes=32000")
+    features = (guest / "features.f32").read_bytes()
+    if (len(features) != 32000 or features != (guest / "repeat.f32").read_bytes()
+            or not all(math.isfinite(value) for (value,) in struct.iter_unpack("<f", features))
+            or len(set(struct.iter_unpack("<f", features))) < 2):
+        raise ValueError("Invalid or non-deterministic fbank features")
+
+
+CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
+          "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile", choices=CHECKS)
+    args = parser.parse_args()
+    try:
+        image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
+        key = args.profile
+        if key in ("core", "language"):
+            if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
+                key += "-alloc"
+            if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
+                key += "-trace"
+        stage = BUILD / "hosted-x86_64" / key
+        parent = BUILD / "work/checks"
+        parent.mkdir(parents=True, exist_ok=True)
+        out = Path(mkdtemp(prefix=f"{args.profile}-", dir=parent))
+        print(f"Native test evidence: {out}", flush=True)
+        CHECKS[args.profile](image, stage, out, BUILD / "downloads/test-fixtures")
+        print(f"PASS hosted-x86_64 {args.profile}", flush=True)
+    except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Native check failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -52,13 +52,7 @@ criteria fail and reports numerical results separately from lifecycle checks.
 
 Add `--export <directory>` to save capture, render and clean near-end inputs
 for comparison. Evaluate an engine output of the same length with
-`aec_replay.py --processed <file>`. Rebuild SpeexDSP for native replay with
-the matched AROS GCC/Developer SDK, using `--host=x86_64-aros --disable-shared
---disable-examples`, an explicit `CC` containing the compiler and sysroot,
-and `CFLAGS="-O2 -Wa,-mrelax-relocations=no"`. Build each numeric variant in
-its own source tree. Compile `aec_native.c` and `src/voice/speex_aec.c` against
-the generated SpeexDSP include directory and link the resulting CLI with
-`libspeexdsp.a -lm`. Run each binary in a writable guest against
+`aec_replay.py --processed <file>`. Build both native variants with `make hosted-x86_64-speexdsp` and use the executables staged under `.inference-build/hosted-x86_64/speexdsp/C/`. Run each binary in a writable guest against
 `SYS:capture.pcm SYS:render.pcm SYS:result.pcm`, with a bounded hosted boot.
 The CLI reports task CPU, wall time around engine calls, system free memory
 and a stack watermark on a 64 KiB alternate stack.
@@ -91,18 +85,7 @@ diagnostics. Git ignores this directory. Publish compact evidence and source
 in the repository. On a fresh workspace use the build script to regenerate
 absolute-path-dependent caches.
 
-With Meson, Ninja, CMake and pkg-config on PATH, build the isolated native
-client from the WebRTC 1.3 and Abseil 20220623.1 source archives like this:
-
-```sh
-sh tests/voice/build-aec3-aros.sh "$voice_cc_prefix" "$voice_guest/Developer" \
-  .voice-work/native/aec3-release .voice-work/inputs/aros-abseil-20220623.1.tar.gz \
-  .voice-work/inputs/aros-webrtc-apm-1.3.tar.xz
-cp .voice-work/native/aec3-release/aec-aec3 "$voice_guest/C/"
-```
-
-It checks the release digests and applies the local AROS port patches to the
-extracted dependency trees. In the writable guest, run the named engine
+Use `make hosted-x86_64-webrtc`. It validates the pinned WebRTC and Abseil archives, applies the AROS patches and stages the AEC3 and VAD controls under `.inference-build/hosted-x86_64/webrtc/C/`. Copy the selected executable into the writable guest. In the writable guest, run the named engine
 binary with capture/render/output PCM paths. Add `--transitions` after the
 output path to check rejection and reset detection on the native engine.
 Run again with clean `near.pcm` and a zero-padded render file of the same
@@ -219,10 +202,7 @@ links the pinned KWS corpus and the native and host outputs.
 
 ### Live AHI endpoint probe
 
-For the native WebRTC probe, link `ahi_pcm_input.c` alongside
-`webrtc_vad_host.c`, `src/voice/endpoint.c` and the WebRTC common audio
-archive. Use the matched hosted SDK and the capture-capable ALSA driver
-from AROS PR #2620. The AROS command accepts `--ahi <seconds> [--gap]`.
+Use the `webrtc-vad` client staged by `make hosted-x86_64-webrtc` and the capture-capable ALSA driver from AROS PR #2620. The AROS command accepts `--ahi <seconds> [--gap]`.
 With `--gap`, the sampler discards its 121st block to exercise sample
 position discontinuity. Pick a captured speech interval covering that
 point, followed by silence. The existing PCM filename form and its

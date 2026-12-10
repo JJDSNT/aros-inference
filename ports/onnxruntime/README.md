@@ -19,52 +19,30 @@ py="$work/venv/bin/python"
 
 "$py" ports/onnxruntime/build.py fetch --work "$work"
 "$py" ports/onnxruntime/build.py host --work "$work" --jobs 8 --probe
-pair=$(realpath "$HOME/aros-sdk/hosted-x86_64/current")
-"$py" ports/onnxruntime/build.py aros --work "$work" --jobs 4 \
-  --cc "$pair/bin/x86_64-aros-gcc" --cxx "$pair/bin/x86_64-aros-g++" \
-  --sdk "$pair/guest/Developer"
 ```
 
 The fetch step verifies all archives by SHA-256. The ORT source archive alone is about 230 MiB. The fetch step can run with system Python 3.11 or newer before the build environment is installed. For a disconnected build, place the verified archives in `$work/archives` with the lock ID and original archive suffix, for example `ort.tar.gz` and `protobuf.zip`. The driver checks cached files again and supplies the archives to CMake as a local mirror of upstream URLs. To change the recipe, inputs or SDK, use a fresh work directory. The previous directory can serve as a verified archive cache.
 
 The Linux build writes `host/MinSizeRel/libonnxruntime.so.1.20.1`. With `--probe`, it generates the Fixed ORT package using the pinned Python ONNX and ORT wheels, checks the generated files against `fixture.sha256`, runs both INT64 lengths in the same session and verifies that Basic minimal rejects a direct ONNX file. The probe reports CPU time and peak process RSS. The standalone `fixture` command generates and verifies the same inputs without compiling.
 
+For the native build, run `make hosted-x86_64-onnxruntime` from the
+repository root. It uses the central pair, verifies the pinned build-time
+FlatBuffers wheel and stages the native controls in
+`.inference-build/hosted-x86_64/onnxruntime/C/`.
+[Project build guide](../../docs/build.md)
+
 The AROS build stages standalone C and C++ platform controls in the aros directory. The static graph probe is aros/MinSizeRel/ort-native-probe. It links the qualified SDK and compiler runtime archives through the normal compiler driver.
 
 The AROS environment uses the existing ORT POSIX paths for file reads, sizing, clocks and thread creation. It reports unsupported operations for POSIX shared-object loading, mapping and recursive deletion. The existing ORT external-data path falls back to a checked read when mapping fails. Treatment of explicit CPU affinity is separate from default thread selection. The control graph uses one thread and a statically registered CPU provider.
 
-## Run the platform controls
+## Native regression
 
-Use a writable copy of the matching guest and prepare the fixture first. The hosted runner writes its Startup-Sequence.
-
-```sh
-guest=/path/to/writable/guest
-"$py" ports/onnxruntime/build.py fixture --work "$work"
-cp "$work/aros/ort-platform" "$guest/C/"
-cp "$work/aros/ort-platform-cpp" "$guest/C/"
-cp "$work/fixture/dynamic-int64.ort" "$guest/"
-"$py" tests/e3/run_hosted.py --timeout 15 "$guest" "$work/platform-boot.log" \
-  'FailAt 21' 'C:ort-platform >SYS:ort-platform.log SYS:dynamic-int64.ort'
-cat "$guest/ort-platform.log"
-
-for mode in threads exceptions; do
-  "$py" tests/e3/run_hosted.py --timeout 12 "$guest" "$work/$mode-boot.log" \
-    'FailAt 21' 'Stack 65536' \
-    "C:ort-platform-cpp >SYS:ort-platform-$mode.log $mode"
-  cat "$guest/ort-platform-$mode.log"
-done
-```
-
-The C control checks file operations, alignment and monotonic timing. The C++ control checks thread join and destruction, and verifies that catching an exception runs the RAII destructor. [Historical SDK mismatch](../../AI_context/issues/ISSUE-0025.md)
-
-After a successful native link, run both loading paths against the same fixture. The runner checks positive graph and memory markers and restores the guest Startup-Sequence.
-
-```sh
-"$py" ports/onnxruntime/build.py fixture --work "$work"
-"$py" ports/onnxruntime/run-native.py "$work" "$guest"
-```
-
-Each run must report lengths 1 and 5, exact INT64 results and guest free memory before session creation, with the session live and after releasing it. The free-memory snapshots are guest-wide and exclude memory consumed before the process's first sample. The driver reports the file size of the linked executable.
+Run `make check-hosted-x86_64-onnxruntime` to build and boot the native
+control with the verified synthetic graph. It checks ORT file and buffer
+loading, exact INT64 results at lengths 1 and 5, and guest-wide memory
+snapshots. The snapshots exclude memory consumed before the first
+sample. The independent platform probe binaries are also staged for
+diagnostics.
 
 ## Licenses and notices
 

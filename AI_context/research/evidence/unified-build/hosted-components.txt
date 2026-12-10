@@ -1,0 +1,47 @@
+Hosted standalone ports with the central x86_64 SDK
+
+Sources fetched in a fresh local clone for Kaldi-native-fbank/KissFFT, SpeexDSP, WebRTC/Abseil and the Meson wheel.
+91ac87d30cc6d79f9ab974c51874a704de9c2647c40f6932597329a282217ba8  abseil-20220623.1.tar.gz
+9176cc66fc7ce1edf85cf355b06e320c57db6297df74277f575183468893cf61  kaldi-native-fbank-1.22.3.tar.gz
+497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd  kissfft-febd4ca.zip
+0ba4a71fbc060c44721c7b674807598c5af9ea51335073cae7a3e9a95b375c89  meson-1.3.2-py3-none-any.whl
+8c777343e4a6399569c72abc38a95b24db56882c83dbdb6c6424a5f4aeb54d3d  speexdsp-1.2.1.tar.gz
+2365e93e778d7b61b5d6e02d21c47d97222e9c7deff9e1d0838ad6ec2e86f1b9  webrtc-audio-processing-1.3.tar.xz
+
+JVscribe feature control against prior native float vectors
+frames=94 bins=80 max_abs=4.00543213e-05
+frames=320 bins=80 max_abs=7.5340271e-05
+
+Qualified reference replay and gap controls
+pairing, gap reset, restart and retired generation passed
+pairing, gap reset, restart and retired generation passed
+pairing, gap reset, restart and retired generation passed
+frames=275 activity=169 silent_preroll_hits=0 onsets=3 ends=2 gaps=1
+AEC3 and both SpeexDSP outputs matched previous qualified PCM byte for byte.
+
+ONNX Runtime native rebuild and smoke
+Make configured a fresh source/build workspace from digest-verified archive cache. After the daemon interruption, Ninja compilation resumed in that workspace. The rebuilt executables were staged and their verified work directory reused for the aggregate invocation. WebRTC reused the stage from the clean experimental clone.
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=buffer setup_cpu_ms=0.000 run_cpu_ms=0.000
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=file setup_cpu_ms=0.000 run_cpu_ms=0.000
+PASS hosted-x86_64 onnxruntime
+
+Build aggregate (warm)
+Up to date: hosted-x86_64 core
+Up to date: hosted-x86_64 language
+Up to date: hosted-x86_64 onnxruntime
+Up to date: hosted-x86_64 webrtc
+Up to date: hosted-x86_64 speexdsp
+Up to date: hosted-x86_64 jvscribe-frontend
+
+Native test aggregate (warm, no first downloads or compilation)
+PASS hosted-x86_64 core
+PASS hosted-x86_64 language
+PASS hosted-x86_64 onnxruntime
+PASS hosted-x86_64 webrtc
+PASS hosted-x86_64 speexdsp
+PASS hosted-x86_64 jvscribe-frontend
+elapsed_seconds=62.88

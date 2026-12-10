@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 PORTS = Path(__file__).resolve().parent
 
 
-def acquire(cache, name):
+def acquire(cache, name, manifest=PORTS / "sources.tsv"):
     sources = {}
-    for line in (PORTS / "sources.tsv").read_text().splitlines():
+    for line in manifest.read_text().splitlines():
         if line and not line.startswith("#"):
             key, filename, url, digest, _notices = line.split("\t")
             sources[key] = (filename, url, digest)

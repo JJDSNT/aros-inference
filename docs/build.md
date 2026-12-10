@@ -11,6 +11,10 @@ pair's installation directory to select another qualified installation.
 |---|---|---|
 | `make hosted-x86_64-core` | ncnn and native SNN | `.inference-build/hosted-x86_64/core` |
 | `make hosted-x86_64-language` | Core plus static llama.cpp and its standalone control | `.inference-build/hosted-x86_64/language` |
+| `make hosted-x86_64-onnxruntime` | Static Basic CPU INT64 graph and platform controls | `.inference-build/hosted-x86_64/onnxruntime` |
+| `make hosted-x86_64-webrtc` | WebRTC AEC3 and VAD controls | `.inference-build/hosted-x86_64/webrtc` |
+| `make hosted-x86_64-speexdsp` | Fixed and floating point echo cancellation controls | `.inference-build/hosted-x86_64/speexdsp` |
+| `make hosted-x86_64-jvscribe-frontend` | Kaldi-native-fbank feature extraction with KissFFT | `.inference-build/hosted-x86_64/jvscribe-frontend` |
 
 Run the target from the checkout root. Make verifies the selected
 compiler, linker, SDK and runtime fingerprints. It downloads the locked
@@ -18,6 +22,17 @@ source archives, applies the port patches, builds the matching host
 genmodule and produces `Libs/inference.library`, independent clients in
 `C/` and SDK headers in `Developer/include/` under the stage.
 [Pinned sources and notices](../ports/sources.tsv)
+
+Use `make hosted-x86_64-all` to build both library profiles and all four
+standalone components. Each stage has its own `C/` directory. Use an
+individual target when working on one component. The aggregate includes the
+larger ONNX Runtime build. The standalone components exercise the ports
+independently of the library API.
+
+Install `unzip` for the archive and wheel inputs and `pkg-config` for
+WebRTC. The Makefile obtains and verifies Meson and the native ORT
+build-time Python FlatBuffers wheel. It uses the separate
+[ORT source lock](../ports/onnxruntime/sources.tsv) for that runtime.
 
 `BUILD_JOBS` sets the native compilation parallelism. An unchanged
 build reuses the port archives and staged outputs. Changing project
@@ -38,3 +53,25 @@ The integrated language profile of the central pair was qualified at
 [Language controls](../tests/e4/README.md) · [Port evidence](../AI_context/issues/ISSUE-0024.md)
 
 [Clean clone and native regression results](../AI_context/research/evidence/unified-build/hosted-x86_64.txt)
+
+## Native smoke tests
+
+Run `make check-hosted-x86_64-all` for the bounded suite, or prefix any
+profile or component target with `check-` to test it individually.
+Make builds the target first. Each regression uses a private writable
+copy of the qualified guest and retains logs under
+`.inference-build/work/checks/`.
+
+The ONNX Runtime check uses `xvfb-run` and `xauth` for the qualified
+hosted boot configuration. The core check uses `uv` for the pinned CPython 3.11 MNIST converter
+environment. The core and language checks acquire their models by hash
+from the [test-only lock](../tests/hosted-fixtures.tsv). The ONNX Runtime
+check verifies the committed synthetic graph against the
+[fixture lock](../ports/onnxruntime/fixture.sha256). The other checks
+generate short PCM controls. The language check exercises the qualified
+320 MiB integrated profile.
+
+The smoke tests cover runtime startup, output checks and selected
+lifecycle paths. Longer replay campaigns, live AHI tests, latency and
+resource benchmarks retain their separate procedures.
+[Hosted component and aggregate results](../AI_context/research/evidence/unified-build/hosted-components.txt)

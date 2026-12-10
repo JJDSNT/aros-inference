@@ -41,13 +41,13 @@ The existing m68k and AArch64 evidence retains its original limits.
 [Source, integrity and notice manifest](../../ports/sources.tsv) ·
 [Verified acquisition](../../ports/acquire.py) ·
 [Checked source preparation](../../ports/prepare.py) ·
-[SpeexDSP build component](../../ports/build-speexdsp.py)
+[Hosted build targets](../../docs/build.md)
 
 The build components are inputs to the future unified build. Retire
 redundant entry points after equivalence and clean-clone construction have
 passed. [Consolidation order](../../docs/roadmap.md#next-delivery)
 
-The inference library consumes these dependencies through the [project Makefile](../../docs/build.md). AEC3, VAD and SpeexDSP remain separate voice replay consumers.
+The inference library consumes these dependencies through the [project Makefile](../../docs/build.md). AEC3, VAD and SpeexDSP are standalone hosted Make targets. The independent JVscribe feature frontend now also uses the locked Kaldi-native-fbank and KissFFT sources.
 
 ## Hosted validation
 
