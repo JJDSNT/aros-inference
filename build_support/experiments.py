@@ -18,7 +18,7 @@ INPUTS = {
                     ORT / "sources.tsv", *ORT.glob("*.config"),
                     VOICE / "ort_platform_probe.c", VOICE / "ort_platform_cpp_probe.cpp",
                     VOICE / "ort_port_probe.c", VOICE / "ort_bound_run.c", VOICE / "ort_bound_run.h"],
-    "webrtc": [SUPPORT / "build-webrtc.sh", * (VOICE / "ports").glob("*.patch"),
+    "webrtc": [SUPPORT / "build-webrtc.sh", *(VOICE / "ports").glob("*.patch"),
                VOICE / "aec3_engine.cpp", VOICE / "aec3_engine.h", VOICE / "aec_native.c",
                VOICE / "webrtc_vad_host.c", VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
                *(ROOT / "src/voice").glob("*.h"), ROOT / "src/voice/endpoint.c"],
@@ -60,8 +60,9 @@ def build_port(name, work, cache, prefix, dev, jobs, env):
         meson.write_text(f"#!{sys.executable}\nfrom mesonbuild.mesonmain import main\nmain()\n")
         meson.chmod(0o755)
         archives = [acquire(cache, item) for item in ("abseil", "webrtc")]
+        path = os.pathsep.join((str(bindir), env.get("PATH", os.defpath)))
         run("sh", SUPPORT / "build-webrtc.sh", prefix, dev, work, *archives,
-            env=dict(env, PATH=f"{bindir}{os.pathsep}{env.get(PATH, os.defpath)}",
+            env=dict(env, PATH=path,
                      PYTHONPATH=str(host), VOICE_BUILD_JOBS=str(jobs)))
         for probe in ("aec-aec3", "webrtc-vad"):
             shutil.copy2(work / probe, clients)
