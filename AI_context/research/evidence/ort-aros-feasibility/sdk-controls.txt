@@ -1,0 +1,21 @@
+Hosted x86_64 SDK cf305037adbc34dbe47cc1777f2a560eda58232d / cross GCC 10.5.0
+Original libstdc++ constructor disassembly: mov $0x60,%edx before rep stos
+Original pthread_cond_destroy disassembly: waiter list at offsets 0xf0 and 0x100
+Matched pthread layout and initialized destroy: guest exit 0
+sizeof pthread_cond_t=264 std::condition_variable=264 pthread_mutex_t=248 std::mutex=248
+before pthread_cond_destroy on initialized object
+pthread_cond_destroy completed
+Stock C++ threads: guest exit 1, trap signal 11, RIP zero
+std::thread joined after condition_variable notification
+Stock exceptions: guest exit 1 after 12-second limit
+before throw
+Matched objects built by the tracked recipe: guest exit 0
+std::thread joined after condition_variable notification
+Thread and synchronization objects destroyed
+before throw
+C++ exception caught and RAII cleanup passed
+
+Archive SHA-256 for the diagnosed combination
+5ea6fd239181b716d5dc58e431a095d9a24b8459df23eb2dcfd05fee9e3e49f7  cross compiler libstdc++.a
+fe25f3b615aa9f7d098cdd0f95a6e1e7d43821f25b306b4a76a8ada9fb5cd3d1  cross compiler libgcc.a
+5bdbcea330cd6c3af5cc01a9b21be04876c553f5e37f486061a2ffaab1a427b5  guest Developer/lib/libpthread.a

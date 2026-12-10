@@ -50,6 +50,16 @@ Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; us
 
 ## Next delivery
 
+The owner approved the following execution order.
+
+1. Complete the CPU-only ONNX Runtime port on hosted x86_64 with the qualified central toolchain and SDK.
+2. Regularize the reproducible recipes for the remaining external ports.
+3. Implement a unified inference.library build, preferably a Makefile with explicit platform and profile targets. Resolve dependencies, acquire and verify sources, apply patches, build the required ports, and produce the final artifacts.
+4. Update the README to describe demonstrated capabilities and the unified build procedure.
+5. Resume the integrated voice roadmap.
+
+The current session covers step 1. Legacy image-build migration and other AROS bench maintenance are deferred unless they block the active work.
+
 [ISSUE-0020](../AI_context/issues/ISSUE-0020.md) is closed following E4
 acceptance. aros-agents D4 was accepted at `4e9bdb9` in its hosted loopback
 profile. E5 is complete in its documented hosted x86_64 profile.

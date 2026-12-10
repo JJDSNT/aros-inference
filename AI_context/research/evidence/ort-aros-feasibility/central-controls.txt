@@ -1,0 +1,24 @@
+ONNX Runtime 1.20.1, Basic minimal CPU, dynamic INT64 Add
+Compiler and SDK selection from clean CMake configuration
+CMAKE_CXX_COMPILER:STRING=/home/jaime/aros-sdk/hosted-x86_64/2026-12-10-gcc10.5/bin/x86_64-aros-g++
+CMAKE_C_COMPILER:STRING=/home/jaime/aros-sdk/hosted-x86_64/2026-12-10-gcc10.5/bin/x86_64-aros-gcc
+CMAKE_SYSROOT:UNINITIALIZED=/home/jaime/aros-sdk/hosted-x86_64/2026-12-10-gcc10.5/guest/Developer
+
+Central AROS platform controls, one hosted Xvfb boot
+open/fstat/lseek/read, align64, monotonic: PASS
+std::thread joined after condition_variable notification
+Thread and synchronization objects destroyed
+before throw
+C++ exception caught and RAII cleanup passed
+
+Linux reference using the same locked fixture and C client
+runtime_bytes=1444216
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=buffer setup_cpu_ms=2.957 run_cpu_ms=0.215
+max_rss_kib=5172
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=file setup_cpu_ms=4.437 run_cpu_ms=0.273
+max_rss_kib=5092
+ONNX format model is not supported in this build.

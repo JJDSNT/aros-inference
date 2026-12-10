@@ -1,5 +1,9 @@
 # Current state — 2026-12-10
 
+The owner resumed work on the ONNX Runtime port using the qualified central hosted x86_64 application pair. Bench migrations and other architectures are deferred. The next stages are reproducible recipes for the remaining ports, a unified build, a README refresh and voice roadmap resumption. [Execution order](../docs/roadmap.md#next-delivery)
+
+The ORT AROS environment uses the central application pair. The standalone native controls passed for file operations, aligned allocation, monotonic timing, thread join and destruction, exception handling and RAII. The rebuilt pair resolves the compatibility-object requirements from the earlier SDK experiment. [ORT platform work](research/2026-12-10-ort-aros-platform.md)
+
 The owner made reproducibility a permanent requirement for external AROS ports. The ORT recipe, patches, input checksums and licensing are tracked in Git. Earlier gaps are deferred under ISSUE-0024. [Port requirement](../docs/aros-port-reproducibility.md) · [ORT recipe](../ports/onnxruntime/README.md)
 
 The reduced CPU-only ORT 1.20.1 host build ran the dynamic INT64 control. The port experiment configured on the hosted x86_64 SDK and compiled targeted platform objects. The native graph and runtime memory gates remain open at the AROS environment layer. Standalone C++ probes exposed shutdown and exception handling gaps in the same guest. [ORT feasibility](research/2026-12-10-ort-aros-feasibility.md)

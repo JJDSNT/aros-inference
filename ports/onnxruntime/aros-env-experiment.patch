@@ -1,0 +1,218 @@
+--- a/onnxruntime/core/platform/posix/env.cc
++++ b/onnxruntime/core/platform/posix/env.cc
+@@ -17,16 +17,22 @@
+ #include "core/platform/env.h"
+
+ #include <assert.h>
++#ifndef __AROS__
+ #include <dlfcn.h>
++#endif
+ #include <fcntl.h>
++#ifndef __AROS__
+ #include <ftw.h>
++#endif
+ #include <sys/types.h>
+ #include <sys/stat.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#ifndef __AROS__
+ #include <sys/mman.h>
+-#if !defined(_AIX)
++#endif
++#if !defined(_AIX) && !defined(__AROS__)
+ #include <sys/syscall.h>
+ #endif
+ #include <unistd.h>
+@@ -40,7 +46,7 @@
+ // We can not use CPUINFO if it is not supported and we do not want to used
+ // it on certain platforms because of the binary size increase.
+ // We could use it to find out the number of physical cores for certain supported platforms
+-#if defined(CPUINFO_SUPPORTED) && !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_AIX)
++#if defined(CPUINFO_SUPPORTED) && !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_AIX) && !defined(__AROS__)
+ #include <cpuinfo.h>
+ #define ORT_USE_CPUINFO
+ #endif
+@@ -62,6 +68,7 @@
+
+ constexpr int OneMillion = 1000000;
+
++#ifndef __AROS__
+ class UnmapFileParam {
+  public:
+   void* addr;
+@@ -76,6 +83,8 @@
+     LOGS_DEFAULT(ERROR) << "munmap failed. error code: " << err_no << " error msg: " << err_msg;
+   }
+ }
++
++#endif
+
+ struct FileDescriptorTraits {
+   using Handle = int;
+@@ -104,6 +113,7 @@
+   return result;
+ }
+
++#ifndef __AROS__
+ // nftw() callback to remove a file
+ int nftw_remove(
+     const char* fpath, const struct stat* /*sb*/,
+@@ -117,6 +127,8 @@
+   return result;
+ }
+
++#endif
++
+ template <typename T>
+ struct Freer {
+   void operator()(T* p) { ::free(p); }
+@@ -157,6 +169,10 @@
+       param_ptr->affinity = thread_options.affinities[index];
+     }
+
++#ifdef __AROS__
++    ORT_ENFORCE(!param_ptr->affinity || param_ptr->affinity->empty(),
++                "Explicit CPU affinity is unavailable on AROS");
++#endif
+     if (custom_create_thread_fn) {
+       custom_thread_handle = custom_create_thread_fn(custom_thread_creation_options, CustomThreadMain, param_ptr.get());
+       if (!custom_thread_handle) {
+@@ -209,7 +225,7 @@
+   static void* ThreadMain(void* param) {
+     std::unique_ptr<Param> p(static_cast<Param*>(param));
+     ORT_TRY {
+-#if !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_AIX)
++#if !defined(__APPLE__) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_AIX) && !defined(__AROS__)
+       if (p->affinity.has_value() && !p->affinity->empty()) {
+         cpu_set_t cpuset;
+         CPU_ZERO(&cpuset);
+@@ -269,7 +285,13 @@
+
+   // we are guessing the number of phys cores based on a popular HT case (2 logical proc per core)
+   static int DefaultNumCores() {
++#ifdef __AROS__
++    // The SDK exposes online processors, without physical-core topology.
++    const long online = sysconf(_SC_NPROCESSORS_ONLN);
++    return online > 0 ? narrow<int>(online) : 1;
++#else
+     return std::max(1, static_cast<int>(std::thread::hardware_concurrency() / 2));
++#endif
+   }
+
+   // Return the number of physical cores
+@@ -438,6 +460,11 @@
+       return Status::OK();
+     }
+
++#ifdef __AROS__
++    // Callers such as GetFileContent handle an unavailable mapping by reading the
++    // requested range into owned storage using ReadFileIntoBuffer.
++    return ORT_MAKE_STATUS(ONNXRUNTIME, NOT_IMPLEMENTED, "File mapping is unavailable on AROS");
++#else
+     static const size_t page_size = narrow<size_t>(sysconf(_SC_PAGESIZE));
+     const FileOffsetType offset_to_page = offset % static_cast<FileOffsetType>(page_size);
+     const size_t mapped_length = length + static_cast<size_t>(offset_to_page);
+@@ -454,6 +481,7 @@
+                         OrtCallbackInvoker{OrtCallback{UnmapFile, new UnmapFileParam{mapped_base, mapped_length}}}};
+
+     return Status::OK();
++#endif
+   }
+
+   static common::Status ReportSystemError(const char* operation_name, const std::string& path) {
+@@ -487,10 +515,15 @@
+   }
+
+   common::Status DeleteFolder(const PathString& path) const override {
++#ifdef __AROS__
++    ORT_UNUSED_PARAMETER(path);
++    return ORT_MAKE_STATUS(ONNXRUNTIME, NOT_IMPLEMENTED, "Recursive directory deletion is unavailable on AROS");
++#else
+     const auto result = nftw(
+         path.c_str(), &nftw_remove, 32, FTW_DEPTH | FTW_PHYS);
+     ORT_RETURN_IF_NOT(result == 0, "DeleteFolder(): nftw() failed with error: ", result);
+     return Status::OK();
++#endif
+   }
+
+   common::Status FileOpenRd(const std::string& path, /*out*/ int& fd) const override {
+@@ -529,6 +562,12 @@
+   }
+
+   common::Status LoadDynamicLibrary(const PathString& library_filename, bool global_symbols, void** handle) const override {
++#ifdef __AROS__
++    ORT_UNUSED_PARAMETER(library_filename);
++    ORT_UNUSED_PARAMETER(global_symbols);
++    *handle = nullptr;
++    return ORT_MAKE_STATUS(ONNXRUNTIME, NOT_IMPLEMENTED, "POSIX shared libraries are unavailable on AROS");
++#else
+     dlerror();  // clear any old error_str
+     *handle = dlopen(library_filename.c_str(), RTLD_NOW | (global_symbols ? RTLD_GLOBAL : RTLD_LOCAL));
+     char* error_str = dlerror();
+@@ -537,12 +576,16 @@
+                             "Failed to load library " + library_filename + " with error: " + error_str);
+     }
+     return common::Status::OK();
++#endif
+   }
+
+   common::Status UnloadDynamicLibrary(void* handle) const override {
+     if (!handle) {
+       return common::Status(common::ONNXRUNTIME, common::FAIL, "Got null library handle");
+     }
++#ifdef __AROS__
++    return ORT_MAKE_STATUS(ONNXRUNTIME, NOT_IMPLEMENTED, "POSIX shared libraries are unavailable on AROS");
++#else
+     dlerror();  // clear any old error_str
+     int retval = dlclose(handle);
+     char* error_str = dlerror();
+@@ -551,9 +594,16 @@
+                             "Failed to unload library with error: " + std::string(error_str));
+     }
+     return common::Status::OK();
++#endif
+   }
+
+   common::Status GetSymbolFromLibrary(void* handle, const std::string& symbol_name, void** symbol) const override {
++#ifdef __AROS__
++    ORT_UNUSED_PARAMETER(handle);
++    ORT_UNUSED_PARAMETER(symbol_name);
++    *symbol = nullptr;
++    return ORT_MAKE_STATUS(ONNXRUNTIME, NOT_IMPLEMENTED, "POSIX symbol lookup is unavailable on AROS");
++#else
+     dlerror();  // clear any old error str
+
+     // search global space if handle is nullptr.
+@@ -568,6 +618,7 @@
+     }
+     // it's possible to get a NULL symbol in our case when Schemas are not custom.
+     return common::Status::OK();
++#endif
+   }
+
+   std::string FormatLibraryFileName(const std::string& name, const std::string& version) const override {
+--- a/cmake/CMakeLists.txt
++++ b/cmake/CMakeLists.txt
+@@ -1790,6 +1790,10 @@
+ foreach(target_name ${ONNXRUNTIME_CMAKE_FILES})
+   include(${target_name}.cmake)
+ endforeach()
++
++if(AROS_ORT_EXPERIMENT AND AROS_ORT_PROBE_CMAKE)
++  include("${AROS_ORT_PROBE_CMAKE}")
++endif()
+ if (UNIX)
+   option(BUILD_PKGCONFIG_FILES "Build and install pkg-config files" ON)
+ else()
+--- a/onnxruntime/core/mlas/lib/sqnbitgemm_kernel_avx2_int8_blklen64.h
++++ b/onnxruntime/core/mlas/lib/sqnbitgemm_kernel_avx2_int8_blklen64.h
+@@ -117,7 +117,7 @@
+         __m256 scale_b_8_ps = _mm256_broadcast_ss(scale_b);
+
+         acc0 = _mm256_fmadd_ps(sum_ps, _mm256_mul_ps(scale_a_8_ps, scale_b_8_ps), acc0);
+-#if !defined(__GNUC__) || (__GNUC__ > 9)
++#if !defined(__GNUC__) || (__GNUC__ > 10)
+     }
+ #endif
+ }

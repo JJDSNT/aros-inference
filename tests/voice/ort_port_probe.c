@@ -2,6 +2,7 @@
 #include "ort_bound_run.h"
 
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #ifdef __AROS__
 #include <exec/memory.h>
@@ -19,17 +20,21 @@ static int failed(const OrtApi *api, OrtStatus *status)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2)
+    const int file_mode = argc == 3 && strcmp(argv[1], "--file") == 0;
+    if (argc != 2 && !file_mode)
         return 2;
     unsigned char model[16384];
-    FILE *input = fopen(argv[1], "rb");
-    if (!input)
-        return 1;
-    size_t size = fread(model, 1, sizeof(model), input);
-    int valid = size && fgetc(input) == EOF && !ferror(input);
-    fclose(input);
-    if (!valid)
-        return 1;
+    size_t size = 0;
+    if (!file_mode) {
+        FILE *input = fopen(argv[1], "rb");
+        if (!input)
+            return 1;
+        size = fread(model, 1, sizeof(model), input);
+        int valid = size && fgetc(input) == EOF && !ferror(input);
+        fclose(input);
+        if (!valid)
+            return 1;
+    }
 
     const OrtApiBase *base = OrtGetApiBase();
     const OrtApi *api = base->GetApi(ORT_API_VERSION);
@@ -46,8 +51,11 @@ int main(int argc, char **argv)
     if (failed(api, api->CreateEnv(ORT_LOGGING_LEVEL_WARNING, "ort-port", &env)) ||
         failed(api, api->CreateSessionOptions(&options)) ||
         failed(api, api->SetIntraOpNumThreads(options, 1)) ||
-        failed(api, api->SetInterOpNumThreads(options, 1)) ||
-        failed(api, api->CreateSessionFromArray(env, model, size, options, &session)))
+        failed(api, api->SetInterOpNumThreads(options, 1)))
+        goto done;
+    OrtStatus *load = file_mode ? api->CreateSession(env, argv[2], options, &session)
+                                : api->CreateSessionFromArray(env, model, size, options, &session);
+    if (failed(api, load))
         goto done;
     clock_t loaded = clock();
 
@@ -67,8 +75,8 @@ int main(int argc, char **argv)
                 goto done;
         printf("rank=1 extent=%d int64=pass\n", shape);
     }
-    printf("runtime=%s model_bytes=%lu setup_cpu_ms=%.3f run_cpu_ms=%.3f\n",
-           base->GetVersionString(), (unsigned long)size,
+    printf("runtime=%s input=%s setup_cpu_ms=%.3f run_cpu_ms=%.3f\n",
+           base->GetVersionString(), file_mode ? "file" : "buffer",
            1000.0 * (loaded - begin) / CLOCKS_PER_SEC,
            1000.0 * (clock() - loaded) / CLOCKS_PER_SEC);
 #ifdef __AROS__
@@ -83,5 +91,8 @@ done:
         api->ReleaseSessionOptions(options);
     if (env)
         api->ReleaseEnv(env);
+#ifdef __AROS__
+    printf("guest_free_after_release=%lu\n", (unsigned long)AvailMem(MEMF_ANY));
+#endif
     return status;
 }

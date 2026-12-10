@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the pinned ORT host reference and AROS platform checkpoint."""
+"""Build the pinned ORT host reference and native AROS probe."""
 import argparse
 import hashlib
 import subprocess
@@ -45,9 +45,10 @@ def fetch(work):
     return sources
 
 
-def unpack(archive, destination, *, strip=False, patch=None):
+def unpack(archive, destination, *, strip=False, patches=()):
+    patch_stamp = "".join(f"{checksum(PORT / patch)}  {patch}\n" for patch in patches)
     if destination.exists():
-        if patch and (destination / ".aros-patch-sha256").read_text().strip() != checksum(PORT / patch):
+        if patches and (destination / ".aros-patch-sha256").read_text() != patch_stamp:
             raise ValueError(f"Patch changed for {destination}. Use a fresh --work directory.")
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -62,11 +63,12 @@ def unpack(archive, destination, *, strip=False, patch=None):
             [tree] = stage.iterdir()
         else:
             tree = stage
-        if patch:
+        for patch in patches:
             with (PORT / patch).open("rb") as changes:
                 run("patch", "--batch", "--forward", "--fuzz=0", "-p1", "-d", tree,
                     stdin=changes)
-            (tree / ".aros-patch-sha256").write_text(checksum(PORT / patch) + "\n")
+        if patches:
+            (tree / ".aros-patch-sha256").write_text(patch_stamp)
         tree.rename(destination)
 
 
@@ -74,8 +76,8 @@ def prepare(work, sources, cross):
     build = work / ("aros" if cross else "host")
     source = build / "source"
     ort = source / "onnxruntime"
-    unpack(sources["ort"][1], ort, strip=True,
-           patch="aros-ort-1.20.1-experiment.patch" if cross else None)
+    patches = ("aros-ort-1.20.1-experiment.patch", "aros-env-experiment.patch") if cross else ()
+    unpack(sources["ort"][1], ort, strip=True, patches=patches)
     eigen = source / "eigen"
     unpack(sources["eigen"][1], eigen, strip=True)
     protoc = source / "protoc"
@@ -100,7 +102,7 @@ def prepare(work, sources, cross):
     if cross:
         abseil = source / "abseil"
         unpack(sources["abseil_cpp"][1], abseil, strip=True,
-               patch="aros-abseil-elf-experiment.patch")
+               patches=("aros-abseil-elf-experiment.patch",))
         definitions["FETCHCONTENT_SOURCE_DIR_ABSEIL_CPP"] = abseil
     return build, ort, definitions
 
@@ -115,6 +117,8 @@ def configure(args, build, ort, definitions):
             "CMAKE_SYSROOT": args.sdk.resolve(strict=True),
             "CMAKE_C_COMPILER": args.cc.resolve(strict=True),
             "CMAKE_CXX_COMPILER": args.cxx.resolve(strict=True),
+            "AROS_ORT_PROBE_CMAKE": PORT / "aros-probe.cmake",
+            "AROS_ORT_PROBE_DIR": ROOT / "tests/voice",
         })
     run(sys.executable, ort / "tools/ci_build/build.py", "--build_dir", build,
         "--config", "MinSizeRel", "--cmake_generator", "Ninja",
@@ -135,6 +139,7 @@ def probe_host(build, ort, fixture):
     runtime = config / "libonnxruntime.so.1.20.1"
     print(f"{runtime.stat().st_size} bytes {runtime}", flush=True)
     run("/usr/bin/time", "-f", "max_rss_kib=%M", probe, fixture / "dynamic-int64.ort")
+    run("/usr/bin/time", "-f", "max_rss_kib=%M", probe, "--file", fixture / "dynamic-int64.ort")
     result = subprocess.run([str(probe), str(fixture / "dynamic-int64.onnx")],
                             capture_output=True, text=True)
     if not result.returncode or "ONNX format model is not supported" not in result.stderr:
@@ -142,9 +147,12 @@ def probe_host(build, ort, fixture):
     print(result.stderr.strip())
 
 
+def platform_flags(args):
+    return [f"--sysroot={args.sdk.resolve()}", "-O2", "-Wa,-mrelax-relocations=no"]
+
+
 def platform_probes(args, build, ort):
-    common = [f"--sysroot={args.sdk.resolve()}", "-O2", "-Wall", "-Wextra",
-              "-Werror", "-Wa,-mrelax-relocations=no"]
+    common = [*platform_flags(args), "-Wall", "-Wextra", "-Werror"]
     tests = ROOT / "tests/voice"
     run(args.cc.resolve(), *common, "-std=gnu11", "-D_POSIX_C_SOURCE=200112L",
         tests / "ort_platform_probe.c", "-o", build / "ort-platform")
@@ -185,8 +193,10 @@ def main():
     parser.add_argument("--sdk", type=Path, help="AROS Developer sysroot")
     parser.add_argument("--probe", action="store_true", help="Run the host graph after linking")
     args = parser.parse_args()
-    if args.jobs < 1 or (args.mode == "aros" and not all((args.cc, args.cxx, args.sdk))):
-        parser.error("Use positive --jobs and supply --cc, --cxx and --sdk for AROS")
+    if args.jobs < 1:
+        parser.error("Use positive --jobs")
+    if args.mode == "aros" and not all((args.cc, args.cxx, args.sdk)):
+        parser.error("Supply --cc, --cxx and --sdk for AROS")
     if args.probe and args.mode != "host":
         parser.error("--probe is available with host mode")
     if args.mode != "fetch" and find_spec("flatbuffers") is None:
@@ -200,12 +210,13 @@ def main():
         return
     cross = args.mode == "aros"
     build, ort, definitions = prepare(work, sources, cross)
+    if cross:
+        platform_probes(args, build, ort)
     configure(args, build, ort, definitions)
     command = ["cmake", "--build", build / "MinSizeRel", "--parallel", args.jobs]
     if cross:
-        platform_probes(args, build, ort)
-        run(*command, "--target", "absl_debugging_internal")
-        run(*command, "--target", "onnxruntime_common")
+        run(*command, "--target", "ort-native-probe")
+        print(f"{(build / 'MinSizeRel/ort-native-probe').stat().st_size} bytes ort-native-probe")
     else:
         run(*command, "--target", "onnxruntime")
         if args.probe:
