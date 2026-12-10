@@ -1,9 +1,9 @@
 #!/bin/sh
-# Usage: sh tests/e4/build-runtime.sh SOURCE BUILD [x86_64-aros-prefix]
+# Internal build component. Invoke through the project Makefile.
 set -eu
 source=$1
 output=$2
-root=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
+root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$output/compiler-scratch"
 TMPDIR=$(CDPATH= cd "$output/compiler-scratch" && pwd)
 export TMPDIR

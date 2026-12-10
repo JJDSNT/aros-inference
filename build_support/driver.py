@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Execute the dependency graph behind the project Makefile."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SUPPORT = ROOT / "build_support"
+BUILD = ROOT / ".inference-build"
+sys.path.insert(0, str(ROOT / "ports"))
+from prepare import prepare
+
+PROFILES = {"hosted-x86_64-core": "core", "hosted-x86_64-language": "language"}
+FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
+
+
+def run(*args, **options):
+    subprocess.run(args, check=True, **options)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def fingerprint(paths, values=()):
+    entries = [(str(path), digest(path)) for path in sorted(set(paths))]
+    return hashlib.sha256(json.dumps([entries, list(values)]).encode()).hexdigest()
+
+
+def validate_pair(path):
+    pair = path.resolve(strict=True)
+    manifest = pair / "qualification/artifacts.sha256"
+    hashes = {}
+    for line in manifest.read_text().splitlines():
+        expected, filename = line.split(maxsplit=1)
+        item = (pair / filename).resolve(strict=True)
+        if not item.is_relative_to(pair) or digest(item) != expected:
+            raise ValueError(f"Unqualified SDK artifact: {filename}")
+        hashes[item] = expected
+    for filename in ("gcc/bin/x86_64-aros-gcc", "gcc/bin/x86_64-aros-g++",
+                     "guest/Developer/lib/libpthread.a", "guest/boot/linux/AROSBootstrap"):
+        if (pair / filename).resolve() not in hashes:
+            raise ValueError(f"Missing qualification for {filename}")
+    dev = pair / "guest/Developer"
+    prefix = pair / "bin/x86_64-aros"
+    options = {"-dumpmachine": "x86_64-aros", "-dumpfullversion": "10.5.0",
+               "-print-sysroot": str(dev)}
+    for language in ("gcc", "g++"):
+        for option, expected in options.items():
+            actual = subprocess.check_output([f"{prefix}-{language}", option], text=True).strip()
+            if actual != expected:
+                raise ValueError(f"{prefix}-{language} {option}: expected {expected}, got {actual}")
+    for option in ("-print-file-name=libgcc.a", "-print-file-name=libstdc++.a",
+                   "-print-prog-name=collect-aros"):
+        selected = Path(subprocess.check_output([f"{prefix}-g++", option], text=True).strip())
+        if selected.resolve() not in hashes:
+            raise ValueError(f"Compiler selected an unqualified artifact: {selected}")
+    controls = json.loads((pair / "qualification/qualified-pair.json").read_text())
+    for name, item in {"compiler": Path(f"{prefix}-g++"), "pthread.h": dev / "include/pthread.h",
+                       "spinlock_s.h": dev / "include/aros/types/spinlock_s.h"}.items():
+        if digest(item) != controls[name]["sha256"]:
+            raise ValueError(f"SDK differs from its qualified pair: {item}")
+    key = fingerprint([manifest, dev / "lib/libautoinit.a", Path(f"{prefix}-gcc"),
+                       Path(f"{prefix}-g++"), dev / "include/pthread.h"])
+    return dev, prefix, key
+
+
+def build_ncnn(source, output, prefix, jobs):
+    layers = re.findall(r"^ncnn_add_layer\(([A-Za-z0-9_]+)",
+                        (source / "src/CMakeLists.txt").read_text(), re.MULTILINE)
+    allowed = {"input", "convolution", "convolutiondepthwise", "relu", "pooling",
+               "padding", "flatten", "innerproduct", "softmax"}
+    if not allowed <= {layer.lower() for layer in layers}:
+        raise ValueError("Pinned ncnn is missing required layers")
+    disabled = ("OPENMP THREADS VULKAN RUNTIME_CPU AVX AVX2 AVX512 FMA BUILD_TOOLS "
+                "BUILD_EXAMPLES BUILD_BENCHMARK BUILD_TESTS PIXEL INT8 BF16").split()
+    run("cmake", "-S", source, "-B", output, "-G", "Ninja",
+        "-DCMAKE_SYSTEM_NAME=Generic", "-DCMAKE_SYSTEM_PROCESSOR=x86_64",
+        f"-DCMAKE_C_COMPILER={prefix}-gcc", f"-DCMAKE_CXX_COMPILER={prefix}-g++",
+        "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF", "-DNCNN_DISABLE_PIC=ON",
+        f"-DCMAKE_C_FLAGS={FLAGS}", f"-DCMAKE_CXX_FLAGS={FLAGS}",
+        *(f"-DNCNN_{feature}=OFF" for feature in disabled),
+        *(f"-DWITH_LAYER_{layer.lower()}={ON if layer.lower() in allowed else OFF}"
+          for layer in layers))
+    run("cmake", "--build", output, "--parallel", str(jobs))
+
+
+def build(profile):
+    for tool in ("cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"):
+        if shutil.which(tool) is None:
+            raise ValueError(f"Missing host tool: {tool}")
+    jobs = int(os.environ["BUILD_JOBS"])
+    if jobs < 1:
+        raise ValueError("BUILD_JOBS must be positive")
+    dev, prefix, sdk_key = validate_pair(Path(os.environ["AROS_SDK"]).expanduser())
+    env = dict(os.environ)
+    for name in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
+                 "GCC_EXEC_PREFIX", "COMPILER_PATH", "CC", "CXX", "CFLAGS", "CXXFLAGS",
+                 "INFERENCE_LLAMA_SOURCE", "INFERENCE_LLAMA_BUILD"):
+        env.pop(name, None)
+    settings = tuple(os.environ.get(name) or "0" for name in
+                     ("INFERENCE_TEST_ALLOCATIONS", "INFERENCE_TRACE_REQUESTS"))
+    if any(setting not in {"0", "1"} for setting in settings):
+        raise ValueError("Instrumentation flags must be 0 or 1")
+    inputs = sorted((ROOT / "ports").glob("*.py")) + [ROOT / "ports/sources.tsv",
+              ROOT / "tests/e4/aros-static.patch", Path(__file__), SUPPORT / "build-llama.sh"]
+    ports = BUILD / "work" / fingerprint(inputs, [sdk_key])[:20]
+    cache = BUILD / "downloads"
+
+    def source(name):
+        return prepare(cache, name, ports / "source" / name)
+
+    aros = source("aros")
+    gcc = source("gcc")
+    ncnn = source("ncnn")
+    generator = ports / "genmodule"
+    if not generator.is_file():
+        temporary = generator.with_suffix(".tmp")
+        run("make", "-C", aros / "tools/genmodule", f"GENMODULE={temporary}",
+            f"GENINCDIR={dev / include}", "HOST_CC=cc", env=env)
+        temporary.replace(generator)
+
+    backend = ports / "ncnn"
+    ncnn_archive = backend / "src/libncnn.a"
+    if not ncnn_archive.is_file():
+        build_ncnn(ncnn, backend, prefix, jobs)
+    archives = [ncnn_archive]
+    if profile == "language":
+        llama = source("llama")
+        llama_build = ports / "llama"
+        if not (llama_build / "runtime-probe").is_file():
+            run("sh", SUPPORT / "build-llama.sh", llama, llama_build, prefix, env=env)
+        env.update(INFERENCE_LLAMA_SOURCE=str(llama), INFERENCE_LLAMA_BUILD=str(llama_build))
+        archives.extend(llama_build / name for name in
+                        ("src/libllama.a", "ggml/src/libggml.a",
+                         "ggml/src/libggml-cpu.a", "ggml/src/libggml-base.a"))
+
+    project = [p for folder in ("src", "include", "examples")
+               for p in (ROOT / folder).rglob("*") if p.is_file()]
+    key = fingerprint(project + archives + [SUPPORT / "link-hosted.sh", generator],
+                      [profile, sdk_key, *settings])[:20]
+    target = ports / f"{profile}-{key}"
+    complete = target / ".complete"
+    stage = target / "stage"
+    required = [stage / name for name in ("Libs/inference.library", "C/inferencetest",
+                                          "C/snntest", "Developer/include/proto/inference.h",
+                                          "Developer/include/libraries/inference.h")]
+    if not complete.exists() or not all(p.is_file() for p in required):
+        if target.exists():
+            shutil.rmtree(target)
+        target.mkdir()
+        run("sh", SUPPORT / "link-hosted.sh", prefix, dev, generator, gcc,
+            ncnn, backend, target, env=env)
+        for artifact in required:
+            if not artifact.is_file():
+                raise ValueError(f"Missing build output: {artifact}")
+        complete.touch()
+    else:
+        print(f"Up to date: hosted-x86_64 {profile}", flush=True)
+    output = BUILD / "hosted-x86_64"
+    output.mkdir(exist_ok=True)
+    link = output / (profile + ("-alloc" if settings[0] == "1" else "") +
+                     ("-trace" if settings[1] == "1" else ""))
+    temporary = link.with_suffix(".new")
+    temporary.unlink(missing_ok=True)
+    temporary.symlink_to(os.path.relpath(stage, output), target_is_directory=True)
+    temporary.replace(link)
+    print(f"Artifacts: {link}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", choices=[*PROFILES, "clean", "distclean"])
+    args = parser.parse_args()
+    try:
+        with (ROOT / ".inference-build.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if args.target == "distclean":
+                if BUILD.exists():
+                    shutil.rmtree(BUILD)
+            elif args.target == "clean":
+                for path in (BUILD / "work", BUILD / "hosted-x86_64"):
+                    if path.exists():
+                        shutil.rmtree(path)
+            else:
+                build(PROFILES[args.target])
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Build failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

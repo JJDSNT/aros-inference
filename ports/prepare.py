@@ -30,7 +30,7 @@ def prepare(cache, name, destination):
     with TemporaryDirectory(dir=destination.parent) as staging:
         stage = Path(staging) / "source"
         stage.mkdir()
-        files = ["gcc-10.5.0/libgcc", "gcc-10.5.0/include"] if name == "gcc" else []
+        files = ["gcc-10.5.0/libgcc", "gcc-10.5.0/include"] if name == "gcc" else ["AROS-cf305037adbc34dbe47cc1777f2a560eda58232d/tools/genmodule"] if name == "aros" else []
         subprocess.run(["tar", "-xf", archive, "-C", stage, "--strip-components=1", *files], check=True)
         if patch:
             with patch.open("rb") as changes:

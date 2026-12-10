@@ -3,3 +3,5 @@
 .e4-work/
 /.voice-work/
 __pycache__/
+/.inference-build/
+/.inference-build.lock
