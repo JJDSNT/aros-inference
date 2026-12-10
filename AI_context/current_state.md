@@ -1,5 +1,7 @@
 # Current state — 2026-12-09
 
+The voice roadmap resumed for AHI and VAD only. The qualified driver from PR #2620 now feeds the existing WebRTC endpoint probe at 16 kHz. [AHI/VAD evidence](research/2026-12-09-ahi-vad.md)
+
 The owner authorized the integrated voice roadmap under [ISSUE-0022](issues/ISSUE-0022.md), superseding the prior voice implementation hold. Other E6 modalities and MCP expansion remain paused. VO0 is active. First evidence covers two explicit Flite voices on the host, the bounded PCM/energy replay control on the host and hosted x86_64, and a native speech.device catalog query. Audible native synthesis remains open because hosted ALSA did not have a default card/PCM. See the [audit, evidence and open gates](research/2026-12-09-voice-vo0.md).
 
 VO8 remains open. The AEC3 static client links and runs on hosted x86_64. Its native replay measured 128 samples of algorithmic delay and missed the synthetic gate at the zero and 150 ms first-tap settings. SpeexDSP retains both numeric builds; the extra 12,288 bytes were traced to the three DOS file buffers. AEC3, SNN and single-session language generation completed a triple coexistence probe with identical AEC3 PCM and an 84.995 ms maximum observed wall interval around one DSP call. Live duplex, full resource qualification and neural voice gate contention remain open. [Evidence](research/2026-12-09-voice-native-increment.md)

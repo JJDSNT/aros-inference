@@ -1,0 +1,4 @@
+ahi_capture_rate=16000 start=0
+onset frame=0
+ahi_stop=0 interrupted=0 blocks=160 dropped=0 invalid=0 after_stop=0
+frames=158 activity=158 silent_preroll_hits=25 onsets=1 ends=0 gaps=0

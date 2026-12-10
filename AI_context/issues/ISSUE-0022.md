@@ -1,5 +1,7 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
+Live AHI capture now feeds the existing VAD endpoint path. Monitor playback demonstrated onset, a dropped block, renewed onset and endpoint. RDPSource, input failure and replay were exercised separately. [AHI/VAD evidence](../research/2026-12-09-ahi-vad.md)
+
 Status: active. On 2026-12-09 the owner authorized starting VO0–VO13 in this repository, beginning with VO0 and evidence-driven VO1–VO3. This supersedes the voice implementation hold in the research documents. Pestinha remains an independent priority. Other E6 modalities and pending MCP expansion remain paused. Upstream interventions and incompatible inference contracts require review.
 
 [Execution roadmap](../../docs/voice-roadmap.md) · [VO0 audit, experiments and pending work](../research/2026-12-09-voice-vo0.md)

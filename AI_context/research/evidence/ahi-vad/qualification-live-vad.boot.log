@@ -1,0 +1,11 @@
+[Bootstrap] RAM memory block allocated: 0x40874000 - 0x50874000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50874000...
+[KRN] Protecting host process stack (0x00007ffe63ea3ed0 - 0x00007ffe63eaded0)
+== ahi_pci_init 1
+== ahi_pci_init 2
+== ahi_pci_init 3
+== ahi_pci_exit 1
+== ahi_pci_exit 2
+== ahi_pci_exit 3
+== ahi_pci_exit 4
+Opened config file

@@ -1,0 +1,7 @@
+onset frame=25
+end frame=43
+onset frame=47
+gap frame=60 first_sample=19200
+onset frame=61
+end frame=233
+frames=275 activity=169 silent_preroll_hits=0 onsets=3 ends=2 gaps=1

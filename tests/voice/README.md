@@ -216,3 +216,19 @@ extract typed trained operations for `onnx_native_probe.c`. The fixtures
 and model packages can stay in `.voice-work/`. The
 [timing and operator report](../../AI_context/research/2026-12-09-voice-latency.md)
 links the pinned KWS corpus and the native and host outputs.
+
+### Live AHI endpoint probe
+
+For the native WebRTC probe, link `ahi_vad_input.c` alongside
+`webrtc_vad_host.c`, `src/voice/endpoint.c` and the WebRTC common audio
+archive. Use the matched hosted SDK and the capture-capable ALSA driver
+from AROS PR #2620. The AROS command accepts `--ahi <seconds> [--gap]`.
+With `--gap`, the sampler discards its 121st block to exercise sample
+position discontinuity. Pick a captured speech interval covering that
+point, followed by silence. The existing PCM filename form and its
+optional `--gap` argument still select replay.
+
+Use the process-local Pulse monitor ALSA config for a controlled voice
+signal, or the Pulse default for RDPSource. Release validation must
+distinguish these routes. See the
+[AHI/VAD evidence](../../AI_context/research/2026-12-09-ahi-vad.md).
