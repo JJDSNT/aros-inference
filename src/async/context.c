@@ -399,6 +399,7 @@ LONG InfSubmitA(struct InfContext *context, struct InfSession *session, ULONG op
             entry->ready_at_admit = worker->queue.ready_count;
 #endif
             *id = (struct InfRequestID){entry->key.generation, entry->key.slot};
+            inf_worker_wake(worker);
         }
     }
     ReleaseSemaphore(&worker->gate);
@@ -418,6 +419,7 @@ LONG InfCancel(struct InfContext *context, const struct InfRequestID *id)
     if (entry && entry->handle_live) {
         if (inf_queue_cancel(&worker->queue, entry))
             terminal(worker, entry);
+        inf_worker_wake(worker);
         status = INF_OK;
     }
     ReleaseSemaphore(&worker->gate);
@@ -575,6 +577,7 @@ LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session
             entry->ready_at_admit = worker->queue.ready_count;
 #endif
             *id = (struct InfRequestID){entry->key.generation, entry->key.slot};
+            inf_worker_wake(worker);
         }
     }
     ReleaseSemaphore(&worker->gate);
@@ -623,6 +626,7 @@ LONG InfAckPartial(struct InfContext *context, const struct InfRequestID *id, UL
         if (stream && stream->partial_read && stream->partial.sequence == sequence) {
             if (inf_queue_ack_partial(&worker->queue, entry))
                 reclaim(context, id->slot);
+            inf_worker_wake(worker);
             status = INF_OK;
         }
     }

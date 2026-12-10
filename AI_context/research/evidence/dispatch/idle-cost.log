@@ -1,0 +1,3 @@
+.voice-work/dispatch/lifecycle-baseline.trace:INFIDLE waits=94 cpu_us=3351
+.voice-work/dispatch/lifecycle-fast.trace:INFIDLE waits=176 cpu_us=6314
+.voice-work/dispatch/lifecycle-event.trace:INFIDLE waits=20 cpu_us=730

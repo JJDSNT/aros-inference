@@ -1,5 +1,7 @@
 # Current state — 2026-12-09
 
+Exec signaling now wakes idle workers with a timer watchdog for owner abandonment. Hosted lifecycle and paced regression passed. [Dispatch evidence](research/2026-12-09-worker-dispatch.md)
+
 Hosted contention controls separated idle polling, global backend serialization and generation slice size. No runtime change was selected. Other capabilities remain paused for this increment. [Comparative results](research/2026-12-09-inference-contention.md)
 
 The AHI/VAD increment is complete in its qualified scope. Hosted live AHI now also drives both trained KWS models through inference.library. Other capabilities and contention work remain paused for this increment. [AHI KWS evidence](research/2026-12-09-kws-ahi.md)

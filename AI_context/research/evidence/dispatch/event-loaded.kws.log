@@ -1,0 +1,14 @@
+fixture=0 pcm_and_mfcc_us=254994
+model=0 fixture=0 scores=1 5.43627436e-08
+model=1 fixture=0 scores=0.999996901 3.11716622e-06
+fixture=1 pcm_and_mfcc_us=319997
+model=0 fixture=1 scores=0.0402664132 0.959733605
+model=1 fixture=1 scores=1 1.69346137e-09
+fixture=2 pcm_and_mfcc_us=344980
+model=0 fixture=2 scores=1 2.10273549e-10
+model=1 fixture=2 scores=1 6.5423289e-09
+graph_start_us=5880013
+graph_end_us=17770049 batches=100 max_batch_wall_us=120005
+max_request_observed_wall_us=120005 requests_over_120ms=3
+hop_us=120000 delivered=96 skipped=4 recovered_bursts=4 max_skip_burst=1
+KWS NATIVE COMPLETE

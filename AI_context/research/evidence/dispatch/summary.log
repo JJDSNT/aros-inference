@@ -1,0 +1,26 @@
+event-idle.trace
+admission_to_observed_us n=300 p50=0 p95=0 p99=0 max=0
+ready_queue_us n=300 p50=0 p95=0 p99=0 max=0
+dispatch_to_gate_attempt_us n=300 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=300 p50=0 p95=0 p99=0 max=0
+backend_held_wall_us n=300 p50=0 p95=0 p99=0 max=0
+result_to_publish_us n=300 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=300 p50=0 p95=0 p99=0 max=0
+backend_task_cpu_sample_us n=300 p50=0 p95=0 p99=0 max=0
+ready_including_admitted {1: 100, 2: 100, 3: 100}
+ready_after_dispatch {0: 100, 1: 100, 2: 100}
+event-loaded.trace
+admission_to_observed_us n=288 p50=0 p95=54986 p99=120005 max=120005
+ready_queue_us n=288 p50=0 p95=35006 p99=105018 max=120005
+dispatch_to_gate_attempt_us n=288 p50=0 p95=0 p99=0 max=0
+backend_gate_wait_us n=288 p50=0 p95=0 p99=60006 max=85011
+backend_held_wall_us n=288 p50=0 p95=0 p99=0 max=4992
+result_to_publish_us n=288 p50=0 p95=0 p99=0 max=0
+publish_to_observed_us n=288 p50=0 p95=0 p99=4981 max=4981
+backend_task_cpu_sample_us n=288 p50=0 p95=0 p99=0 max=108
+ready_including_admitted {1: 96, 2: 96, 3: 96}
+ready_after_dispatch {0: 96, 1: 96, 2: 96}
+generation_prefill_tokens {5: 1}
+generation_prefill_hold_us n=1 p50=780009 p95=780009 p99=780009 max=780009
+generation_decode_tokens {1: 16}
+generation_decode_hold_us n=16 p50=170031 p95=185009 p99=185009 max=185009

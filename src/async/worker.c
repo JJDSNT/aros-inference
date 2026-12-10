@@ -1,3 +1,4 @@
+#include <devices/timer.h>
 #include <dos/dostags.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
@@ -54,9 +55,28 @@ static InfQueueEntry *take_slice(InfWorker *worker)
     return resume_slice(worker, false);
 }
 
+/* Wake immediately on a change to the runnable state. The timer only
+ * bounds the time to notice a dead owner when no one can signal us. */
+static void idle_wait(struct timerequest *timer, ULONG timer_signal)
+{
+    timer->tr_node.io_Command = TR_ADDREQUEST;
+    timer->tr_time.tv_secs = 0;
+    timer->tr_time.tv_micro = 200000;
+    SetSignal(0, timer_signal);
+    SendIO(&timer->tr_node);
+    Wait(timer_signal | SIGBREAKF_CTRL_F);
+    if (!CheckIO(&timer->tr_node))
+        AbortIO(&timer->tr_node);
+    WaitIO(&timer->tr_node);
+}
+
 static LONG worker_entry(void)
 {
     InfWorker *worker = FindTask(NULL)->tc_UserData;
+    struct MsgPort *port = worker->orphaned ? CreateMsgPort() : NULL;
+    struct timerequest *timer = port ?
+        (struct timerequest *)CreateIORequest(port, sizeof(*timer)) : NULL;
+    const bool timed = timer && OpenDevice(TIMERNAME, UNIT_MICROHZ, &timer->tr_node, 0) == 0;
     for (;;) {
         ObtainSemaphore(&worker->gate);
         const bool abandoned = worker->orphaned &&
@@ -74,13 +94,21 @@ static LONG worker_entry(void)
         ReleaseSemaphore(&worker->gate);
         if (!entry) {
             if (exiting) {
+                if (timed)
+                    CloseDevice(&timer->tr_node);
+                if (timer)
+                    DeleteIORequest(&timer->tr_node);
+                if (port)
+                    DeleteMsgPort(port);
                 if (abandoned)
                     worker->orphaned(worker);
                 else if (worker->stopped)
                     worker->stopped(worker);
                 return 0;
             }
-            if (worker->orphaned)
+            if (timed)
+                idle_wait(timer, 1UL << port->mp_SigBit);
+            else if (worker->orphaned)
                 Delay(2);
             else
                 Wait(SIGBREAKF_CTRL_F);
