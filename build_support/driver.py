@@ -16,8 +16,9 @@ SUPPORT = ROOT / "build_support"
 BUILD = ROOT / ".inference-build"
 sys.path.insert(0, str(ROOT / "ports"))
 from prepare import prepare
+from experiments import INPUTS, build_port
 
-PROFILES = {"hosted-x86_64-core": "core", "hosted-x86_64-language": "language"}
+PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", *INPUTS)}
 FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
 
 
@@ -94,7 +95,12 @@ def build_ncnn(source, output, prefix, jobs, env):
 
 
 def build(profile):
-    for tool in ("cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"):
+    tools = ["cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"]
+    if profile in ("onnxruntime", "webrtc", "jvscribe-frontend"):
+        tools.append("unzip")
+    if profile == "webrtc":
+        tools.append("pkg-config")
+    for tool in tools:
         if shutil.which(tool) is None:
             raise ValueError(f"Missing host tool: {tool}")
     jobs = int(os.environ["BUILD_JOBS"])
@@ -104,12 +110,32 @@ def build(profile):
     env = dict(os.environ)
     for name in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
                  "GCC_EXEC_PREFIX", "COMPILER_PATH", "CC", "CXX", "CFLAGS", "CXXFLAGS",
-                 "INFERENCE_LLAMA_SOURCE", "INFERENCE_LLAMA_BUILD"):
+                 "INFERENCE_LLAMA_SOURCE", "INFERENCE_LLAMA_BUILD", "PYTHONPATH"):
         env.pop(name, None)
     settings = tuple(os.environ.get(name) or "0" for name in
                      ("INFERENCE_TEST_ALLOCATIONS", "INFERENCE_TRACE_REQUESTS"))
     if any(setting not in {"0", "1"} for setting in settings):
         raise ValueError("Instrumentation flags must be 0 or 1")
+    if profile in INPUTS:
+        key = fingerprint([Path(__file__), SUPPORT / "experiments.py", ROOT / "ports/sources.tsv",
+                           ROOT / "ports/acquire.py", ROOT / "ports/prepare.py", *INPUTS[profile]],
+                          [sdk_key, profile])[:20]
+        work = BUILD / "work" / f"{profile}-{key}"
+        cache = BUILD / "downloads"
+        stage = work / "stage"
+        complete = work / ".complete"
+        if not complete.exists():
+            stage = build_port(profile, work, cache, prefix, dev, jobs, env)
+            complete.write_text(json.dumps(sorted(p.name for p in (stage / "C").iterdir())))
+        else:
+            missing = [name for name in json.loads(complete.read_text())
+                       if not (stage / "C" / name).is_file()]
+            if missing:
+                stage = build_port(profile, work, cache, prefix, dev, jobs, env)
+            else:
+                print(f"Up to date: hosted-x86_64 {profile}", flush=True)
+        publish(stage, profile)
+        return
     inputs = sorted((ROOT / "ports").glob("*.py")) + [ROOT / "ports/sources.tsv",
               ROOT / "tests/e4/aros-static.patch", Path(__file__), SUPPORT / "build-llama.sh"]
     ports = BUILD / "work" / fingerprint(inputs, [sdk_key])[:20]
@@ -169,10 +195,14 @@ def build(profile):
         complete.touch()
     else:
         print(f"Up to date: hosted-x86_64 {profile}", flush=True)
+    publish(stage, profile + ("-alloc" if settings[0] == "1" else "") +
+            ("-trace" if settings[1] == "1" else ""))
+
+
+def publish(stage, name):
     output = BUILD / "hosted-x86_64"
     output.mkdir(exist_ok=True)
-    link = output / (profile + ("-alloc" if settings[0] == "1" else "") +
-                     ("-trace" if settings[1] == "1" else ""))
+    link = output / name
     temporary = link.with_suffix(".new")
     temporary.unlink(missing_ok=True)
     temporary.symlink_to(os.path.relpath(stage, output), target_is_directory=True)

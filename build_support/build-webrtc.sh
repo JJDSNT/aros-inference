@@ -13,7 +13,7 @@ mkdir -p "$3"
 work=$(realpath "$3")
 absl_archive=$(realpath "$4")
 webrtc_archive=$(realpath "$5")
-root=$(CDPATH="" cd -- "$(dirname "$0")/../.." && pwd)
+root=$(CDPATH="" cd -- "$(dirname "$0")/.." && pwd)
 jobs=${VOICE_BUILD_JOBS:-4}
 
 printf '%s  %s\n' \
