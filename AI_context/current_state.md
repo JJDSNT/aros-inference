@@ -1,5 +1,7 @@
 # Current state — 2026-12-09
 
+The Exec worker wakeup is complete. Residual backend contention is tracked separately. JVscribe now has matched native PCM features and a full host graph through a bounded named tensor probe. Full native graph execution remains open. [JVscribe evidence](research/2026-12-09-jvscribe-native.md)
+
 Exec signaling now wakes idle workers with a timer watchdog for owner abandonment. Hosted lifecycle and paced regression passed. [Dispatch evidence](research/2026-12-09-worker-dispatch.md)
 
 Hosted contention controls separated idle polling, global backend serialization and generation slice size. No runtime change was selected. Other capabilities remain paused for this increment. [Comparative results](research/2026-12-09-inference-contention.md)

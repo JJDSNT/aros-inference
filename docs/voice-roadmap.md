@@ -1,5 +1,7 @@
 # Integrated voice roadmap — VO0–VO13
 
+The current STT increment validates native JVscribe features and host graph parity, including typed lengths and bounded output copies. Native graph execution remains the open gate. [JVscribe evidence](../AI_context/research/2026-12-09-jvscribe-native.md)
+
 The live hosted AHI KWS slice extends the qualified AHI/VAD input. Controlled model substitutions, gap recovery and replay passed. [AHI KWS evidence](../AI_context/research/2026-12-09-kws-ahi.md)
 
 The hosted AHI capture and VAD slice now runs through the driver from PR #2620, with live monitor endpointing and replay parity. [AHI/VAD evidence](../AI_context/research/2026-12-09-ahi-vad.md)

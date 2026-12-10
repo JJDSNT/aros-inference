@@ -1,0 +1,2 @@
+feature_frames=94 allocated_score_frames=22 valid_score_frames=22 inference_cpu_seconds=0.090086 short_buffer_atomic=pass
+max_rss_kib=205464 process_seconds=1.67

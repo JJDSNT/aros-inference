@@ -1,0 +1,7 @@
+1ac8bc5d3c8adb262db2e090891d74af09734e2b8de2877bbe7440fc9dc950cf  .voice-work/inputs/aros-jvscribe.onnx
+8bdb76a75230792b9be50c36c7653f62ce39d098f50b9488fb89a17ab3411967  .voice-work/host/ort-candidates/output/jvscribe.with_runtime_opt.ort
+7bd9b024a10f4c3bb6f8f6e00e34d67b294388f2b91af99fa0c8ce4890cd489d  .voice-work/native/guest/jv-known-a.pcm
+633dc5d6c4679b5bbefb9c11ef5ac2e4a3e3b26f00dd7cbf661a8797f6071907  .voice-work/native/guest/jv-known-b.pcm
+d683537d0fdc29e977b5520f7f15d87a0ac212ae6d94fa9be8893a52655621ae  .voice-work/stt/onnxruntime_c_api.h
+9176cc66fc7ce1edf85cf355b06e320c57db6297df74277f575183468893cf61  .voice-work/stt/kaldi-native-fbank-1.22.3.tar.gz
+497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd  .voice-work/stt/kissfft.zip
