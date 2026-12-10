@@ -1,5 +1,7 @@
 # Current state — 2026-12-09
 
+Hosted contention controls separated idle polling, global backend serialization and generation slice size. No runtime change was selected. Other capabilities remain paused for this increment. [Comparative results](research/2026-12-09-inference-contention.md)
+
 The AHI/VAD increment is complete in its qualified scope. Hosted live AHI now also drives both trained KWS models through inference.library. Other capabilities and contention work remain paused for this increment. [AHI KWS evidence](research/2026-12-09-kws-ahi.md)
 
 The voice roadmap resumed for AHI and VAD only. The qualified driver from PR #2620 now feeds the existing WebRTC endpoint probe at 16 kHz. [AHI/VAD evidence](research/2026-12-09-ahi-vad.md)

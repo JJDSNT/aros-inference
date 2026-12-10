@@ -1,5 +1,7 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
+Hosted contention controls separated idle polling, global backend serialization and generation slice size. No runtime change was selected. Other capabilities remain paused for this increment. [Comparative results](../research/2026-12-09-inference-contention.md)
+
 Live AHI KWS detected both model-specific activations in controlled monitor input, rejecting silence, other speech and the alternate phrase in this run. Gap reset, session isolation and teardown passed. [AHI KWS evidence](../research/2026-12-09-kws-ahi.md)
 
 Live AHI capture now feeds the existing VAD endpoint path. Monitor playback demonstrated onset, a dropped block, renewed onset and endpoint. RDPSource, input failure and replay were exercised separately. [AHI/VAD evidence](../research/2026-12-09-ahi-vad.md)
