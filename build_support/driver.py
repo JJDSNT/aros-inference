@@ -73,7 +73,7 @@ def validate_pair(path):
     return dev, prefix, key
 
 
-def build_ncnn(source, output, prefix, jobs):
+def build_ncnn(source, output, prefix, jobs, env):
     layers = re.findall(r"^ncnn_add_layer\(([A-Za-z0-9_]+)",
                         (source / "src/CMakeLists.txt").read_text(), re.MULTILINE)
     allowed = {"input", "convolution", "convolutiondepthwise", "relu", "pooling",
@@ -82,15 +82,15 @@ def build_ncnn(source, output, prefix, jobs):
         raise ValueError("Pinned ncnn is missing required layers")
     disabled = ("OPENMP THREADS VULKAN RUNTIME_CPU AVX AVX2 AVX512 FMA BUILD_TOOLS "
                 "BUILD_EXAMPLES BUILD_BENCHMARK BUILD_TESTS PIXEL INT8 BF16").split()
+    layer_flags = {layer.lower(): "ON" if layer.lower() in allowed else "OFF" for layer in layers}
     run("cmake", "-S", source, "-B", output, "-G", "Ninja",
         "-DCMAKE_SYSTEM_NAME=Generic", "-DCMAKE_SYSTEM_PROCESSOR=x86_64",
         f"-DCMAKE_C_COMPILER={prefix}-gcc", f"-DCMAKE_CXX_COMPILER={prefix}-g++",
         "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF", "-DNCNN_DISABLE_PIC=ON",
         f"-DCMAKE_C_FLAGS={FLAGS}", f"-DCMAKE_CXX_FLAGS={FLAGS}",
         *(f"-DNCNN_{feature}=OFF" for feature in disabled),
-        *(f"-DWITH_LAYER_{layer.lower()}={ON if layer.lower() in allowed else OFF}"
-          for layer in layers))
-    run("cmake", "--build", output, "--parallel", str(jobs))
+        *(f"-DWITH_LAYER_{layer}={value}" for layer, value in layer_flags.items()), env=env)
+    run("cmake", "--build", output, "--parallel", str(jobs), env=env)
 
 
 def build(profile):
@@ -125,13 +125,13 @@ def build(profile):
     if not generator.is_file():
         temporary = generator.with_suffix(".tmp")
         run("make", "-C", aros / "tools/genmodule", f"GENMODULE={temporary}",
-            f"GENINCDIR={dev / include}", "HOST_CC=cc", env=env)
+            f"SRCDIR={aros}", "GENINCDIR=.", "HOST_CC=cc", "HOST_CFLAGS=-O2", env=env)
         temporary.replace(generator)
 
     backend = ports / "ncnn"
     ncnn_archive = backend / "src/libncnn.a"
     if not ncnn_archive.is_file():
-        build_ncnn(ncnn, backend, prefix, jobs)
+        build_ncnn(ncnn, backend, prefix, jobs, env)
     archives = [ncnn_archive]
     if profile == "language":
         llama = source("llama")
@@ -153,12 +153,16 @@ def build(profile):
     required = [stage / name for name in ("Libs/inference.library", "C/inferencetest",
                                           "C/snntest", "Developer/include/proto/inference.h",
                                           "Developer/include/libraries/inference.h")]
+    if profile == "language":
+        required.append(stage / "C/e4runtime")
     if not complete.exists() or not all(p.is_file() for p in required):
         if target.exists():
             shutil.rmtree(target)
         target.mkdir()
         run("sh", SUPPORT / "link-hosted.sh", prefix, dev, generator, gcc,
             ncnn, backend, target, env=env)
+        if profile == "language":
+            shutil.copy2(llama_build / "runtime-probe", stage / "C/e4runtime")
         for artifact in required:
             if not artifact.is_file():
                 raise ValueError(f"Missing build output: {artifact}")
