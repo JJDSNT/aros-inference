@@ -2,7 +2,7 @@
 #include "common_audio/vad/include/webrtc_vad.h"
 #include "endpoint.h"
 #ifdef __AROS__
-#include "ahi_vad_input.h"
+#include "ahi_pcm_input.h"
 #endif
 
 #include <stdio.h>
@@ -90,7 +90,7 @@ int main(int argc, char **argv)
             char *end;
             unsigned long seconds = strtoul(argv[2], &end, 10);
             status = *end || !seconds || seconds > 300 ? 2 :
-                     ahi_vad_run(seconds, inject_gap, consume, &probe);
+                     ahi_pcm_run(VOICE_VAD_RATE, seconds, inject_gap, consume, &probe);
         } else
 #endif
             status = replay(argv[1], inject_gap, &probe);

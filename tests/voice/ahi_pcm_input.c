@@ -1,5 +1,5 @@
-/* Hosted capture input for the WebRTC VAD probe. The sampler only copies PCM. */
-#include "ahi_vad_input.h"
+/* Hosted capture input for the voice probes. The sampler only copies PCM. */
+#include "ahi_pcm_input.h"
 
 #include <devices/ahi.h>
 #include <dos/dos.h>
@@ -12,15 +12,15 @@
 
 struct Library *AHIBase;
 
-enum { slots = 8 };
+enum { slots = 8, max_frames = 44100 / 50 };
 struct Block {
-    int16_t samples[VOICE_VAD_FRAME];
+    int16_t samples[max_frames];
     uint64_t first;
 };
 
 struct Input {
     struct Block blocks[slots];
-    unsigned head, count, received, dropped, invalid;
+    unsigned head, count, received, dropped, invalid, frames;
     uint64_t next_sample;
     int inject_gap;
 };
@@ -30,12 +30,12 @@ static IPTR sampler(struct Hook *hook, APTR audio, struct AHIRecordMessage *mess
     struct Input *input = hook->h_Data;
     (void)audio;
     if (message->ahirm_Type != AHIST_S16S || !message->ahirm_Buffer ||
-        message->ahirm_Length != VOICE_VAD_FRAME) {
+        message->ahirm_Length != input->frames) {
         ++input->invalid;
         return 0;
     }
     uint64_t first = input->next_sample;
-    input->next_sample += VOICE_VAD_FRAME;
+    input->next_sample += input->frames;
     ++input->received;
     if (input->count == slots || (input->inject_gap && input->received == 121)) {
         ++input->dropped;
@@ -43,36 +43,38 @@ static IPTR sampler(struct Hook *hook, APTR audio, struct AHIRecordMessage *mess
     }
     struct Block *block = &input->blocks[(input->head + input->count) % slots];
     const WORD *stereo = message->ahirm_Buffer;
-    for (unsigned i = 0; i < VOICE_VAD_FRAME; ++i)
+    for (unsigned i = 0; i < input->frames; ++i)
         block->samples[i] = ((int32_t)stereo[2 * i] + stereo[2 * i + 1]) / 2;
     block->first = first;
     ++input->count;
     return 0;
 }
 
-static int capture(unsigned seconds, struct Input *input,
+static int capture(unsigned rate, unsigned seconds, struct Input *input,
                    int (*consume)(void *, const struct VoicePcm *), void *user)
 {
     struct Hook hook = {.h_Entry = (HOOKFUNC)sampler, .h_Data = input};
     struct AHIAudioCtrl *audio = AHI_AllocAudio(AHIA_AudioID, 0x00420002,
-                                              AHIA_MixFreq, VOICE_VAD_RATE,
+                                              AHIA_MixFreq, rate,
                                               AHIA_Channels, 1, AHIA_Sounds, 1,
                                               AHIA_RecordFunc, (IPTR)&hook, TAG_DONE);
     if (!audio)
         return 1;
-    ULONG rate = 0;
-    AHI_ControlAudio(audio, AHIC_MixFreq_Query, (IPTR)&rate, TAG_DONE);
-    ULONG start = rate == VOICE_VAD_RATE ?
+    ULONG actual = 0;
+    AHI_ControlAudio(audio, AHIC_MixFreq_Query, (IPTR)&actual, TAG_DONE);
+    ULONG start = actual == rate ?
         AHI_ControlAudio(audio, AHIC_Record, TRUE, TAG_DONE) : AHIE_UNKNOWN;
-    printf("ahi_capture_rate=%lu start=%lu\n", (unsigned long)rate, (unsigned long)start);
+    printf("ahi_capture_rate=%lu start=%lu\n", (unsigned long)actual, (unsigned long)start);
     fflush(stdout);
     int status = start != 0;
     int interrupted = 0;
     if (!status) {
         struct timespec now;
         clock_gettime(CLOCK_MONOTONIC, &now);
-        const time_t deadline = now.tv_sec + seconds;
-        while (now.tv_sec < deadline) {
+        struct timespec deadline = now;
+        deadline.tv_sec += seconds;
+        while (now.tv_sec < deadline.tv_sec ||
+               (now.tv_sec == deadline.tv_sec && now.tv_nsec < deadline.tv_nsec)) {
             if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
                 interrupted = 1;
                 break;
@@ -89,7 +91,7 @@ static int capture(unsigned seconds, struct Input *input,
             }
             Permit();
             if (count) {
-                struct VoicePcm pcm = {block.samples, VOICE_VAD_FRAME, VOICE_VAD_RATE, 1, block.first};
+                struct VoicePcm pcm = {block.samples, input->frames, rate, 1, block.first};
                 if (consume(user, &pcm)) {
                     status = 1;
                     break;
@@ -111,10 +113,12 @@ static int capture(unsigned seconds, struct Input *input,
     return status;
 }
 
-int ahi_vad_run(unsigned seconds, int inject_gap,
+int ahi_pcm_run(unsigned rate, unsigned seconds, int inject_gap,
                 int (*consume)(void *, const struct VoicePcm *), void *user)
 {
-    struct Input input = {.inject_gap = inject_gap};
+    if (!rate || rate % 50 || rate / 50 > max_frames)
+        return 1;
+    struct Input input = {.frames = rate / 50, .inject_gap = inject_gap};
     struct MsgPort *port = CreateMsgPort();
     struct AHIRequest *request = port ? (struct AHIRequest *)CreateIORequest(port, sizeof(*request)) : NULL;
     int status = 1;
@@ -122,7 +126,7 @@ int ahi_vad_run(unsigned seconds, int inject_gap,
         request->ahir_Version = 4;
         if (!OpenDevice((CONST_STRPTR)AHINAME, AHI_NO_UNIT, (struct IORequest *)request, 0)) {
             AHIBase = (struct Library *)request->ahir_Std.io_Device;
-            status = capture(seconds, &input, consume, user);
+            status = capture(rate, seconds, &input, consume, user);
             CloseDevice((struct IORequest *)request);
         }
         DeleteIORequest((struct IORequest *)request);

@@ -219,7 +219,7 @@ links the pinned KWS corpus and the native and host outputs.
 
 ### Live AHI endpoint probe
 
-For the native WebRTC probe, link `ahi_vad_input.c` alongside
+For the native WebRTC probe, link `ahi_pcm_input.c` alongside
 `webrtc_vad_host.c`, `src/voice/endpoint.c` and the WebRTC common audio
 archive. Use the matched hosted SDK and the capture-capable ALSA driver
 from AROS PR #2620. The AROS command accepts `--ahi <seconds> [--gap]`.
@@ -232,3 +232,15 @@ Use the process-local Pulse monitor ALSA config for a controlled voice
 signal, or the Pulse default for RDPSource. Release validation must
 distinguish these routes. See the
 [AHI/VAD evidence](../../AI_context/research/2026-12-09-ahi-vad.md).
+
+### Neural KWS from AHI
+
+Build `kws_ahi.c` with `ahi_pcm_input.c` and `src/voice/mfcc.c`,
+the matched hosted SDK, inference includes and `-lm`. Stage the two
+qualified IFG1 files and inference.library. Run
+`C:kws-ahi SYS:hey.ifg SYS:helper.ifg 16 --gap` with the capture-capable
+ALSA driver from PR #2620. The diagnostic option drops one 20 ms block.
+Use the Pulse monitor route and play the documented control WAV from
+the host when the guest prints `start=0`. The original `voice-kws`
+replay client remains the reference.
+[Control inputs and results](../../AI_context/research/2026-12-09-kws-ahi.md)

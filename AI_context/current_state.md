@@ -1,5 +1,7 @@
 # Current state — 2026-12-09
 
+The AHI/VAD increment is complete in its qualified scope. Hosted live AHI now also drives both trained KWS models through inference.library. Other capabilities and contention work remain paused for this increment. [AHI KWS evidence](research/2026-12-09-kws-ahi.md)
+
 The voice roadmap resumed for AHI and VAD only. The qualified driver from PR #2620 now feeds the existing WebRTC endpoint probe at 16 kHz. [AHI/VAD evidence](research/2026-12-09-ahi-vad.md)
 
 The owner authorized the integrated voice roadmap under [ISSUE-0022](issues/ISSUE-0022.md), superseding the prior voice implementation hold. Other E6 modalities and MCP expansion remain paused. VO0 is active. First evidence covers two explicit Flite voices on the host, the bounded PCM/energy replay control on the host and hosted x86_64, and a native speech.device catalog query. Audible native synthesis remains open because hosted ALSA did not have a default card/PCM. See the [audit, evidence and open gates](research/2026-12-09-voice-vo0.md).

@@ -1,0 +1,9 @@
+silence windows 21 [('hey', 0.0, 0), ('helper', 3e-06, 0)]
+negative windows 30 [('hey', 5.1e-05, 0), ('helper', 2e-05, 0)]
+english windows 30 [('hey', 0.994919, 6), ('helper', 2.3e-05, 0)]
+mandarin windows 40 [('hey', 0.005233, 0), ('helper', 0.934693, 1)]
+tail windows 20 [('hey', 0.0, 0), ('helper', 3e-06, 0)]
+frontend_us [0, 0, 0, 0] sum 0
+total_us [0, 4918, 5309, 16565] sum 70924
+gap expected=105840 resumed=106722
+end=150822 hey=0.000000 helper=0.000003 frontend_us=0 inference_us=0,0,0 total_us=0

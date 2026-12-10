@@ -1,5 +1,7 @@
 # Integrated voice roadmap — VO0–VO13
 
+The live hosted AHI KWS slice extends the qualified AHI/VAD input. Controlled model substitutions, gap recovery and replay passed. [AHI KWS evidence](../AI_context/research/2026-12-09-kws-ahi.md)
+
 The hosted AHI capture and VAD slice now runs through the driver from PR #2620, with live monitor endpointing and replay parity. [AHI/VAD evidence](../AI_context/research/2026-12-09-ahi-vad.md)
 
 2026-12-09. The owner authorized voice implementation under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). VO0–VO13 govern execution. The individual milestones in the research documents supply technical detail. Their earlier voice implementation hold is superseded. Pestinha remains an independent priority and the other E6 modalities and MCP expansion remain paused.
