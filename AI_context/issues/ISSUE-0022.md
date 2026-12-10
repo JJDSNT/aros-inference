@@ -1,5 +1,7 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
+The ORT feasibility checkpoint confirmed dynamic INT64 in the reduced CPU-only host runtime and native file IO, alignment and monotonic timing. Reduced ORT 1.20.1 cross-configures with local adjustments. AROS environment services and final link remain open. Standalone C++ probes exposed shutdown and exception handling gaps in the same guest. [ORT feasibility](../research/2026-12-10-ort-aros-feasibility.md)
+
 JVscribe native PCM frontend and host graph parity passed. The native ORT platform port and link remain open. Backend contention is independent. [JVscribe evidence](../research/2026-12-09-jvscribe-native.md)
 
 Exec signaling now wakes idle workers with a timer watchdog for owner abandonment. Hosted lifecycle and paced regression passed. [Dispatch evidence](../research/2026-12-09-worker-dispatch.md)

@@ -1,0 +1,64 @@
+--- a/cmake/CMakeLists.txt
++++ b/cmake/CMakeLists.txt
+@@ -55,7 +55,9 @@
+
+ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+ # NOTE: POSITION INDEPENDENT CODE hurts performance, and it only make sense on POSIX systems
+-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
++if(NOT CMAKE_SYSTEM_NAME STREQUAL "Generic")
++  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
++endif()
+
+ # Enable CTest
+ enable_testing()
+@@ -560,7 +562,7 @@
+ find_package(Threads)
+ # On Windows we directly use Windows APIs to do the job
+ # Android NDK doesn't provide the iconv lib.
+-if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
++if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Android" AND NOT CMAKE_SYSTEM_NAME STREQUAL "Generic")
+   find_package(Iconv REQUIRED)
+   set(ICONV_LIB Iconv::Iconv)
+ endif()
+--- a/onnxruntime/core/common/logging/logging.cc
++++ b/onnxruntime/core/common/logging/logging.cc
+@@ -16,7 +16,9 @@
+ #include "core/platform/windows/logging/etw_sink.h"
+ #else
+ #include <unistd.h>
+-#if defined(__MACH__) || defined(__wasm__) || defined(_AIX)
++#if defined(__AROS__)
++#include <proto/exec.h>
++#elif defined(__MACH__) || defined(__wasm__) || defined(_AIX)
+ #include <pthread.h>
+ #else
+ #include <sys/syscall.h>
+@@ -230,6 +232,8 @@
+   long tid;
+   thr_self(&tid);
+   return static_cast<unsigned int>(tid);
++#elif defined(__AROS__)
++  return static_cast<unsigned int>(GetETaskID(FindTask(nullptr)));
+ #elif defined(__wasm__) || defined(_AIX)
+   return static_cast<unsigned int>(pthread_self());
+ #else
+@@ -243,7 +247,7 @@
+ unsigned int GetProcessId() {
+ #ifdef _WIN32
+   return static_cast<unsigned int>(GetCurrentProcessId());
+-#elif defined(__MACH__) || defined(__wasm__) || defined(_AIX)
++#elif defined(__AROS__) || defined(__MACH__) || defined(__wasm__) || defined(_AIX)
+   return static_cast<unsigned int>(getpid());
+ #else
+   return static_cast<unsigned int>(syscall(SYS_getpid));
+--- a/onnxruntime/core/platform/posix/stacktrace.cc
++++ b/onnxruntime/core/platform/posix/stacktrace.cc
+@@ -3,7 +3,7 @@
+
+ #include "core/common/common.h"
+
+-#if !defined(__ANDROID__) && !defined(__wasm__) && !defined(_OPSCHEMA_LIB_) && !defined(_AIX)
++#if !defined(NDEBUG) && !defined(__ANDROID__) && !defined(__wasm__) && !defined(_OPSCHEMA_LIB_) && !defined(_AIX)
+ #include <execinfo.h>
+ #endif
+ #include <vector>

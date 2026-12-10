@@ -1,0 +1,88 @@
+=== config-cross.log ===
+  GCC version must be greater than or equal to 11.1
+=== config-cross-120.log ===
+  Could NOT find Iconv (missing: Iconv_LIBRARY Iconv_INCLUDE_DIR)
+=== cross-native-120-pic.log ===
+<command-line>: warning: "__PIC__" redefined
+<command-line>: warning: "__PIC__" redefined
+<command-line>: warning: "__PIC__" redefined
+<command-line>: warning: "__PIC__" redefined
+<command-line>: error: "__PIC__" redefined [-Werror]
+<command-line>: error: "__PIC__" redefined [-Werror]
+<command-line>: warning: "__PIC__" redefined
+<command-line>: warning: "__PIC__" redefined
+=== cross-native-120.log ===
+ort-120-aros-source/onnxruntime/core/common/logging/logging.cc:22:10: fatal error: sys/syscall.h: No such file or directory
+ort-120-aros-source/onnxruntime/core/platform/posix/env.cc:20:10: fatal error: dlfcn.h: No such file or directory
+ort-120-aros-source/onnxruntime/core/platform/posix/stacktrace.cc:7:10: fatal error: execinfo.h: No such file or directory
+cross-120-noiconv/MinSizeRel/_deps/abseil_cpp-src/absl/debugging/internal/elf_mem_image.h:44:10: fatal error: link.h: No such file or directory
+cross-120-noiconv/MinSizeRel/_deps/abseil_cpp-src/absl/debugging/internal/elf_mem_image.h:44:10: fatal error: link.h: No such file or directory
+=== native-adaptations.log ===
+compile common/logging/logging.cc
+common/logging/logging.cc.obj: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+compile platform/posix/stacktrace.cc
+platform/posix/stacktrace.cc.obj: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+=== Abseil AROS debug archive after ELF guard ===
+elf_mem_image.cc.obj compiled
+vdso_support.cc.obj compiled
+libabsl_debugging_internal.a archived
+=== host-wheel.log ===
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.22.1 model_bytes=113 setup_cpu_ms=22.713 run_cpu_ms=0.066
+max_rss_kib=22780 process_seconds=0.07
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.22.1 model_bytes=1296 setup_cpu_ms=24.479 run_cpu_ms=0.075
+max_rss_kib=22488 process_seconds=0.03
+21091568 .voice-work/host/aros-piper-venv/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.22.1
+16608 ort-port-host
+113 fixture/dynamic-int64.onnx
+1296 fixture/dynamic-int64.ort
+149 fixture/dynamic-int64.required_operators_and_types.config
+=== host-wheel120.log ===
+runtime 1.20.1
+dynamic-int64.onnx int64_dynamic=pass
+dynamic-int64.ort int64_dynamic=pass
+aros-jvscribe.onnx valid_frames 22 text olá mundo
+jvscribe.with_runtime_opt.ort valid_frames 22 text olá mundo
+=== hosted AROS SDK control ===
+open/fstat/lseek/read, align64, monotonic: PASS
+=== hosted AROS C++ control, independent boots with 64 KiB stack ===
+ort-platform-cpp size_bytes=1181256
+threads guest_exit=1
+open/fstat/lseek/read, align64, monotonic: PASS
+std::thread joined after condition_variable notification
+Error: 0x80000002 - Hardware bus fault/address error
+PC   : 0x0000000000000000
+exceptions guest_exit=1 (12-second timeout)
+open/fstat/lseek/read, align64, monotonic: PASS
+No exception catch marker
+=== regenerated fixtures matched byte for byte ===
+ac075d5a2592726eb32e8192aa9acc502cd3b94dc35f3886780fc8aa3ad6e40c  dynamic-int64.onnx
+c4af4ef497442d92c1fae481810b2bd80ac4f660b24c855a49bfaedb6579b8df  dynamic-int64.ort
+=== hosted AROS C++ cleanup follow-up ===
+ort-platform-cpp size_bytes=1181376
+threads guest_exit=1 (trap signal 11 with RIP zero)
+open/fstat/lseek/read, align64, monotonic: PASS
+std::thread joined after condition_variable notification
+No marker after destruction of the thread and synchronization objects
+=== common target after tested ORT and Abseil adjustments ===
+platform/posix/env.cc:20:10: fatal error: dlfcn.h: No such file or directory
+ninja: build stopped: cannot make progress due to previous errors.
+=== host-wheel120-c.log ===
+16559416 wheel120/onnxruntime/capi/libonnxruntime.so.1.20.1
+16608 ort-port-full120-host
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 model_bytes=1296 setup_cpu_ms=28.339 run_cpu_ms=0.079
+max_rss_kib=20296 process_seconds=0.03
+=== host-minimal-120-measure.log ===
+1444216 host-120/MinSizeRel/libonnxruntime.so.1.20.1
+16608 ort-port-minimal-host
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 model_bytes=1296 setup_cpu_ms=1.094 run_cpu_ms=0.082
+max_rss_kib=5276 process_seconds=0.00
+ONNX format model is not supported in this build.
+Direct ONNX rejected

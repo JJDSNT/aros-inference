@@ -1,5 +1,7 @@
 # STT roadmap — proposal
 
+S2 backend checkpoint. The CPU-only ORT Basic minimal build passed dynamic INT64 on Linux and cross-configures with the hosted x86_64 SDK. The next native gate is the environment layer and a linked dynamic INT64 control graph, followed by the JVscribe operator set. [ORT feasibility](../AI_context/research/2026-12-10-ort-aros-feasibility.md)
+
 Integrated voice authorization applies. S2 now has native PCM feature replay, with full native graph execution and inference.library integration pending. [JVscribe evidence](../AI_context/research/2026-12-09-jvscribe-native.md)
 
 2026-12-09. Supersedes the preliminary S0-S6 research sketch. Work follows the integrated voice authorization.

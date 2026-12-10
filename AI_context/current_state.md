@@ -1,4 +1,6 @@
-# Current state — 2026-12-09
+# Current state — 2026-12-10
+
+The reduced CPU-only ORT 1.20.1 host build ran the dynamic INT64 control. The port experiment configured on the hosted x86_64 SDK and compiled targeted platform objects. The native graph and runtime memory gates remain open at the AROS environment layer. Standalone C++ probes exposed shutdown and exception handling gaps in the same guest. [ORT feasibility](research/2026-12-10-ort-aros-feasibility.md)
 
 The Exec worker wakeup is complete. Residual backend contention is tracked separately. JVscribe now has matched native PCM features and a full host graph through a bounded named tensor probe. Full native graph execution remains open. [JVscribe evidence](research/2026-12-09-jvscribe-native.md)
 
