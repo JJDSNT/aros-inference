@@ -15,7 +15,7 @@ capabilities, remaining qualification and implementation gaps.
 | VO4 | Partial | WebRTC VAD endpoint onset/end, replay parity, live AHI monitor gap handling and missing-input cleanup | Microphone, noise and speech variability, tuning and resource limits | Neural VAD comparison and pluggable selection |
 | VO5 | Partial | Two trained KWS models in PCM replay and controlled live AHI, substitution, isolation, rejection and gap reset | Held-out real speech, accents, noise and confusables, continuous cadence and load | General multi-detector service and configurable activation phrases |
 | VO6 | Partial | Native JVscribe pt-BR replay through `stt`, Linux transcript/frame parity for two samples, typed dynamic bindings | Corpus WER/CER, long-input resource budgets and deployment portability | Live STT, causal streaming, partials, long-file segmentation and timestamps |
-| VO7 | Partial | Native Piper Faber pt-BR prephonemized synthesis through `tts`, Linux PCM parity, dynamic duration, short-buffer rejection and release | Native frontend and playback lifecycle, stochastic controls, held-out quality and resource ceilings | Native text normalization/phonemization, standalone conventional synthesis path, speech.device client qualification beyond catalog, long-text segmentation and streaming/playback service |
+| VO7 | Partial | Native Piper Faber pt-BR from UTF-8 and prephonemized replay through `tts`, Linux token/PCM parity, dynamic duration, short-buffer rejection and release | Playback lifecycle, stochastic controls, held-out quality and resource ceilings | Standalone conventional synthesis path, speech.device client qualification beyond catalog, long-text segmentation and streaming/playback service |
 | VO8 | Partial | Native replay with fixed and floating SpeexDSP and WebRTC AEC3, selectable controls, delay and resource observations | Local speech preservation, delay extremes, convergence, stream transitions and recorded-room/live duplex acoustic tests | Integrated render-reference and delay alignment path, production selection and lifecycle policy |
 
 A native AHI duplex transport passed separately on the qualified branch
@@ -48,8 +48,8 @@ Agents and MCP are independent of this application.
 
 Prioritize blockers exposed by that path. Use prior narrow KWS, AHI,
 VAD, STT, TTS and barge-in evidence as component baselines. Validate
-the dialogue loop with Shell text while investigating a reproducible
-native pt-BR phonemizer, multilingual model suitability, the memory
+the dialogue loop with Shell text and the reproducible native pt-BR
+phonemizer while investigating multilingual model suitability, the memory
 budget for co-resident stages, and contention under live capture.
 Use serial ownership where evidence supports it, then test overlap
 needed for wake listening and interruption. Keep generative policy,
@@ -64,6 +64,11 @@ initial SmolLM2 and prompt controls remain documented. Broader response
 quality, co-resident memory and interactive voice latency remain
 open. [Model comparison and native evidence](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
 
+The demonstrator has a native UTF-8 to PCM path for Piper Faber pt-BR.
+An isolated eSpeak NG process creates sentence bindings, and the existing
+ORT backend renders them through the optional TTS profile. Joining this
+path to live dialogue and AHI playback remains open. [Native Piper text evidence](../AI_context/research/2026-12-11-piper-native-text.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -74,7 +79,7 @@ and conversational continuation after the interruption remain open.
 
 VO9 qualifies one controlled native half-duplex turn. Its remaining
 work covers live microphone timing, capture rearm across turns,
-open-ended responses, native phonemization and endpointer-driven
+open-ended responses using the native phonemizer and endpointer-driven
 admission. Its qualified turn provides the baseline for later integration.
 [Half-duplex evidence](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
 

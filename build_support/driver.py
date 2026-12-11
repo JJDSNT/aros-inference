@@ -112,6 +112,24 @@ def build_voice_dialogue():
     publish(stage, "voice-dialogue")
 
 
+def build_piper_text():
+    _, prefix, sdk_key = validate_pair(Path(os.environ["AROS_SDK"]).expanduser())
+    source = ROOT / "apps/piper-pcm.c"
+    headers = BUILD / "hosted-x86_64/tts/Developer/include"
+    inputs = [Path(__file__), source, headers / "proto/inference.h",
+              headers / "libraries/inference.h"]
+    key = fingerprint(inputs, [sdk_key])[:20]
+    stage = BUILD / "work" / f"piper-text-{key}" / "stage"
+    binary = stage / "C/piper-pcm"
+    if not binary.exists():
+        binary.parent.mkdir(parents=True, exist_ok=True)
+        temporary = binary.with_suffix(".new")
+        run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-I", headers, source, "-o", temporary)
+        temporary.replace(binary)
+    publish(stage, "piper-text")
+
+
 def build(profile):
     tools = ["cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"]
     if profile in ORT_PROFILES or profile in ("webrtc", "jvscribe-frontend"):
@@ -240,7 +258,7 @@ def publish(stage, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=[*PROFILES, "hosted-x86_64-voice-dialogue", "clean", "distclean"])
+    parser.add_argument("target", choices=[*PROFILES, "hosted-x86_64-voice-dialogue", "hosted-x86_64-piper-text", "clean", "distclean"])
     args = parser.parse_args()
     try:
         with (ROOT / ".inference-build.lock").open("a") as lock:
@@ -254,6 +272,8 @@ def main():
                         shutil.rmtree(path)
             elif args.target == "hosted-x86_64-voice-dialogue":
                 build_voice_dialogue()
+            elif args.target == "hosted-x86_64-piper-text":
+                build_piper_text()
             else:
                 build(PROFILES[args.target])
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

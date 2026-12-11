@@ -105,6 +105,11 @@ manifest. The native client synthesizes signed 16-bit mono PCM at 22,050 Hz
 and the test compares it with Linux and retains WAVs in the check
 directory. The build target itself needs no model or phonemizer.
 
+Run `make hosted-x86_64-piper-text` to build the native Piper text tools.
+`make check-hosted-x86_64-piper-text` uses the same kernel overlay to
+compare native text-to-PCM against the pinned Linux reference. See the
+[deployment and Shell commands](../ports/espeak-ng/README.md).
+
 Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
 control. It stages the existing STT, TTS and frontend targets, builds
 the guest controller and checks a Pulse monitor recording. Set

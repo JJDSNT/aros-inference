@@ -289,6 +289,43 @@ def piper(image, stage, out, cache):
     run(python, reference, "compare", out, guest)
 
 
+def piper_text(image, stage, out, cache):
+    model, config = (fixture(cache, name) for name in ("piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    reference = ROOT / "tests/voice/piper_text.py"
+    run(python, reference, "prepare", model, config, out)
+    guest = voice_guest(image, out, require_kernel=True)
+    phonemizer = stage.parent / "piper-phonemizer"
+    shutil.copytree(phonemizer / "Voice", guest / "Voice")
+    shutil.copy2(phonemizer / "C/piper-phonemize", guest / "C")
+    shutil.copy2(stage / "C/piper-pcm", guest / "C")
+    shutil.copy2(stage.parent / "tts/Libs/inference.library", guest / "Libs")
+    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
+    shutil.copy2(out / "faber.map", guest)
+    commands = []
+    jobs = []
+    counts = (out / "counts").read_text().split()
+    for n in range(1, len(counts) + 1):
+        shutil.copy2(out / f"text-{n}", guest)
+        commands.append(
+            f"C:piper-phonemize >SYS:phoneme-{n}.log SYS:Voice SYS:faber.map SYS:text-{n} SYS:voice-{n}")
+        jobs.extend((f"SYS:voice-{n}", f"SYS:voice-{n}.pcm"))
+    commands.append("C:piper-pcm >SYS:render.log SYS:faber.ort --join " + " ".join(jobs))
+    (guest / "invalid-utf8").write_bytes(bytes((0xc3, 0x28)))
+    commands += [
+        "C:piper-phonemize >SYS:invalid.log SYS:Voice SYS:faber.map SYS:invalid-utf8 SYS:invalid",
+        "If WARN", "Echo >SYS:invalid-rejected pass", "EndIf",
+    ]
+    boot(guest, out, commands, timeout=240, xvfb=True)
+    require_log(guest / "invalid-rejected", "pass")
+    if list(guest.glob("invalid-*.in")):
+        raise ValueError("Malformed UTF-8 produced bindings")
+    for n, count in enumerate(counts, 1):
+        require_log(guest / f"phoneme-{n}.log", f"sentences={count} ")
+    require_log(guest / "render.log", "library_expunged=pass")
+    run(python, reference, "compare", out, guest)
+
+
 def half_duplex(image, stage, out, cache, *, duplex=False):
     stt, tokens, tts, config = (fixture(cache, name) for name in (
         "jvscribe", "jvscribe-tokens", "piper-faber-model", "piper-faber-config"))
@@ -413,7 +450,7 @@ ctl.!default {{ type pulse }}
 CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
-          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper,
+          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
 
 

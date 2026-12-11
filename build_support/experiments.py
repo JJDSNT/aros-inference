@@ -8,6 +8,7 @@ from pathlib import Path
 
 from acquire import acquire
 from prepare import prepare
+from phonemizer import INPUTS as PHONEMIZER_INPUTS, build_phonemizer
 
 SUPPORT = Path(__file__).resolve().parent
 ROOT = SUPPORT.parent
@@ -21,6 +22,7 @@ ORT_BINDING = [base / name for base in (VOICE, ROOT / "src/ort")
 ORT_PROFILES = {"onnxruntime": "control", "jvscribe-ort": "jvscribe", "piper-ort": "piper"}
 
 INPUTS = {
+    "piper-phonemizer": PHONEMIZER_INPUTS,
     "onnxruntime": [*ORT_INPUTS, *ORT_BINDING, ORT / "dynamic-int64.required_operators_and_types.config",
                     VOICE / "ort_platform_probe.c", VOICE / "ort_platform_cpp_probe.cpp",
                     VOICE / "ort_port_probe.c"],
@@ -89,6 +91,8 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
         if profile == "control":
             for probe in ("ort-platform", "ort-platform-cpp"):
                 shutil.copy2(ort_work / "aros" / probe, clients)
+    elif name == "piper-phonemizer":
+        build_phonemizer(work, cache, prefix, jobs, env)
     elif name == "webrtc":
         wheel = acquire(cache, "meson")
         host = work / "host"

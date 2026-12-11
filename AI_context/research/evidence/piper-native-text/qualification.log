@@ -1,0 +1,42 @@
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+pass
+binding=SYS:voice-1-1.in tokens=31
+sentences=1 unknown_codepoints=0
+binding=SYS:voice-2-1.in tokens=141
+sentences=1 unknown_codepoints=0
+binding=SYS:voice-3-1.in tokens=79
+binding=SYS:voice-3-2.in tokens=105
+sentences=2 unknown_codepoints=0
+binding=SYS:voice-4-1.in tokens=31
+binding=SYS:voice-4-2.in tokens=55
+binding=SYS:voice-4-3.in tokens=147
+sentences=3 unknown_codepoints=0
+binding=SYS:voice-5-1.in tokens=165
+sentences=1 unknown_codepoints=0
+binding=SYS:voice-6-1.in tokens=29
+binding=SYS:voice-6-2.in tokens=77
+sentences=2 unknown_codepoints=0
+binding=SYS:voice-7-1.in tokens=99
+sentences=1 unknown_codepoints=0
+guest_free_before=530429792
+setup_wall_seconds=68.171609 guest_free_loaded=442100640
+pcm=SYS:voice-1.pcm tokens=31 scale=1.00 samples=20736 inference_wall_seconds=0.795215 rtf=0.8456 guest_free_after_run=442096032
+pcm=SYS:voice-2.pcm tokens=141 scale=1.00 samples=70656 inference_wall_seconds=2.074738 rtf=0.6475 guest_free_after_run=442096032
+pcm=SYS:voice-3.pcm tokens=79 scale=1.00 samples=40192 inference_wall_seconds=1.194999 rtf=0.6556 guest_free_after_run=442096032
+pcm=SYS:voice-3.pcm tokens=105 scale=1.00 samples=48384 inference_wall_seconds=1.379952 rtf=0.6289 guest_free_after_run=442096032
+pcm=SYS:voice-4.pcm tokens=31 scale=1.00 samples=24576 inference_wall_seconds=0.729905 rtf=0.6549 guest_free_after_run=442096032
+pcm=SYS:voice-4.pcm tokens=55 scale=1.00 samples=26368 inference_wall_seconds=0.810096 rtf=0.6774 guest_free_after_run=442096032
+pcm=SYS:voice-4.pcm tokens=147 scale=1.00 samples=71936 inference_wall_seconds=2.050083 rtf=0.6284 guest_free_after_run=442096032
+pcm=SYS:voice-5.pcm tokens=165 scale=1.00 samples=87040 inference_wall_seconds=2.485048 rtf=0.6295 guest_free_after_run=442096032
+pcm=SYS:voice-6.pcm tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.499989 rtf=0.6525 guest_free_after_run=442096032
+pcm=SYS:voice-6.pcm tokens=77 scale=1.00 samples=37376 inference_wall_seconds=1.254993 rtf=0.7404 guest_free_after_run=442096032
+pcm=SYS:voice-7.pcm tokens=99 scale=1.00 samples=47872 inference_wall_seconds=1.750109 rtf=0.8061 guest_free_after_run=442096032
+library_expunged=pass guest_free_released=529172192
+passage=1 ids=byte-identical sentences=1 pcm=s16le/mono/22050 samples=20736 snr_db=83.04 correlation=1.0000000
+passage=2 ids=byte-identical sentences=1 pcm=s16le/mono/22050 samples=70656 snr_db=85.67 correlation=1.0000000
+passage=3 ids=byte-identical sentences=2 pcm=s16le/mono/22050 samples=88576 snr_db=88.87 correlation=1.0000000
+passage=4 ids=byte-identical sentences=3 pcm=s16le/mono/22050 samples=122880 snr_db=84.71 correlation=1.0000000
+passage=5 ids=byte-identical sentences=1 pcm=s16le/mono/22050 samples=87040 snr_db=89.36 correlation=1.0000000
+passage=6 ids=byte-identical sentences=2 pcm=s16le/mono/22050 samples=54272 snr_db=88.51 correlation=1.0000000
+passage=7 ids=byte-identical sentences=1 pcm=s16le/mono/22050 samples=47872 snr_db=89.90 correlation=1.0000000
+PASS hosted-x86_64 piper-text

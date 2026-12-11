@@ -18,6 +18,11 @@ initial SmolLM2 and prompt controls remain documented. Broader response
 quality, co-resident memory and interactive voice latency remain
 open. [Model comparison and native evidence](../research/2026-12-11-ptbr-dialogue-models.md)
 
+The demonstrator has a native UTF-8 to PCM path for Piper Faber pt-BR.
+An isolated eSpeak NG process creates sentence bindings, and the existing
+ORT backend renders them through the optional TTS profile. Joining this
+path to live dialogue and AHI playback remains open. [Native Piper text evidence](../research/2026-12-11-piper-native-text.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -28,7 +33,7 @@ and conversational continuation after the interruption remain open.
 
 VO9 qualifies one controlled native half-duplex turn. Its remaining
 work covers live microphone timing, capture rearm across turns,
-open-ended responses, native phonemization and endpointer-driven
+open-ended responses using the native phonemizer and endpointer-driven
 admission. The qualified VO9 turn provides the baseline for later integration.
 [Half-duplex evidence](../research/2026-12-11-half-duplex-ahi-voice.md)
 
@@ -39,7 +44,7 @@ earlier task only when it blocks this turn. The records below preserve
 the order and scope of the component evidence.
 [VO0–VO8 qualification matrix](../../docs/voice-roadmap.md#qualification-and-open-work-through-vo8)
 
-VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../research/2026-12-11-piper-faber-inference-library.md)
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. The native phonemizer increment is recorded above. Playback integration and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../research/2026-12-11-piper-faber-inference-library.md)
 
 VO6 qualifies the integrated JVscribe PCM replay on hosted x86_64 with the kernel from AROS PR #2659. The client explicitly selects the optional ORT CPU backend and uses the generic named tensor request. Both locked Brazilian Portuguese samples matched Linux CTC decisions and transcripts. The independent INT64 control passed by file and by buffer. Live capture, streaming, long-file handling and broader quality and resource gates remain open. [Integrated JVscribe evidence](../research/2026-12-11-jvscribe-inference-library.md)
 

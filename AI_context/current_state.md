@@ -8,6 +8,11 @@ initial SmolLM2 and prompt controls remain documented. Broader response
 quality, co-resident memory and interactive voice latency remain
 open. [Model comparison and native evidence](research/2026-12-11-ptbr-dialogue-models.md)
 
+The demonstrator has a native UTF-8 to PCM path for Piper Faber pt-BR.
+An isolated eSpeak NG process creates sentence bindings, and the existing
+ORT backend renders them through the optional TTS profile. Joining this
+path to live dialogue and AHI playback remains open. [Native Piper text evidence](research/2026-12-11-piper-native-text.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -27,7 +32,7 @@ The owner selected the wake-word-activated pt-BR Shell demonstrator
 as the next integrator. The earlier milestones retain their open gates.
 [Demonstrator acceptance](../docs/voice-roadmap.md#active-work)
 
-VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](research/2026-12-11-piper-faber-inference-library.md)
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. The native phonemizer increment is recorded above. Playback integration and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](research/2026-12-11-piper-faber-inference-library.md)
 
 VO6 now has native Brazilian Portuguese PCM replay through inference.library on hosted x86_64. The optional STT profile uses the native frontend and the reduced ONNX Runtime CPU backend with automatic dispatch on the kernel from AROS PR #2659. Both locked samples matched Linux CTC decisions and transcripts. The independent INT64 file and buffer controls passed. Live STT, streaming and longer files remain open. [Integrated JVscribe evidence](research/2026-12-11-jvscribe-inference-library.md)
 

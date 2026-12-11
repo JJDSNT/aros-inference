@@ -1,0 +1,53 @@
+--- a/src/include/compat/endian.h
++++ b/src/include/compat/endian.h
+@@ -23,6 +23,18 @@
+ #if __has_include_next(<endian.h>)
+ #	pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
+ #	include_next <endian.h>
++#	if defined(__AROS__)
++#		if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
++#			ifndef le16toh
++#				define le16toh(x) (x)
++#			endif
++#			ifndef le32toh
++#				define le32toh(x) (x)
++#			endif
++#		else
++#			error AROS eSpeak data loading is qualified only on little-endian targets
++#		endif
++#	endif
+ #elif __has_include(<sys/endian.h>)
+ #	include <sys/endian.h>
+ #	if !defined(be16toh)
+--- a/cmake/deps.cmake
++++ b/cmake/deps.cmake
+@@ -13,7 +13,9 @@
+ if (MBROLA_BIN)
+   set(HAVE_MBROLA ON)
+ endif(MBROLA_BIN)
+-if (SONIC_LIB AND SONIC_INC)
++if (DEFINED USE_LIBSONIC AND NOT USE_LIBSONIC)
++  set(HAVE_LIBSONIC OFF)
++elseif (SONIC_LIB AND SONIC_INC)
+   set(HAVE_LIBSONIC ON)
+ else()
+   FetchContent_Declare(sonic-git
+--- a/src/libespeak-ng/CMakeLists.txt
++++ b/src/libespeak-ng/CMakeLists.txt
+@@ -48,6 +48,8 @@
+ if (NOT MSVC)
++  if (NOT ESPEAK_AROS_STATIC)
++    target_compile_options(espeak-ng PRIVATE "-fPIC")
++  endif()
+   target_compile_options(espeak-ng PRIVATE
+-    "-fPIC"
+     "-fvisibility=hidden"
+     "-fno-exceptions"
+     "-fwrapv"
+--- a/src/ucd-tools/CMakeLists.txt
++++ b/src/ucd-tools/CMakeLists.txt
+@@ -10 +10,3 @@
+-set_property(TARGET ucd PROPERTY POSITION_INDEPENDENT_CODE ON)
++if (NOT ESPEAK_AROS_STATIC)
++  set_property(TARGET ucd PROPERTY POSITION_INDEPENDENT_CODE ON)
++endif()

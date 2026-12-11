@@ -1,6 +1,6 @@
 # TTS development roadmap — proposal
 
-VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../AI_context/research/2026-12-11-piper-faber-inference-library.md)
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. A second increment qualifies native UTF-8 phonemization and joined PCM through the same backend. Playback integration, long-text segmentation and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../AI_context/research/2026-12-11-piper-faber-inference-library.md) · [Native text evidence](../AI_context/research/2026-12-11-piper-native-text.md)
 
 2026-12-09. Independent A and B tracks; no stage in one blocks the other. The owner authorized the neural VO7 increment under ISSUE-0022.
 

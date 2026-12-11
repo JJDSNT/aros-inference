@@ -4,13 +4,13 @@ AROS_SDK ?= $(HOME)/aros-sdk/hosted-x86_64/current
 BUILD_JOBS ?= 6
 export AROS_SDK BUILD_JOBS INFERENCE_TEST_ALLOCATIONS INFERENCE_TRACE_REQUESTS
 
-HOSTED_COMPONENTS := onnxruntime webrtc speexdsp jvscribe-frontend
+HOSTED_COMPONENTS := piper-phonemizer onnxruntime webrtc speexdsp jvscribe-frontend
 HOSTED_TARGETS := $(addprefix hosted-x86_64-,core language $(HOSTED_COMPONENTS))
 HOSTED_TARGETS += hosted-x86_64-jvscribe-ort hosted-x86_64-stt hosted-x86_64-tts
-HOSTED_CHECKS := $(addprefix check-,$(HOSTED_TARGETS))
+HOSTED_CHECKS := $(addprefix check-,$(filter-out hosted-x86_64-piper-phonemizer,$(HOSTED_TARGETS)))
 HOSTED_SMOKE_CHECKS := $(filter-out check-hosted-x86_64-jvscribe-ort check-hosted-x86_64-stt check-hosted-x86_64-tts,$(HOSTED_CHECKS))
 
-.PHONY: help check-hosted-x86_64-voice-dialogue-ptbr hosted-x86_64-voice-dialogue check-hosted-x86_64-voice-dialogue check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean
+.PHONY: help check-hosted-x86_64-voice-dialogue-ptbr hosted-x86_64-voice-dialogue check-hosted-x86_64-voice-dialogue check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean hosted-x86_64-piper-text check-hosted-x86_64-piper-text
 help:
 	@printf "%s\n" "make hosted-x86_64-core       ncnn and SNN" \
 		"make hosted-x86_64-language  core plus the static llama.cpp backend" \
@@ -21,6 +21,8 @@ help:
 		"make hosted-x86_64-jvscribe-frontend  PCM feature extraction control" \
 		"make hosted-x86_64-jvscribe-ort  experimental JVscribe CPU graph" \
 		"make hosted-x86_64-stt       core plus the reduced ONNX Runtime backend" \
+		"make hosted-x86_64-piper-text  native Piper text frontend and PCM renderer" \
+		"make check-hosted-x86_64-piper-text  compare native UTF-8 to PCM with Linux" \
 		"make hosted-x86_64-all       build every hosted profile and control" \
 		"make check-hosted-x86_64-all  acquire fixtures and run native smoke regressions" \
 		"make check-hosted-x86_64-jvscribe-ort  compare both known utterances on AROS and Linux" \
@@ -33,12 +35,18 @@ help:
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
 
-hosted-x86_64-all: $(HOSTED_TARGETS)
+hosted-x86_64-all: $(HOSTED_TARGETS) hosted-x86_64-piper-text
 check-hosted-x86_64-all: $(HOSTED_SMOKE_CHECKS)
 
 hosted-x86_64-stt: hosted-x86_64-jvscribe-ort
 hosted-x86_64-tts: hosted-x86_64-piper-ort
 check-hosted-x86_64-stt check-hosted-x86_64-jvscribe-ort: hosted-x86_64-jvscribe-frontend
+
+hosted-x86_64-piper-text: hosted-x86_64-tts hosted-x86_64-piper-phonemizer
+	$(PYTHON) build_support/driver.py $@
+
+check-hosted-x86_64-piper-text: hosted-x86_64-piper-text
+	$(PYTHON) tests/hosted.py piper-text
 
 check-hosted-x86_64-half-duplex: hosted-x86_64-stt hosted-x86_64-tts hosted-x86_64-jvscribe-frontend
 	$(PYTHON) tests/hosted.py half-duplex

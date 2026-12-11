@@ -10,12 +10,13 @@ from acquire import PORTS, acquire
 
 ROOT = PORTS.parent
 PATCHES = {
+    "espeak-ng": PORTS / "espeak-ng/aros.patch",
     "llama": ROOT / "tests/e4/aros-static.patch",
 }
 
 
-def prepare(cache, name, destination):
-    archive = acquire(cache, name)
+def prepare(cache, name, destination, **options):
+    archive = acquire(cache, name, **options)
     patch = PATCHES.get(name)
     with archive.open("rb") as source:
         stamp = hashlib.file_digest(source, "sha256").hexdigest() + "\n"
