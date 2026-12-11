@@ -1,5 +1,7 @@
 # Integrated voice roadmap — VO0–VO13
 
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../AI_context/research/2026-12-11-piper-faber-inference-library.md)
+
 VO6 now demonstrates native Brazilian Portuguese PCM replay through the optional ORT CPU backend of inference.library. Both locked JVscribe samples matched Linux CTC decisions and transcripts on hosted x86_64 with the kernel from AROS PR #2659. Live recognition, causal streaming, long-file handling and broader qualification remain open. [Integrated JVscribe evidence](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
 
 The live hosted AHI KWS slice extends the qualified AHI/VAD input. Controlled model substitutions, gap recovery and replay passed. [AHI KWS evidence](../AI_context/research/2026-12-09-kws-ahi.md)

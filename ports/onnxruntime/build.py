@@ -126,7 +126,7 @@ def configure(args, build, ort, definitions):
             "AROS_ORT_PROFILE": args.profile,
             "FLATBUFFERS_BUILD_FLATC": "OFF",
         })
-    manifest = MANIFEST if args.profile == "control" else PORT / "jvscribe.config"
+    manifest = MANIFEST if args.profile == "control" else PORT / f"{args.profile}.config"
     run(sys.executable, ort / "tools/ci_build/build.py", "--build_dir", build,
         "--config", "MinSizeRel", "--cmake_generator", "Ninja",
         "--minimal_build", "--disable_ml_ops", "--disable_contrib_ops",
@@ -199,14 +199,14 @@ def main():
     parser.add_argument("--cxx", type=Path, help="AROS cross C++ compiler")
     parser.add_argument("--sdk", type=Path, help="AROS Developer sysroot")
     parser.add_argument("--probe", action="store_true", help="Run the host graph after linking")
-    parser.add_argument("--profile", choices=["control", "jvscribe"], default="control")
+    parser.add_argument("--profile", choices=["control", "jvscribe", "piper"], default="control")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("Use positive --jobs")
     if args.mode == "aros" and not all((args.cc, args.cxx, args.sdk)):
         parser.error("Supply --cc, --cxx and --sdk for AROS")
-    if args.profile == "jvscribe" and args.mode != "aros":
-        parser.error("The JVscribe profile is available in AROS mode")
+    if args.profile != "control" and args.mode != "aros":
+        parser.error("Voice profiles are available in AROS mode")
     if args.probe and args.mode != "host":
         parser.error("--probe is available with host mode")
     if args.mode != "fetch" and find_spec("flatbuffers") is None:

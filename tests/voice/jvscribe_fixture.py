@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import os
 import re
 import resource
 import subprocess
@@ -14,10 +13,10 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
+from ort_package import package_model
 from jvscribe_host import decode_ctc, features, read_symbols
 
 ROOT = Path(__file__).resolve().parents[2]
-ORT_PORT = ROOT / "ports/onnxruntime"
 SAMPLES = {
     "a": ("7bd9b024a10f4c3bb6f8f6e00e34d67b294388f2b91af99fa0c8ce4890cd489d",
           94, 22, "olá mundo"),
@@ -32,21 +31,8 @@ def verify_hash(path, expected):
             raise ValueError(f"Unexpected SHA-256 for {path}")
 
 
-def manifest(path):
-    return [line for line in path.read_text().splitlines() if line and not line.startswith("#")]
-
-
 def prepare(model, audio_model, audio_config, output):
-    subprocess.run([
-        sys.executable, "-m", "onnxruntime.tools.convert_onnx_models_to_ort",
-        "--optimization_style", "Fixed", "--enable_type_reduction", "--output_dir",
-        output, model,
-    ], env=dict(os.environ, ORT_CONVERT_ONNX_MODELS_TO_ORT_OPTIMIZATION_LEVEL="basic"), check=True)
-    if manifest(output / f"{model.stem}.required_operators_and_types.basic.config") != manifest(
-            ORT_PORT / "jvscribe.config"):
-        raise ValueError("Converted JVscribe model differs from the native operator/type manifest")
-    with (output / f"{model.stem}.basic.ort").open("rb") as stream:
-        print(f"ort_package_sha256={hashlib.file_digest(stream, 'sha256').hexdigest()}", flush=True)
+    package_model(model, output, "jvscribe")
 
     # Recreate the prior synthetic controls through the existing host reference.
     subprocess.run([

@@ -1,0 +1,33 @@
+ort_package_sha256=681c0117306fecc5353f7e751268ea4df525524dcab49f634318d307590e2aa4
+linux_setup_wall_seconds=2.361132
+case=1 linux_samples=20736 linux_inference_wall_seconds=0.262341 linux_pcm_sha256=3fd6e2bab8cbf27dd70aeb1104da37155af390cb1f893cd255b94f02d532688c
+case=2 linux_samples=70656 linux_inference_wall_seconds=0.887205 linux_pcm_sha256=dfee9556eebf7bea970d28d84725eae059eadc9d614cd0886189205405a7e0be
+case=3a linux_samples=40192 linux_inference_wall_seconds=0.474498 linux_pcm_sha256=e11832b1556fb8a3b13370f2fd5c3325ca6a145d85a711f5a287baf63c408510
+case=3b linux_samples=48384 linux_inference_wall_seconds=0.559156 linux_pcm_sha256=f0432e60c7b3a114ce409dd7751b118125d3d6d307d9b49eb1b445075dcb1009
+case=fast linux_samples=12032 linux_inference_wall_seconds=0.154348 linux_pcm_sha256=2c2ec313c914d51167a22ae9342474d09a61e530cb749289fdaa94165befc120
+case=slow linux_samples=37376 linux_inference_wall_seconds=0.415181 linux_pcm_sha256=328d2bd2c36a22af866a6df84df73d78f5bdca560e5480567a80a2b05cec32f8
+case=repeat linux_samples=20736 linux_inference_wall_seconds=0.260019 linux_pcm_sha256=3fd6e2bab8cbf27dd70aeb1104da37155af390cb1f893cd255b94f02d532688c
+linux_peak_rss_kib=207444
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+guest_free_before=530665072
+setup_wall_seconds=22.704671 guest_free_loaded=442318960
+short_buffer_atomic=pass
+pcm=SYS:1.pcm tokens=31 scale=1.00 samples=20736 inference_wall_seconds=0.270127 rtf=0.2872 guest_free_after_run=442318960
+pcm=SYS:2.pcm tokens=141 scale=1.00 samples=70656 inference_wall_seconds=1.019981 rtf=0.3183 guest_free_after_run=442318960
+pcm=SYS:3a.pcm tokens=79 scale=1.00 samples=40192 inference_wall_seconds=0.700011 rtf=0.3840 guest_free_after_run=442318960
+pcm=SYS:3b.pcm tokens=105 scale=1.00 samples=48384 inference_wall_seconds=0.803791 rtf=0.3663 guest_free_after_run=442318960
+pcm=SYS:fast.pcm tokens=31 scale=0.50 samples=12032 inference_wall_seconds=0.205094 rtf=0.3759 guest_free_after_run=442318960
+pcm=SYS:repeat.pcm tokens=31 scale=1.00 samples=20736 inference_wall_seconds=0.374854 rtf=0.3986 guest_free_after_run=442318960
+pcm=SYS:slow.pcm tokens=31 scale=2.00 samples=37376 inference_wall_seconds=0.669716 rtf=0.3951 guest_free_after_run=442318960
+library_expunged=pass guest_free_released=529390480
+case=1 pcm=s16le/mono/22050 samples=20736 peak=0.634388 rms=0.084357 snr_db=83.04 correlation=1.0000000 pcm_sha256=4efda6162ff85e3fad01fa24d91b9541745641329a73a0040ddc68700536d52a
+case=2 pcm=s16le/mono/22050 samples=70656 peak=0.514512 rms=0.088489 snr_db=85.67 correlation=1.0000000 pcm_sha256=519e163787546a44047dd76569dad35c890cd59626a9fae27ec91f139968da91
+case=3a pcm=s16le/mono/22050 samples=40192 peak=0.427656 rms=0.075841 snr_db=88.98 correlation=1.0000000 pcm_sha256=7333b4d630631ae95e1509b73ce2c46518c0c7bebf33426c68a63bae0cba1446
+case=3b pcm=s16le/mono/22050 samples=48384 peak=0.494797 rms=0.088318 snr_db=88.80 correlation=1.0000000 pcm_sha256=1d426db1f30e64b468b5f416c64f98f13a99c987ae089e0fbd3af90e9239ba16
+case=fast pcm=s16le/mono/22050 samples=12032 peak=0.625172 rms=0.077550 snr_db=89.87 correlation=1.0000000 pcm_sha256=a4ffa45aef80c8068b96b1c045057f20c7aaaa8ccd85f29ad36e80ec108f0ca0
+case=slow pcm=s16le/mono/22050 samples=37376 peak=0.664327 rms=0.090594 snr_db=93.72 correlation=1.0000000 pcm_sha256=e331c649cd1a807ed6390fd2e638e28e501f1bc054a26dc466c40b26963adf9a
+case=repeat pcm=s16le/mono/22050 samples=20736 peak=0.634388 rms=0.084357 snr_db=83.04 correlation=1.0000000 pcm_sha256=4efda6162ff85e3fad01fa24d91b9541745641329a73a0040ddc68700536d52a
+PASS hosted-x86_64 tts
+exact_replay_in_same_session=pass
+inference.library size=17531576 sha256=f9dfab603c687f006fcc6ebd9a61deaaa89388837eada4822514504e0c00e36d
+PASS hosted-x86_64 stt (shared executor regression using the previously qualified stage)

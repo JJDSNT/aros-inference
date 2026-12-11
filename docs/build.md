@@ -17,6 +17,7 @@ pair's installation directory to select another qualified installation.
 | `make hosted-x86_64-jvscribe-frontend` | Kaldi-native-fbank feature extraction with KissFFT | `.inference-build/hosted-x86_64/jvscribe-frontend` |
 | `make hosted-x86_64-stt` | Core plus the optional ORT CPU backend with the reduced JVscribe profile | `.inference-build/hosted-x86_64/stt` |
 | `make hosted-x86_64-jvscribe-ort` | Standalone CPU ORT graph probe with the JVscribe operator and type set | `.inference-build/hosted-x86_64/jvscribe-ort` |
+| `make hosted-x86_64-tts` | Core plus the optional ORT CPU backend with the reduced Piper Faber profile | `.inference-build/hosted-x86_64/tts` |
 
 Run the target from the checkout root. Make verifies the selected
 compiler, linker, SDK and runtime fingerprints. It downloads the locked
@@ -25,7 +26,7 @@ genmodule and produces `Libs/inference.library`, independent clients in
 `C/` and SDK headers in `Developer/include/` under the stage.
 [Pinned sources and notices](../ports/sources.tsv)
 
-Use `make hosted-x86_64-all` to build all three library profiles and all
+Use `make hosted-x86_64-all` to build all library profiles and all
 standalone components. Each stage has its own `C/` directory. Use an
 individual target when working on one component. The aggregate includes the
 larger ONNX Runtime build. The standalone components exercise the ports
@@ -40,7 +41,7 @@ build-time Python FlatBuffers wheel. It uses the separate
 build reuses the port archives and staged outputs. Changing project
 sources rebuilds the stage while retaining compatible port artifacts.
 The stage link updates after all outputs have been produced.
-The two ONNX Runtime profiles reuse one incremental CMake workspace per
+The reduced ONNX Runtime profiles reuse one incremental CMake workspace per
 SDK and port revision. Each profile publishes its own executable with
 its selected operator and type set.
 `INFERENCE_TEST_ALLOCATIONS=1` and `INFERENCE_TRACE_REQUESTS=1` select
@@ -94,6 +95,15 @@ records its digest. The native client opens the staged library from disk
 and verifies both transcripts, short-buffer handling and expunge. The
 integrated STT check is opt-in.
 [Integration results](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
+
+Run `AROS_TEST_KERNEL=/path/to/kernel make check-hosted-x86_64-tts` for
+the Piper Faber replay. It uses the same corrected-kernel overlay and
+512 MiB guest as the integrated JVscribe check. The test acquires the
+locked model and voice config, uses the pinned Linux phonemizer to
+prepare INT64 tokens, and verifies the converted model operator and type
+manifest. The native client synthesizes signed 16-bit mono PCM at 22,050 Hz
+and the test compares it with Linux and retains WAVs in the check
+directory. The build target itself needs no model or phonemizer.
 
 The smoke tests cover runtime startup, output checks and selected
 lifecycle paths. Longer replay campaigns, live AHI tests, latency and

@@ -55,6 +55,15 @@ type list. The opt-in `make hosted-x86_64-stt` profile links the same
 reduced runtime as a backend of inference.library. Project clients use
 the library’s named tensor contract without linking the probe. [Build and test requirements](../../docs/build.md)
 
+## Piper Faber graph profile
+
+`make hosted-x86_64-tts` links the Basic minimal CPU runtime with the
+[Faber operator and type manifest](piper.config). It uses the same
+named tensor backend as the STT profile. The Make test regenerates the ORT
+package from the locked ONNX model, prepares prephonemized controls with
+the pinned Linux Piper frontend and compares the native PCM with Linux.
+[Build and test requirements](../../docs/build.md)
+
 ## Licenses and notices
 
 The source lock records the principal license for each native dependency. Full text and attribution stay with the exact pinned sources.

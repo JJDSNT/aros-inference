@@ -1,5 +1,7 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../research/2026-12-11-piper-faber-inference-library.md)
+
 VO6 qualifies the integrated JVscribe PCM replay on hosted x86_64 with the kernel from AROS PR #2659. The client explicitly selects the optional ORT CPU backend and uses the generic named tensor request. Both locked Brazilian Portuguese samples matched Linux CTC decisions and transcripts. The independent INT64 control passed by file and by buffer. Live capture, streaming, long-file handling and broader quality and resource gates remain open. [Integrated JVscribe evidence](../research/2026-12-11-jvscribe-inference-library.md)
 
 The standalone CPU-only ORT port passed on hosted x86_64 with the central SDK. Both ORT loading paths returned exact dynamic INT64 results for lengths 1 and 5. This qualifies the separate reduced Add profile. [Native evidence](../research/2026-12-10-ort-aros-platform.md#native-cpu-control)

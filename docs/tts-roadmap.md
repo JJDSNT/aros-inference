@@ -1,6 +1,8 @@
 # TTS development roadmap — proposal
 
-2026-12-09. Independent A and B tracks; no stage in one blocks the other. No implementation authorized, no change to official E6 or Pestinha priority.
+VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../AI_context/research/2026-12-11-piper-faber-inference-library.md)
+
+2026-12-09. Independent A and B tracks; no stage in one blocks the other. The owner authorized the neural VO7 increment under ISSUE-0022.
 
 | Stage | Deliverable / exit gate |
 |---|---|
@@ -22,7 +24,7 @@
 
 TA and TB may run concurrently; TB2 and TB3 may proceed independently after TB1 evidence. First useful native existing TTS TA1; first independent TTS TB2; first independent neural TTS TB3. TB4 is first independent live playback. No requirement to implement every candidate. Prefer Piper as first neural conversion investigation, Kokoro/Kitten comparison only after artifact audit; selection provisional.
 
-Metrics: first PCM and first audible latency separately, RTF=synthesis seconds/audio seconds, CPU, peak/steady RAM, stack, underruns, cancellation-to-silence and quiescence, pronunciation/intelligibility on held-out pt-BR and English, long text, numerals/dates/acronyms, sample rate/format, repeated lifecycle. Freeze numeric budgets after baseline before final held-out evaluation. Compare naturalness via listening tests, not waveform equality across different engines. No physical m68k/SMP or independent SDK claims. No experiments executed.
+Metrics: first PCM and first audible latency separately, RTF=synthesis seconds/audio seconds, CPU, peak/steady RAM, stack, underruns, cancellation-to-silence and quiescence, pronunciation/intelligibility on held-out pt-BR and English, long text, numerals/dates/acronyms, sample rate/format, repeated lifecycle. Freeze numeric budgets after baseline before final held-out evaluation. Compare naturalness via listening tests, not waveform equality across different engines. No physical m68k/SMP or independent SDK claims.
 
 ## Owner clarification — interoperability priority
 

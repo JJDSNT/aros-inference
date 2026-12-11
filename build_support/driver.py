@@ -16,9 +16,9 @@ SUPPORT = ROOT / "build_support"
 BUILD = ROOT / ".inference-build"
 sys.path.insert(0, str(ROOT / "ports"))
 from prepare import prepare
-from experiments import INPUTS, ORT_INPUTS, build_port
+from experiments import INPUTS, ORT_INPUTS, ORT_PROFILES, build_port
 
-PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt", *INPUTS)}
+PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt", "tts", *INPUTS)}
 FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
 
 
@@ -96,7 +96,7 @@ def build_ncnn(source, output, prefix, jobs, env):
 
 def build(profile):
     tools = ["cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"]
-    if profile in ("onnxruntime", "webrtc", "jvscribe-frontend", "jvscribe-ort"):
+    if profile in ORT_PROFILES or profile in ("webrtc", "jvscribe-frontend"):
         tools.append("unzip")
     if profile == "webrtc":
         tools.append("pkg-config")
@@ -129,7 +129,7 @@ def build(profile):
             print(f"Up to date: hosted-x86_64 {profile}", flush=True)
         else:
             ort_work = work
-            if profile in ("onnxruntime", "jvscribe-ort"):
+            if profile in ORT_PROFILES:
                 # Both builds use the same CPU runtime. Use its incremental CMake cache,
                 # leaving the complete binaries for each operator set in separate stages.
                 ort_key = fingerprint([*ORT_INPUTS, ROOT / "ports/sources.tsv"], [sdk_key])[:20]
@@ -161,10 +161,11 @@ def build(profile):
     if not ncnn_archive.is_file():
         build_ncnn(ncnn, backend, prefix, jobs, env)
     archives = [ncnn_archive]
-    if profile == "stt":
-        ort_link = BUILD / "hosted-x86_64/jvscribe-ort/ort-link"
+    if profile in ("stt", "tts"):
+        ort_profile = "jvscribe-ort" if profile == "stt" else "piper-ort"
+        ort_link = BUILD / f"hosted-x86_64/{ort_profile}/ort-link"
         if not (ort_link / "link.rsp").is_file():
-            raise ValueError("Build the JVscribe ORT Make prerequisite")
+            raise ValueError("Build the selected ORT Make prerequisite")
         env["INFERENCE_ORT_LINK"] = str(ort_link)
         archives.extend(sorted(ort_link.glob("*.a")))
         archives.extend((ort_link / "link.rsp", ort_link / "onnxruntime_c_api.h"))

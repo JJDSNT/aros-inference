@@ -153,34 +153,43 @@ def frontend(image, stage, out, _cache):
         raise ValueError("Invalid or non-deterministic fbank features")
 
 
-def jvscribe_ort(image, stage, out, cache):
-    integrated = stage.name.startswith("stt")
-    model, tokens, audio_model, audio_config = (
-        fixture(cache, name) for name in (
-            "jvscribe", "jvscribe-tokens", "jvscribe-audio-model", "jvscribe-audio-config"))
+def voice_reference(out, cache):
     uv = shutil.which("uv")
     if uv is None:
-        raise ValueError("Install uv to prepare the pinned JVscribe Linux reference")
+        raise ValueError("Install uv to prepare the pinned voice Linux reference")
     environment = out / "venv"
     uv_env = dict(os.environ, UV_CACHE_DIR=str(cache / "uv"))
     run(uv, "venv", "--python", "3.11", environment, env=uv_env)
     python = environment / "bin/python"
     run(uv, "pip", "install", "--python", python, "--require-hashes", "--only-binary", ":all:",
         "-r", ROOT / "tests/voice/jvscribe-requirements.txt", env=uv_env)
+    return python
 
-    prepare = ROOT / "tests/voice/jvscribe_fixture.py"
-    run(python, prepare, "prepare", model, audio_model, audio_config, out)
+
+def voice_guest(image, out, *, require_kernel):
     guest = make_guest(image, out)
     kernel = os.environ.get("AROS_TEST_KERNEL")
     if kernel:
         shutil.copy2(kernel, guest / "boot/linux/kernel")
-    if integrated and not kernel:
+    if require_kernel and not kernel:
         raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     if kernel:
         print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
               flush=True)
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 512\n")
+    return guest
+
+
+def jvscribe_ort(image, stage, out, cache):
+    integrated = stage.name.startswith("stt")
+    model, tokens, audio_model, audio_config = (
+        fixture(cache, name) for name in (
+            "jvscribe", "jvscribe-tokens", "piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    prepare = ROOT / "tests/voice/jvscribe_fixture.py"
+    run(python, prepare, "prepare", model, audio_model, audio_config, out)
+    guest = voice_guest(image, out, require_kernel=integrated)
     frontend_stage = stage.parent / "jvscribe-frontend"
     shutil.copy2(frontend_stage / "C/stt-fbank", guest / "C")
     if integrated:
@@ -207,9 +216,30 @@ def jvscribe_ort(image, stage, out, cache):
         run(python, prepare, "compare", model, tokens, sample, out, guest)
 
 
+def piper(image, stage, out, cache):
+    model, config = (fixture(cache, name) for name in ("piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    reference = ROOT / "tests/voice/piper_fixture.py"
+    run(python, reference, "prepare", model, config, out)
+    guest = voice_guest(image, out, require_kernel=True)
+    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
+    compile_client(image, stage, ROOT / "tests/voice/piper_library.c", guest / "C/piper-library")
+    arguments = []
+    for binding in sorted(out.glob("*.in")):
+        shutil.copy2(binding, guest)
+        arguments.extend((f"SYS:{binding.name}", f"SYS:{binding.stem}.pcm"))
+    boot(guest, out, ["C:piper-library >SYS:piper.log SYS:faber.ort " + " ".join(arguments)],
+         timeout=120, xvfb=True)
+    require_log(guest / "piper.log", "library_expunged=pass")
+    if "short_buffer_atomic=pass" not in (guest / "piper.log").read_text():
+        raise ValueError("Missing native Piper short-buffer control")
+    run(python, reference, "compare", out, guest)
+
+
 CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
-          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort}
+          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper}
 
 
 def main():

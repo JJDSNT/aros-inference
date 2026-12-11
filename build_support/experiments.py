@@ -18,11 +18,14 @@ ORT_INPUTS = [*ORT.glob("*.py"), *ORT.glob("*.patch"), *ORT.glob("*.cmake"), ORT
 ORT_BINDING = [base / name for base in (VOICE, ROOT / "src/ort")
                for name in ("ort_bound_run.c", "ort_bound_run.h")]
 
+ORT_PROFILES = {"onnxruntime": "control", "jvscribe-ort": "jvscribe", "piper-ort": "piper"}
+
 INPUTS = {
     "onnxruntime": [*ORT_INPUTS, *ORT_BINDING, ORT / "dynamic-int64.required_operators_and_types.config",
                     VOICE / "ort_platform_probe.c", VOICE / "ort_platform_cpp_probe.cpp",
                     VOICE / "ort_port_probe.c"],
     "jvscribe-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "jvscribe.config", VOICE / "jvscribe_ort_probe.c"],
+    "piper-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "piper.config", VOICE / "ort_port_probe.c"],
     "webrtc": [SUPPORT / "build-webrtc.sh", *(VOICE / "ports").glob("*.patch"),
                VOICE / "aec3_engine.cpp", VOICE / "aec3_engine.h", VOICE / "aec_native.c",
                VOICE / "webrtc_vad_host.c", VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
@@ -65,7 +68,7 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
     stage = work / "stage"
     clients = stage / "C"
     clients.mkdir(parents=True, exist_ok=True)
-    if name in {"onnxruntime", "jvscribe-ort"}:
+    if name in ORT_PROFILES:
         wheel = acquire(cache, "flatbuffers-python")
         ort_work.mkdir(parents=True, exist_ok=True)
         archives = ort_work / "archives"
@@ -73,12 +76,12 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
             shared = cache / "onnxruntime"
             shared.mkdir(exist_ok=True)
             archives.symlink_to(shared, target_is_directory=True)
-        profile = "jvscribe" if name == "jvscribe-ort" else "control"
+        profile = ORT_PROFILES[name]
         run(sys.executable, ORT / "build.py", "aros", "--work", ort_work, "--jobs", str(jobs),
             "--profile", profile, "--cc", f"{prefix}-gcc", "--cxx", f"{prefix}-g++", "--sdk", dev,
             env=dict(env, PYTHONPATH=str(wheel)))
         shutil.copy2(ort_work / "aros/MinSizeRel/ort-native-probe", clients)
-        if profile == "jvscribe":
+        if profile != "control":
             stage_ort_link(ort_work, stage)
         if profile == "control":
             for probe in ("ort-platform", "ort-platform-cpp"):
