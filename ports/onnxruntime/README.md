@@ -1,6 +1,6 @@
 # ONNX Runtime on AROS hosted x86_64
 
-This recipe builds the CPU-only Linux reference and the statically linked AROS executable for the same dynamic INT64 control graph. Both ORT-format loading paths passed on hosted x86_64 with the central SDK. [Native results and limits](../../AI_context/research/2026-12-10-ort-aros-platform.md#native-cpu-control)
+ONNX Runtime 1.20.1 is the integrated CPU backend for the optional `stt` and `tts` library profiles. This recipe also builds the standalone CPU-only Linux reference and the statically linked AROS executable for a dynamic INT64 Add graph. Both ORT-format loading paths passed with exact outputs on hosted x86_64 with the central SDK. [Native results and limits](../../AI_context/research/2026-12-10-ort-aros-platform.md#native-cpu-control)
 
 ## Inputs
 
@@ -48,7 +48,10 @@ diagnostics.
 
 Use `make hosted-x86_64-jvscribe-ort` for the standalone graph executable
 and `make check-hosted-x86_64-jvscribe-ort` for the two native replay
-controls. The tracked manifest covers the Basic Fixed ORT package and
+controls. The standalone runs matched the Linux transcripts and all CTC
+frame decisions on the corrected hosted kernel. [Standalone evidence](../../AI_context/research/2026-12-10-jvscribe-ort-aros.md)
+
+The tracked manifest covers the Basic Fixed ORT package and
 its subgraphs. The test regenerates that package from the digest-locked
 ONNX input using the pinned Linux toolchain and checks its operator and
 type list. The opt-in `make hosted-x86_64-stt` profile links the same

@@ -17,10 +17,6 @@ Qualified backends currently execute on the CPU. The long-term design separates 
 | **llama.cpp CPU** | Optional static backend for bounded GGUF text generation. The qualified SmolLM2 Q4_K_M profile exercises deterministic generation, partial results, backpressure, and cancellation. [Language SDK](docs/e4-experimental.md) · [Acceptance results](AI_context/research/2026-12-08-e4-acceptance.md) |
 | **ONNX Runtime CPU** | Optional reduced `stt` and `tts` profiles share the same Model/Session/Request backend and generic synchronous named tensor binding. The qualified models use FP32 and INT64 buffers and dynamic output lengths. Each profile includes its model's required CPU operators and types. [ONNX Runtime port](ports/onnxruntime/README.md) |
 
-## Standalone experimental ports
-
-**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. A standalone JVscribe probe also exercises the full STT graph independently of the library. [Port and native results](ports/onnxruntime/README.md)
-
 ## Voice support
 
 - **Neural keyword spotting (KWS).** Two trained models run through `inference.library` using IFG1. Controlled hosted tests qualified PCM replay and live capture through AHI, including explicit model selection, session isolation, and gap recovery. Live capture used the qualified AHI/ALSA branch. [KWS qualification](AI_context/research/2026-12-09-kws-ahi.md)
