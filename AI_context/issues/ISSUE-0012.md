@@ -2,8 +2,8 @@
 
 Status: backlog.
 
-Scope: Investigate optional remote runtime, transport, trust, cancellation and effect semantics.
+Scope: Investigate optional remote runtime services, engine-native remote compute (including pinned ggml RPC feasibility), distributed model execution, endpoint identity, transport, trust, privacy, admission, cancellation and effect semantics. Compare explicit configuration and optional DNS-SD discovery; discovery is not trust. Distinguish remote consumption from optional E7 serving.
 
-Completion: Document backend boundary and feasibility; no local device abstraction or mandatory transport.
+Completion: Document pinned protocol/backend boundaries, feasibility, security and fault-test plans; no local hardware abstraction for opaque services or mandatory transport. Map evidence to M0/M3/M4/M5/M6/M8/M10 and the follow-on functional gates in [heterogeneous and distributed compute](../../docs/heterogeneous-compute.md). Require separate approval for implementation. No implicit remote fallback, unauthenticated public RPC or claim of remote completion after disconnect.
 
 Follow ADR 0001 and AGENTS.md. Record exact source revisions, evidence, limitations and licensing. Compute work is research/reference architecture/PoC; inference is the functional delivery target. No unrelated upstream changes.

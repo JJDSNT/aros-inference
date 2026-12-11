@@ -22,7 +22,7 @@ E1 through E5 are complete within their documented profiles. Later milestones re
 
 ## Compute milestones — integrated outcome
 
-The M milestones collectively inform and build toward native heterogeneous inference coordination: applications discover usable devices, express execution preferences, and submit work through inference.library while specialized engines retain kernel execution, graph partitioning and internal scheduling. See [heterogeneous compute architecture and acceptance matrix](heterogeneous-compute.md).
+The M milestones collectively inform and build toward native heterogeneous and distributed inference coordination: applications discover usable devices, express execution preferences, and submit work through inference.library while specialized engines retain kernel execution, graph partitioning and internal scheduling. See [heterogeneous compute architecture and acceptance matrix](heterogeneous-compute.md), including local and remote targets, engine-native distributed execution and optional E7 serving. [ISSUE-0012](../AI_context/issues/ISSUE-0012.md) retains focused remote feasibility research.
 
 Distinguish supporting compute research/PoCs (ADR 0001) from functional inference-library implementation and qualification. Research closure is not delivery acceptance. The matrix defines the intended integrated outcome and follow-on implementation gates; it does not reopen accepted E1–E5 profiles, authorize a production compute subsystem, require all physical accelerators for release, or activate implementation. Current voice priority and other deferrals remain unchanged.
 
@@ -41,7 +41,7 @@ Distinguish supporting compute research/PoCs (ADR 0001) from functional inferenc
 | 0009 | External accelerators | Hailo PCIe and Coral USB discovery/lifetime |
 | 0010 | Linux accelerator subsystem | DRM reuse, context and scheduling comparison |
 | 0011 | Memory and DMA | Ownership, coherence, IOMMU, mapping and limits |
-| 0012 | Remote inference | Separate runtime transport, trust and failure semantics |
+| 0012 | Remote inference and compute | Runtime endpoints, engine-native remote execution, transport, trust and failure semantics |
 | 0013 | Scheduling | Multi-client fairness, cancellation and reset semantics |
 | 0014 | E1 implementation | Experimental inference.library, CPU backend, CLI and AROS acceptance evidence |
 | 0015 | Pestinha and adaptive execution | Pinned SNN references and a proposal for a second CPU backend in C |

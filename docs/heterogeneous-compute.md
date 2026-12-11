@@ -1,4 +1,4 @@
-# Heterogeneous inference coordination
+# Heterogeneous and distributed inference coordination
 
 Status: planned architectural refinement of existing M0–M10; no implementation authorization. Parent: [roadmap](roadmap.md), [ADR 0001](adr/0001-inference-first.md). Inference is the functional delivery target. Supporting compute work remains research/reference architecture/bounded PoCs; production drivers and a general compute subsystem are not committed. Physical NPU coverage is not a release gate. Functional implementation gates below are follow-on inference work informed by M milestones, not retroactive changes to completed profiles.
 
@@ -9,6 +9,25 @@ Native applications discover usable execution targets and express preferences th
 Distinguish physical devices, runtime endpoints, model compatibility and actually selected execution targets. Device identity can be unknown; never merge by ordinal or display name. Use verified UUID/PCI/topology evidence where available. Memory budgets are estimates, not reservations; distinguish shared/dedicated heaps and avoid double-counting. Admission controls only participating clients; external applications and drivers can change availability. Report unknown telemetry explicitly.
 
 Policy candidates: explicit CPU/device selection, prefer GPU/NPU, automatic selection, latency/power hints; distinguish strict requirements from preferences. Do not promise cross-engine model interchange, preemption or state migration. Fallback must be compatible, observable and safe: distinguish unsupported operators, initialization failure and runtime failure. Stateful requests and partial outputs cannot be silently replayed. Cancellation does not imply hardware quiescence. Preserve existing lifecycle, ownership and completion rules.
+
+## Local and distributed execution
+
+Location is independent of engine and device class. Represent local hardware, remote model services and engine-managed remote compute endpoints as distinct target kinds; do not pretend an opaque service exposes its physical GPU or NPU. Report actual placement only when evidenced. Support explicit endpoint configuration first; optional mDNS/DNS-SD discovery on trusted LANs is a candidate, not authentication or automatic authorization.
+
+- Remote inference: a remote service executes a model and returns typed results or supported partials. Protocol adapters translate to the native model/session/request lifecycle; keep HTTP/JSON and vendor-specific schemas at adapter boundaries.
+- Remote compute: an engine delegates operations to remote resources (ggml RPC is a candidate, subject to pinned-version, transport and security audit). Reuse engine scheduling and transfers; do not expose unauthenticated RPC to untrusted networks.
+- Distributed inference: engine-supported partitioning across local and/or remote devices, with explicit compatibility, state and topology constraints. Do not promise arbitrary cross-engine graph partitioning.
+- Inference serving: optional E7 server exposes selected AROS capabilities; it is a consumer of the library, not a prerequisite for remote consumption.
+
+Policy candidates include LOCAL_ONLY, REMOTE_ONLY, PREFER_LOCAL and PREFER_REMOTE, orthogonal to device preferences. No implicit remote fallback or disclosure of model inputs, biometric data or credentials. Require explicit endpoint trust and data-egress authorization; biometric login remains local/offline by default. Evaluate TLS or authenticated protected transport, credential handling, endpoint identity, model/version compatibility, privacy, latency, bandwidth, quotas and cost ceilings where supported. Discovery metadata is untrusted. Do not claim remote memory reservation or physical placement from opaque service metadata.
+
+Bound connections, requests, streaming buffers and deadlines. Distinguish cancellation requested, acknowledged and confirmed remote completion; a disconnect does not prove remote work stopped. Report unknown effects and avoid automatic replay of stateful, partially delivered or billable requests without an explicit safe retry contract. Keep local operation available without networking. Validate reconnect, timeout, authentication failure, malformed responses, backpressure and remote resource exhaustion. No mandatory network stack dependency for CPU-only profiles.
+
+### Distributed acceptance extension
+
+M0 inventories remote protocols and pinned engine capabilities; M3 models endpoint identity and trust separately from physical devices; M4 evaluates virtual/remote compute transports without conflating them; M5 qualifies remote runtime adapters and engine-native RPC/distribution; M6 exposes location preferences and effective target information; M8 covers network admission, quotas, latency, cancellation and uncertain effects; M10 qualifies integrated local/remote execution. ISSUE-0012 owns the focused remote feasibility evidence; E7 owns optional serving and service discovery. Preserve all original milestone obligations.
+
+Demonstrate a native client using a local model and a compatible remote service on a separate machine, with explicit selection, bounded streaming where supported, output/reference checks, measured latency and network faults. Separately qualify engine-managed remote compute and mixed local/remote partitioning where supported, proving actual execution placement. A mock validates contracts but is not remote hardware evidence. Test that local-only policy never sends inputs over the network. Qualify optional E7 serving with an independent client; do not make it a prerequisite for remote inference. Record protocol versions, trust assumptions, platform limits and unsupported features.
 
 ## Traceability and acceptance
 

@@ -70,3 +70,7 @@ E7g incubates a logically independent reusable workflow component; E7h is a prot
 ## Heterogeneous inference coordination (planned)
 
 See [heterogeneous compute architecture and acceptance matrix](heterogeneous-compute.md). The library coordinates device capabilities, policy, admission, request lifetime and recovery across participating engines; it delegates internal graph scheduling, kernels and allocation to those engines. This is an inference-layer goal, not a commitment to a general compute subsystem. Existing CPU profiles remain valid. Implementation and ABI changes require separate approval.
+
+### Distributed execution (planned)
+
+Treat location as independent of engine/device class. Remote model services are runtime endpoints, not local hardware drivers; engine-native RPC and distributed scheduling remain delegated to the engine. Use explicit trust, egress and location policies, bounded transport adapters and observable cancellation/failure semantics. No implicit remote fallback. E7 serving remains a separate optional consumer layer. See [distributed execution and acceptance](heterogeneous-compute.md#local-and-distributed-execution) and [ISSUE-0012](../AI_context/issues/ISSUE-0012.md).
