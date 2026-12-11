@@ -53,13 +53,25 @@ The intended architecture is optional, bidirectional interoperability between th
 
 Source inspection on 2026-12-10: [speech.device implementation](https://github.com/aros-development-team/AROS/blob/master/workbench/devs/speech/speech.c), [public header](https://github.com/aros-development-team/AROS/blob/master/compiler/include/devices/speech.h) and [device documentation](https://github.com/aros-development-team/AROS/blob/master/workbench/devs/speech/README.md). SDCMD_QUERY and SPEECHA_Engine already express multiple engines, but the current catalog contains only Narrator and CMD_WRITE dispatches directly to NarratorSpeak. A shared worker serializes requests. SCSink already supplies internal PCM callbacks, currently routed to audio.device; no public PCM output or external provider registration is established. The existing normalization is English-specific and must not be imposed on other engines.
 
+### Transparent forwarding and terminal execution
+
+Separate default/alias resolution, forwarding and terminal engine execution. A forwarded request must preserve the selected destination identity and negotiated parameters. An explicit terminal engine request must execute that engine without resolving the caller's default TTS selection again.
+
+For example, an inference voice profile may select the speech.device system default, which in turn selects Piper exposed by the inference provider. The valid route is:
+
+`inference voice (system default) -> speech.device (Piper) -> inference provider (explicit Piper engine) -> Piper model`
+
+The same infrastructure appears twice, but the request progresses to a concrete executor. This is intentional and allows applications to respect system voice preferences even when the selected engine originates in inference.library. Do not hide or reject an engine merely because it was re-exported by the other infrastructure. Narrator remains a separate native engine, not a synonym for speech.device.
+
+Reject only invalid routes, such as mutually recursive default/alias selections without a terminal destination. Distinguish resolution state and operation from component identity when checking routes; keep resolution bounded. Avoid holding execution gates or blocking workers needed by a legitimate return path. Preserve request correlation, cancellation, output ownership and exactly one playback owner across forwarding. Qualify direct Narrator and direct neural execution, both interoperability directions, the valid round-trip route above, and an invalid recursive-default configuration. The concrete routing and scheduling mechanism remains subject to implementation evidence and upstream agreement.
+
 Proposed investigation and acceptance slices (not new mandatory sequential milestones):
 
 - **VO11-A:** consume native engines using explicit selection, capability negotiation, asynchronous Exec I/O and request-scoped AbortIO; retain buffers/tags until reply and verify completion, error mapping and independent operation without neural models.
 - **VO11-B:** investigate upstream-compatible generic dispatch and optional provider discovery/loading; preserve existing API behavior, metadata lifetime and Narrator fallback when no provider is installed. Provider ABI and mechanism remain open, subject to upstream agreement.
 - **VO11-C:** expose compatible inference TTS engines through one generic provider. Demonstrate two distinct engine identities and adding a compatible engine without speech.device/SPEAK: source changes. No mandatory inference dependency in AROS.
 - **VO11-D:** investigate optional bounded PCM output, format/rate negotiation, backpressure, cancellation and render-reference ownership. Preserve automatic playback for existing clients; do not equate playback completion with PCM availability or qualified AEC.
-- **VO11-E:** qualify both directions together, including origin-qualified identities, filtering re-exported engines, explicit routing and reentry/cycle rejection before dispatch. Avoid waiting on the same serialized worker or holding the shared inference execution gate across external I/O. Test absent providers, incompatible capabilities, concurrent clients, cancellation/drain, unload and stale metadata, and standalone legacy behavior. No silent fallback or duplicate playback.
+- **VO11-E:** qualify both directions together, including origin-qualified identities, transparent forwarding, explicit terminal engine selection and rejection of actual resolution cycles. Allow consumption of re-exported engines and legitimate reentry into either infrastructure; revisiting a component is not itself a cycle. Avoid waiting on the same serialized worker or holding the shared inference execution gate across external I/O. Test absent providers, incompatible capabilities, concurrent clients, cancellation/drain, unload and stale metadata, and standalone legacy behavior. No silent fallback or duplicate playback.
 
 These are design goals, not implemented capabilities. Keep voice as a consumer layer over the existing inference core; do not freeze a new public ABI or require a new library based on this investigation. VO11 remains independent of VO6/VO10 acceptance and upstream-dependent work must not block native STT/TTS progress.
 
