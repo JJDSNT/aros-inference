@@ -74,3 +74,7 @@ See [heterogeneous compute architecture and acceptance matrix](heterogeneous-com
 ### Distributed execution (planned)
 
 Treat location as independent of engine/device class. Remote model services are runtime endpoints, not local hardware drivers; engine-native RPC and distributed scheduling remain delegated to the engine. Use explicit trust, egress and location policies, bounded transport adapters and observable cancellation/failure semantics. No implicit remote fallback. E7 serving remains a separate optional consumer layer. See [distributed execution and acceptance](heterogeneous-compute.md#local-and-distributed-execution) and [ISSUE-0012](../AI_context/issues/ISSUE-0012.md).
+
+## Optional ModelHub integration
+
+[AROS ModelHub](https://github.com/JJDSNT/aros-modelhub) owns model acquisition, catalog, immutable artifacts and installed-version lifecycle. inference.library retains parsing, compatibility validation, loading, execution and placement policies. Optional adapters may resolve installed packages and query compatibility with explicit evidence; direct loading remains supported without ModelHub. Remote catalog availability is not execution authorization. This is planned integration only and does not change active voice work or existing milestone priorities.
