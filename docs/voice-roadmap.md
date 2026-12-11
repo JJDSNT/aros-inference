@@ -39,9 +39,29 @@ A Voice Profile is a declarative selection of optional capabilities, exact model
 | VO8 | AEC replay and own render reference, optional NS/AGC, verified live duplex and clock alignment | A1–A3/A5 |
 | VO9 | Shared capture and half-duplex conversation with explicit playback gating, no agent required | I1–I2, W8, TB7, S7 |
 | VO10 | Qualified full duplex and barge-in, cancellation to silence, near-end preservation, stale output rejection | A4, I3 |
-| VO11 | Actively pursue speech.device/SPEAK interoperability subject to feasibility/upstream agreement; preserve independent acceptance | TX, TA0/TB0 early investigation |
+| VO11 | Optional bidirectional speech.device/SPEAK interoperability: native engines as targets and generic inference TTS provider as interface; subject to feasibility/upstream agreement | TX, TA0/TB0 early investigation |
 | VO12 | Optional consumers Pestinha, agents, Cine Toaster; no mandatory MCP or agent dependency | TA3, W6, TB6, S7 |
 | VO13 | Resource/quality/lifecycle/rights/SDK qualification, multi-client contention and packaging/API review | W9, TA4, TB8, S8, V4, A5, I4 |
+
+## VO11 — Bidirectional speech interoperability
+
+The intended architecture is optional, bidirectional interoperability between the AROS speech.device API and the inference.library voice consumer layer. Neither infrastructure is required to replace the other. Preserve standalone Narrator operation and the existing classic APIs.
+
+- **speech.device as interface:** a generic optional provider exposes compatible TTS engines from the inference voice catalog to speech.device and SPEAK:. Adding a supported synthesizer (e.g. Piper, Flite or Kokoro, subject to qualification) should not require engine-specific changes to speech.device or SPEAK:. The provider translates metadata, parameters, requests, errors and lifecycle, rather than hardcoding individual engines.
+- **speech.device as target:** the inference voice layer discovers and selects native speech.device engines (initially Narrator) through its public API. Playback-only engines remain useful for ordinary speech; do not advertise PCM or full-duplex capabilities unless supported and qualified.
+- **Application choice:** speech.device remains a valid system-level TTS API even for modern applications. Direct use of the inference voice layer is an alternative for PCM ownership, coordinated STT/KWS/VAD/AEC, model selection and conversational control. Pestinha and other consumers may choose either or compose both according to measured latency, resources, cancellation, lip-sync, user voice preferences and audio routing. No API choice is mandated for VO12 now.
+
+Source inspection on 2026-12-10: [speech.device implementation](https://github.com/aros-development-team/AROS/blob/master/workbench/devs/speech/speech.c), [public header](https://github.com/aros-development-team/AROS/blob/master/compiler/include/devices/speech.h) and [device documentation](https://github.com/aros-development-team/AROS/blob/master/workbench/devs/speech/README.md). SDCMD_QUERY and SPEECHA_Engine already express multiple engines, but the current catalog contains only Narrator and CMD_WRITE dispatches directly to NarratorSpeak. A shared worker serializes requests. SCSink already supplies internal PCM callbacks, currently routed to audio.device; no public PCM output or external provider registration is established. The existing normalization is English-specific and must not be imposed on other engines.
+
+Proposed investigation and acceptance slices (not new mandatory sequential milestones):
+
+- **VO11-A:** consume native engines using explicit selection, capability negotiation, asynchronous Exec I/O and request-scoped AbortIO; retain buffers/tags until reply and verify completion, error mapping and independent operation without neural models.
+- **VO11-B:** investigate upstream-compatible generic dispatch and optional provider discovery/loading; preserve existing API behavior, metadata lifetime and Narrator fallback when no provider is installed. Provider ABI and mechanism remain open, subject to upstream agreement.
+- **VO11-C:** expose compatible inference TTS engines through one generic provider. Demonstrate two distinct engine identities and adding a compatible engine without speech.device/SPEAK: source changes. No mandatory inference dependency in AROS.
+- **VO11-D:** investigate optional bounded PCM output, format/rate negotiation, backpressure, cancellation and render-reference ownership. Preserve automatic playback for existing clients; do not equate playback completion with PCM availability or qualified AEC.
+- **VO11-E:** qualify both directions together, including origin-qualified identities, filtering re-exported engines, explicit routing and reentry/cycle rejection before dispatch. Avoid waiting on the same serialized worker or holding the shared inference execution gate across external I/O. Test absent providers, incompatible capabilities, concurrent clients, cancellation/drain, unload and stale metadata, and standalone legacy behavior. No silent fallback or duplicate playback.
+
+These are design goals, not implemented capabilities. Keep voice as a consumer layer over the existing inference core; do not freeze a new public ABI or require a new library based on this investigation. VO11 remains independent of VO6/VO10 acceptance and upstream-dependent work must not block native STT/TTS progress.
 
 ## Sequencing
 
