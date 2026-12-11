@@ -20,6 +20,12 @@ E1 through E5 are complete within their documented profiles. Later milestones re
 | M9 | Optional aros-agents integration |
 | M10 | Inference API/ABI review after evidence |
 
+## Compute milestones — integrated outcome
+
+The M milestones collectively inform and build toward native heterogeneous inference coordination: applications discover usable devices, express execution preferences, and submit work through inference.library while specialized engines retain kernel execution, graph partitioning and internal scheduling. See [heterogeneous compute architecture and acceptance matrix](heterogeneous-compute.md).
+
+Distinguish supporting compute research/PoCs (ADR 0001) from functional inference-library implementation and qualification. Research closure is not delivery acceptance. The matrix defines the intended integrated outcome and follow-on implementation gates; it does not reopen accepted E1–E5 profiles, authorize a production compute subsystem, require all physical accelerators for release, or activate implementation. Current voice priority and other deferrals remain unchanged.
+
 ## Research backlog
 
 | ID | Topic | Initial deliverable |
