@@ -1,0 +1,26 @@
+upstream base=46131605b7
+mixer fault=0 cleanup=pass
+mixer fault=1 cleanup=pass
+mixer fault=2 cleanup=pass
+mixer fault=3 cleanup=pass
+mixer fault=4 cleanup=pass
+mixer fault=5 cleanup=pass
+mixer fault=6 cleanup=pass
+mixer fault=7 cleanup=pass
+host libraries fault=0 cleanup=pass
+host libraries fault=1 cleanup=pass
+host libraries fault=2 cleanup=pass
+host libraries fault=3 cleanup=pass
+volume missing/zero/negative/valid scale=pass
+
+mixer-init
+ahi_unit=0 open=0
+write=0 bytes=529200
+
+libc-init
+ahi_unit=0 open=0
+write=0 bytes=529200
+
+volume-query
+ahi_unit=0 open=0
+write=0 bytes=529200
