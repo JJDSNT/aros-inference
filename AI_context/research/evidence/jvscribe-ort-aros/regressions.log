@@ -1,0 +1,23 @@
+E3 ASYNC BACKENDS PASS
+PASS hosted-x86_64 core
+E4 INTEGRATION MODEL LOADED
+E4 INTEGRATION FIRST TOKEN
+E4 INTEGRATION TOKEN AND BACKPRESSURE PASS
+E4 INTEGRATION PASS
+PASS hosted-x86_64 language
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=buffer setup_cpu_ms=0.000 run_cpu_ms=0.000
+guest_free_before=256023152 guest_free_with_session=254765552
+guest_free_after_release=255949296
+buffer: guest_free_delta_live=1257600 guest_free_delta_after_release=73856
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=file setup_cpu_ms=0.000 run_cpu_ms=0.000
+guest_free_before=256040080 guest_free_with_session=254765504
+guest_free_after_release=255949248
+file: guest_free_delta_live=1274576 guest_free_delta_after_release=90832
+PASS hosted-x86_64 onnxruntime
+samples=16000 frames=100 feature_bytes=32000 frontend_us=15003
+guest_free_before=262207824 guest_free_with_features=261375744
+PASS hosted-x86_64 jvscribe-frontend

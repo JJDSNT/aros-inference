@@ -1,0 +1,22 @@
+ort_package_sha256=cc97f91a37f172ed25c7dc29a08aff417f65567000c4cfcb9af5c8d9add72f93
+Graph probe: 16660120 bytes
+samples=15047 frames=94 feature_bytes=30080 frontend_us=15022
+guest_free_before=530270512 guest_free_with_features=529438448
+guest_memory_before free=516384880 largest=492812080
+setup_wall_seconds=10.785050
+guest_memory_loaded free=418869232 largest=319274304
+guest_memory_after_run free=418869232 largest=319274304
+feature_frames=94 allocated_score_frames=22 valid_score_frames=22 inference_wall_seconds=0.500991 short_buffer_atomic=pass
+guest_memory_released free=514848752 largest=330321552
+sample=a reference=native_features feature_max_abs=4.196167e-05 score_max_abs=1.0568938 argmax_mismatches=0 transcript='olá mundo' linux_setup_wall_seconds=7.323289 linux_setup_cpu_seconds=6.017957 linux_inference_wall_seconds=0.423660 linux_inference_cpu_seconds=0.215986 linux_peak_rss_kib=190448
+sample=a reference=linux_features feature_max_abs=4.196167e-05 score_max_abs=1.1766891 argmax_mismatches=0 transcript='olá mundo' linux_setup_wall_seconds=7.323289 linux_setup_cpu_seconds=6.017957 linux_inference_wall_seconds=0.373743 linux_inference_cpu_seconds=0.256423 linux_peak_rss_kib=190448
+samples=51270 frames=320 feature_bytes=102400 frontend_us=40013
+guest_free_before=530270512 guest_free_with_features=529295088
+guest_memory_before free=516384880 largest=492812080
+setup_wall_seconds=11.025005
+guest_memory_loaded free=419078112 largest=321191296
+guest_memory_after_run free=419078112 largest=321191296
+feature_frames=320 allocated_score_frames=78 valid_score_frames=78 inference_wall_seconds=1.788697 short_buffer_atomic=pass
+guest_memory_released free=514848752 largest=330321552
+sample=b reference=native_features feature_max_abs=0.00029277802 score_max_abs=1.9481239 argmax_mismatches=0 transcript='a voz do arus pode ser usada por diferentes aplicações' linux_setup_wall_seconds=7.776669 linux_setup_cpu_seconds=6.613374 linux_inference_wall_seconds=1.016656 linux_inference_cpu_seconds=0.630804 linux_peak_rss_kib=216080
+sample=b reference=linux_features feature_max_abs=0.00029277802 score_max_abs=1.6374283 argmax_mismatches=0 transcript='a voz do arus pode ser usada por diferentes aplicações' linux_setup_wall_seconds=7.776669 linux_setup_cpu_seconds=6.613374 linux_inference_wall_seconds=0.939406 linux_inference_cpu_seconds=0.603423 linux_peak_rss_kib=216376

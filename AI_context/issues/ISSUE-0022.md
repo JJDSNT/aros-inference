@@ -1,6 +1,8 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
-The standalone CPU-only ORT port passed on hosted x86_64 with the central SDK. Both ORT loading paths returned exact dynamic INT64 results for lengths 1 and 5. This qualifies the reduced Add profile. Full JVscribe and inference.library integration remain separate. [Native evidence](../research/2026-12-10-ort-aros-platform.md#native-cpu-control)
+VO6 qualifies the integrated JVscribe PCM replay on hosted x86_64 with the kernel from AROS PR #2659. The client explicitly selects the optional ORT CPU backend and uses the generic named tensor request. Both locked Brazilian Portuguese samples matched Linux CTC decisions and transcripts. The independent INT64 control passed by file and by buffer. Live capture, streaming, long-file handling and broader quality and resource gates remain open. [Integrated JVscribe evidence](../research/2026-12-11-jvscribe-inference-library.md)
+
+The standalone CPU-only ORT port passed on hosted x86_64 with the central SDK. Both ORT loading paths returned exact dynamic INT64 results for lengths 1 and 5. This qualifies the separate reduced Add profile. [Native evidence](../research/2026-12-10-ort-aros-platform.md#native-cpu-control)
 
 The AROS environment layer compiles with the pinned CPU-only ORT profile. The isolated hosted C++ controls passed using the qualified central toolchain and SDK. The historical toolchain findings are tracked in [ISSUE-0016](ISSUE-0016.md) and [ISSUE-0025](ISSUE-0025.md). [ORT platform work](../research/2026-12-10-ort-aros-platform.md)
 
@@ -8,7 +10,7 @@ ORT adoption starts with a tracked recipe for acquisition, host execution and th
 
 The ORT feasibility checkpoint confirmed dynamic INT64 in the reduced CPU-only host runtime and native file IO, alignment and monotonic timing. Reduced ORT 1.20.1 cross-configures with local adjustments. AROS environment services and final link remain open. Standalone C++ probes exposed shutdown and exception handling gaps in the same guest. [ORT feasibility](../research/2026-12-10-ort-aros-feasibility.md)
 
-JVscribe native PCM frontend and host graph parity passed. The native ORT platform port and link remain open. Backend contention is independent. [JVscribe evidence](../research/2026-12-09-jvscribe-native.md)
+The earlier JVscribe increment established native PCM frontend and Linux graph parity through the bounded tensor binding. Backend contention remains independent. [JVscribe evidence](../research/2026-12-09-jvscribe-native.md)
 
 Exec signaling now wakes idle workers with a timer watchdog for owner abandonment. Hosted lifecycle and paced regression passed. [Dispatch evidence](../research/2026-12-09-worker-dispatch.md)
 

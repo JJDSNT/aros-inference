@@ -153,8 +153,63 @@ def frontend(image, stage, out, _cache):
         raise ValueError("Invalid or non-deterministic fbank features")
 
 
+def jvscribe_ort(image, stage, out, cache):
+    integrated = stage.name.startswith("stt")
+    model, tokens, audio_model, audio_config = (
+        fixture(cache, name) for name in (
+            "jvscribe", "jvscribe-tokens", "jvscribe-audio-model", "jvscribe-audio-config"))
+    uv = shutil.which("uv")
+    if uv is None:
+        raise ValueError("Install uv to prepare the pinned JVscribe Linux reference")
+    environment = out / "venv"
+    uv_env = dict(os.environ, UV_CACHE_DIR=str(cache / "uv"))
+    run(uv, "venv", "--python", "3.11", environment, env=uv_env)
+    python = environment / "bin/python"
+    run(uv, "pip", "install", "--python", python, "--require-hashes", "--only-binary", ":all:",
+        "-r", ROOT / "tests/voice/jvscribe-requirements.txt", env=uv_env)
+
+    prepare = ROOT / "tests/voice/jvscribe_fixture.py"
+    run(python, prepare, "prepare", model, audio_model, audio_config, out)
+    guest = make_guest(image, out)
+    kernel = os.environ.get("AROS_TEST_KERNEL")
+    if kernel:
+        shutil.copy2(kernel, guest / "boot/linux/kernel")
+    if integrated and not kernel:
+        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
+    if kernel:
+        print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
+              flush=True)
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 512\n")
+    frontend_stage = stage.parent / "jvscribe-frontend"
+    shutil.copy2(frontend_stage / "C/stt-fbank", guest / "C")
+    if integrated:
+        shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+        shutil.copy2(tokens, guest / "tokens.txt")
+        probe = guest / "C/jvscribe-library"
+        compile_client(image, stage, ROOT / "tests/voice/jvscribe_library.c", probe)
+    else:
+        probe = stage / "C/ort-native-probe"
+        shutil.copy2(probe, guest / "C")
+    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "jvscribe.ort")
+    print(f"Graph probe: {probe.stat().st_size} bytes", flush=True)
+    for sample in ("a", "b"):
+        shutil.copy2(out / f"{sample}.pcm", guest)
+        boot(guest, out, [
+            f"C:stt-fbank >SYS:{sample}.fbank.log SYS:{sample}.pcm SYS:{sample}.f32",
+            f"C:{probe.name} >SYS:{sample}.ort.log SYS:jvscribe.ort "
+            f"SYS:{sample}.f32 SYS:{sample}.scores" + (" SYS:tokens.txt" if integrated else " --no-arena"),
+        ], timeout=90, xvfb=True, log=f"{sample}.boot.log")
+        require_log(guest / f"{sample}.fbank.log", "frontend_us=")
+        require_log(guest / f"{sample}.ort.log", "library=pass" if integrated else "short_buffer_atomic=pass")
+        if integrated:
+            require_log(guest / f"{sample}.ort.log", "library_expunged=pass")
+        run(python, prepare, "compare", model, tokens, sample, out, guest)
+
+
 CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
-          "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend}
+          "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
+          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort}
 
 
 def main():

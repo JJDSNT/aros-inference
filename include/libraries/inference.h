@@ -9,6 +9,13 @@
 #define INF_E3_VERSION 3
 #define INF_E4_VERSION 4
 #define INF_BACKEND_LLAMA_CPU 3
+#define INF_NAMED_TENSOR_VERSION 5
+#define INF_BACKEND_ORT_CPU 4
+#define INF_FORMAT_ORT 5
+#define INF_CAP_NAMED_TENSORS 32
+#define INF_ELEMENT_INT64 3
+#define INF_LAYOUT_CONTIGUOUS 4
+#define INF_NAMED_BINDINGS_MAX 8
 #define INF_FORMAT_GGUF_V3 3
 #define INF_CAP_GENERATE 16
 #define INF_PARTIAL_UTF8_BYTES 1
@@ -99,6 +106,18 @@ struct InfTensor {
     struct InfTensorInfo info;
     APTR data;
     ULONG capacity;
+};
+
+/* Synchronous named bindings. Output info is committed only on success. */
+struct InfNamedTensor {
+    CONST_STRPTR name;
+    struct InfTensor tensor;
+};
+
+struct InfTensorRequest {
+    ULONG size, input_count, output_count;
+    const struct InfNamedTensor *inputs;
+    struct InfNamedTensor *outputs;
 };
 
 struct InfBackendInfo {

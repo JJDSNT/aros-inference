@@ -65,6 +65,13 @@ if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
         -I"$INFERENCE_LLAMA_SOURCE/include" -I"$INFERENCE_LLAMA_SOURCE/ggml/include" \
         -c "$root/src/language/llama.cpp" -o "$output/language.o"
 fi
+if [ -n "${INFERENCE_ORT_LINK:-}" ]; then
+    set -- "$@" -DINFERENCE_ENABLE_ORT
+    for part in backend ort_bound_run; do
+        "$compiler-gcc" -std=gnu11 -O2 $flags -I"$sdk/include" -I"$INFERENCE_ORT_LINK" \
+            -c "$root/src/ort/$part.c" -o "$output/ort-$part.o"
+    done
+fi
 # flags contains only the three fixed compiler switches above.
 "$compiler-g++" -std=c++11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
     -I"$ncnn/src" -I"$backend/src" -c "$root/src/inference.cpp" -o "$output/inference.o"
@@ -83,6 +90,10 @@ if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
     set -- "$output/language.o" "$INFERENCE_LLAMA_BUILD/src/libllama.a" \
         "$INFERENCE_LLAMA_BUILD/ggml/src/libggml.a" "$INFERENCE_LLAMA_BUILD/ggml/src/libggml-cpu.a" \
         "$INFERENCE_LLAMA_BUILD/ggml/src/libggml-base.a" -lpthread -Wl,--wrap=atexit
+fi
+if [ -n "${INFERENCE_ORT_LINK:-}" ]; then
+    set -- "$@" "$output/ort-backend.o" "$output/ort-ort_bound_run.o" \
+        "@$INFERENCE_ORT_LINK/link.rsp" -Wl,--no-gc-sections
 fi
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference.o" \
     "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \

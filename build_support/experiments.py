@@ -1,5 +1,6 @@
 """Build the previously demonstrated standalone hosted port controls."""
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -13,11 +14,15 @@ ROOT = SUPPORT.parent
 VOICE = ROOT / "tests/voice"
 ORT = ROOT / "ports/onnxruntime"
 
+ORT_INPUTS = [*ORT.glob("*.py"), *ORT.glob("*.patch"), *ORT.glob("*.cmake"), ORT / "sources.tsv"]
+ORT_BINDING = [base / name for base in (VOICE, ROOT / "src/ort")
+               for name in ("ort_bound_run.c", "ort_bound_run.h")]
+
 INPUTS = {
-    "onnxruntime": [*ORT.glob("*.py"), *ORT.glob("*.patch"), *ORT.glob("*.cmake"),
-                    ORT / "sources.tsv", *ORT.glob("*.config"),
+    "onnxruntime": [*ORT_INPUTS, *ORT_BINDING, ORT / "dynamic-int64.required_operators_and_types.config",
                     VOICE / "ort_platform_probe.c", VOICE / "ort_platform_cpp_probe.cpp",
-                    VOICE / "ort_port_probe.c", VOICE / "ort_bound_run.c", VOICE / "ort_bound_run.h"],
+                    VOICE / "ort_port_probe.c"],
+    "jvscribe-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "jvscribe.config", VOICE / "jvscribe_ort_probe.c"],
     "webrtc": [SUPPORT / "build-webrtc.sh", *(VOICE / "ports").glob("*.patch"),
                VOICE / "aec3_engine.cpp", VOICE / "aec3_engine.h", VOICE / "aec_native.c",
                VOICE / "webrtc_vad_host.c", VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
@@ -32,23 +37,52 @@ def run(*args, **options):
     subprocess.run(args, check=True, **options)
 
 
-def build_port(name, work, cache, prefix, dev, jobs, env):
+def stage_ort_link(ort_work, stage):
+    """Export the archives used by the pinned CMake CPU probe."""
+    config = ort_work / "aros/MinSizeRel"
+    commands = subprocess.check_output(
+        ["ninja", "-t", "commands", "ort-native-probe"], cwd=config, text=True)
+    link = shlex.split(commands.splitlines()[-1])
+    if "ort-native-probe" not in link or "-Wl,--start-group" not in link:
+        raise ValueError("Unexpected ORT link command")
+    destination = stage / "ort-link"
+    destination.mkdir(exist_ok=True)
+    archives = list(dict.fromkeys(token for token in link if token.endswith(".a")))
+    if "libonnxruntime_session.a" not in archives:
+        raise ValueError("ORT session archive is missing")
+    response = ["-Wl,--start-group"]
+    for number, filename in enumerate(archives):
+        archive = destination / f"{number:02d}-{Path(filename).name}"
+        shutil.copy2(config / filename, archive)
+        response.append(shlex.quote(str(archive)))
+    response += ["-lpthread", "-Wl,--end-group"]
+    (destination / "link.rsp").write_text("\n".join(response) + "\n")
+    include = ort_work / "aros/source/onnxruntime/include/onnxruntime/core/session"
+    shutil.copy2(include / "onnxruntime_c_api.h", destination)
+
+
+def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
     stage = work / "stage"
     clients = stage / "C"
     clients.mkdir(parents=True, exist_ok=True)
-    if name == "onnxruntime":
+    if name in {"onnxruntime", "jvscribe-ort"}:
         wheel = acquire(cache, "flatbuffers-python")
-        archives = work / "archives"
+        ort_work.mkdir(parents=True, exist_ok=True)
+        archives = ort_work / "archives"
         if not archives.exists():
             shared = cache / "onnxruntime"
             shared.mkdir(exist_ok=True)
             archives.symlink_to(shared, target_is_directory=True)
-        run(sys.executable, ORT / "build.py", "aros", "--work", work, "--jobs", str(jobs),
-            "--cc", f"{prefix}-gcc", "--cxx", f"{prefix}-g++", "--sdk", dev,
+        profile = "jvscribe" if name == "jvscribe-ort" else "control"
+        run(sys.executable, ORT / "build.py", "aros", "--work", ort_work, "--jobs", str(jobs),
+            "--profile", profile, "--cc", f"{prefix}-gcc", "--cxx", f"{prefix}-g++", "--sdk", dev,
             env=dict(env, PYTHONPATH=str(wheel)))
-        shutil.copy2(work / "aros/MinSizeRel/ort-native-probe", clients)
-        for probe in ("ort-platform", "ort-platform-cpp"):
-            shutil.copy2(work / "aros" / probe, clients)
+        shutil.copy2(ort_work / "aros/MinSizeRel/ort-native-probe", clients)
+        if profile == "jvscribe":
+            stage_ort_link(ort_work, stage)
+        if profile == "control":
+            for probe in ("ort-platform", "ort-platform-cpp"):
+                shutil.copy2(ort_work / "aros" / probe, clients)
     elif name == "webrtc":
         wheel = acquire(cache, "meson")
         host = work / "host"

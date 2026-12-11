@@ -1,6 +1,8 @@
 # Current state — 2026-12-10
 
-The owner accepted the standalone ONNX Runtime profile, the hosted x86_64 port regularization and the core and language builds. The unified Makefile now also covers standalone ONNX Runtime, WebRTC AEC3/VAD, both SpeexDSP variants and the JVscribe frontend. The six hosted smoke targets passed in a single cached run. The integrated language profile passed at 320 MiB. Its 256 MiB compatibility remains pending. Bench migrations, other architectures, the README refresh and voice feature work remain deferred. [Execution order](../docs/roadmap.md#next-delivery) · [Build and tests](../docs/build.md) · [Component evidence](research/evidence/unified-build/hosted-components.txt)
+VO6 now has native Brazilian Portuguese PCM replay through inference.library on hosted x86_64. The optional STT profile uses the native frontend and the reduced ONNX Runtime CPU backend with automatic dispatch on the kernel from AROS PR #2659. Both locked samples matched Linux CTC decisions and transcripts. The independent INT64 file and buffer controls passed. Live STT, streaming and longer files remain open. [Integrated JVscribe evidence](research/2026-12-11-jvscribe-inference-library.md)
+
+The owner accepted the standalone ONNX Runtime profile, the hosted x86_64 port regularization and the core and language builds. The unified Makefile now also covers standalone ONNX Runtime, WebRTC AEC3/VAD, both SpeexDSP variants and the JVscribe frontend. The six hosted smoke targets passed in a single cached run. The integrated language profile passed at 320 MiB. Its 256 MiB compatibility remains pending. Bench migrations and other architectures remain deferred. [Execution order](../docs/roadmap.md#next-delivery) · [Build and tests](../docs/build.md) · [Component evidence](research/evidence/unified-build/hosted-components.txt)
 
 The ORT AROS environment uses the central application pair. The standalone native controls passed for file operations, aligned allocation, monotonic timing, thread join and destruction, exception handling and RAII. The rebuilt pair resolves the compatibility-object requirements from the earlier SDK experiment. [ORT platform work](research/2026-12-10-ort-aros-platform.md)
 
@@ -8,7 +10,7 @@ The owner made reproducibility a permanent requirement for external AROS ports. 
 
 The reduced CPU-only ORT 1.20.1 port passed the dynamic INT64 control on Linux and hosted x86_64 AROS. Both buffer and file loading passed on AROS with the central SDK. Binary size and guest memory samples are recorded. [Native control and scope](research/2026-12-10-ort-aros-platform.md#native-cpu-control)
 
-The Exec worker wakeup is complete. Residual backend contention is tracked separately. JVscribe now has matched native PCM features and a full host graph through a bounded named tensor probe. Full native graph execution remains open. [JVscribe evidence](research/2026-12-09-jvscribe-native.md)
+The Exec worker wakeup is complete. Residual backend contention is tracked separately. The prior JVscribe frontend and Linux graph evaluation established the named tensor binding controls used by the native replay. [JVscribe evidence](research/2026-12-09-jvscribe-native.md)
 
 Exec signaling now wakes idle workers with a timer watchdog for owner abandonment. Hosted lifecycle and paced regression passed. [Dispatch evidence](research/2026-12-09-worker-dispatch.md)
 

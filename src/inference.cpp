@@ -21,6 +21,9 @@ extern "C" {
 #include "ncnn/graph.h"
 #include "snn/artifact.h"
 #include "async/backend.h"
+#ifdef INFERENCE_ENABLE_ORT
+#include "ort/backend.h"
+#endif
 #ifdef INFERENCE_ENABLE_LLAMA
 #include "language/backend.h"
 #endif
@@ -278,6 +281,10 @@ static const Backend backends[] = {
 #ifdef INFERENCE_ENABLE_LLAMA
     {{INF_BACKEND_LLAMA_CPU, INF_FORMAT_GGUF_V3, INF_CAP_GENERATE, 0, 0},
      nullptr, inf_llama_release_model},
+#endif
+#ifdef INFERENCE_ENABLE_ORT
+    {{INF_BACKEND_ORT_CPU, INF_FORMAT_ORT, INF_CAP_NAMED_TENSORS, 0, 0},
+     nullptr, inf_ort_release},
 #endif
 };
 
@@ -605,15 +612,29 @@ extern "C" LONG InfLoadModelFile(ULONG backend, ULONG format, CONST_STRPTR path,
     *result = nullptr;
     if (!path)
         return INF_INVALID;
-    if ((backend != INF_BACKEND_AUTO && backend != INF_BACKEND_LLAMA_CPU) ||
-        format != INF_FORMAT_GGUF_V3)
-        return INF_UNSUPPORTED;
+    const Backend *selected = nullptr;
+    LONG (*load)(CONST_STRPTR, void **) = nullptr;
+    for (const Backend &candidate : backends) {
+        if ((backend == INF_BACKEND_AUTO || backend == candidate.info.backend) &&
+            format == candidate.info.format) {
 #ifdef INFERENCE_ENABLE_LLAMA
+            if (format == INF_FORMAT_GGUF_V3)
+                load = inf_llama_load;
+#endif
+#ifdef INFERENCE_ENABLE_ORT
+            if (format == INF_FORMAT_ORT)
+                load = inf_ort_load;
+#endif
+            selected = &candidate;
+            break;
+        }
+    }
+    if (!load)
+        return INF_UNSUPPORTED;
     BackendLock lock;
     try {
-        const Backend &selected = backends[2];
-        std::unique_ptr<InfModel> model(new InfModel(&selected));
-        LONG status = inf_llama_load(path, &model->data);
+        std::unique_ptr<InfModel> model(new InfModel(selected));
+        LONG status = load(path, &model->data);
         if (status == INF_OK) {
             model->next = live_models;
             live_models = model.get();
@@ -625,9 +646,6 @@ extern "C" LONG InfLoadModelFile(ULONG backend, ULONG format, CONST_STRPTR path,
     } catch (...) {
         return INF_EXECUTION_FAILED;
     }
-#else
-    return INF_UNSUPPORTED;
-#endif
 }
 
 extern "C" LONG InfReleaseModel(InfModel *model)
@@ -664,7 +682,7 @@ extern "C" LONG InfGetTensorInfo(InfModel *model, ULONG direction, InfTensorInfo
     BackendLock lock;
     if (!owns(model) || !model->public_handle || !info || direction > INF_OUTPUT)
         return INF_INVALID;
-    if (model->backend->info.capabilities & INF_CAP_GENERATE)
+    if (model->backend->info.capabilities & (INF_CAP_GENERATE | INF_CAP_NAMED_TENSORS))
         return INF_UNSUPPORTED;
     *info = tensor_info(*model, direction);
     return INF_OK;
@@ -1036,4 +1054,17 @@ extern "C" void inf_async_reap_owner(Task *owner, ULONG id)
         }
         model = next;
     }
+}
+
+
+extern "C" LONG InfRunTensorRequestA(InfSession *session, const InfTensorRequest *request)
+{
+    BackendLock lock;
+    if (!session || !owns(session->model) || !request || request->size != sizeof(*request))
+        return INF_INVALID;
+#ifdef INFERENCE_ENABLE_ORT
+    if (session->model->backend->info.backend == INF_BACKEND_ORT_CPU)
+        return inf_ort_run(session->model->data, request);
+#endif
+    return INF_UNSUPPORTED;
 }

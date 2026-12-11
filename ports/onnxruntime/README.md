@@ -7,7 +7,7 @@ This recipe builds the CPU-only Linux reference and the statically linked AROS e
 - ONNX Runtime v1.20.1, commit `5c1b7ccbff7e5141c1da7a9d963d660e5741c319`. [Source and dependency lock](sources.tsv)
 - Linux x86_64 host with CPython 3.11, C and C++ compilers, CMake, Ninja, curl, GNU tar, unzip, patch and GNU time. The reference used Python 3.11.15, GCC 13.3.0 and CMake 3.28.3. The source lock provides host protoc 21.12. Target libraries are compiled separately.
 - AROS hosted x86_64 GCC 10.5.0 and the matching image's `Developer` sysroot. The qualified image and SDK come from JJDSNT/AROS commit `cf305037adbc34dbe47cc1777f2a560eda58232d`. Use the qualified central compiler wrappers and their matching Developer SDK. [Toolchain policy](https://github.com/JJDSNT/aros-matter/blob/main/docs/toolchain-policy.md)
-- The experimental cross build applies the tracked patches to fresh ORT, Abseil and nsync source trees. The nsync patch sizes its private semaphore storage for the hosted x86_64 mutex and condition variable and preserves its upstream compile-time size check. The toolchain file selects the AROS profile explicitly. The build retains exceptions, uses Basic minimal, disables ML and contrib ops, and uses the tracked Add operator/type manifest. The JVscribe manifest remains separate. [JVscribe operator manifest](../../AI_context/research/evidence/jvscribe-native/jvscribe-ort-ops.config)
+- The experimental cross build applies the tracked patches to fresh ORT, Abseil and nsync source trees. The nsync patch sizes its private semaphore storage for the hosted x86_64 mutex and condition variable and preserves its upstream compile-time size check. The toolchain file selects the AROS profile explicitly. The build retains exceptions, uses Basic minimal, disables ML and contrib ops, and uses the tracked Add operator/type manifest. The separate JVscribe build selects the operator and type set from its Basic Fixed ORT package. [JVscribe operator manifest](jvscribe.config)
 
 ## Rebuild from the repository root
 
@@ -43,6 +43,17 @@ loading, exact INT64 results at lengths 1 and 5, and guest-wide memory
 snapshots. The snapshots exclude memory consumed before the first
 sample. The independent platform probe binaries are also staged for
 diagnostics.
+
+## JVscribe graph profile
+
+Use `make hosted-x86_64-jvscribe-ort` for the standalone graph executable
+and `make check-hosted-x86_64-jvscribe-ort` for the two native replay
+controls. The tracked manifest covers the Basic Fixed ORT package and
+its subgraphs. The test regenerates that package from the digest-locked
+ONNX input using the pinned Linux toolchain and checks its operator and
+type list. The opt-in `make hosted-x86_64-stt` profile links the same
+reduced runtime as a backend of inference.library. Project clients use
+the library’s named tensor contract without linking the probe. [Build and test requirements](../../docs/build.md)
 
 ## Licenses and notices
 

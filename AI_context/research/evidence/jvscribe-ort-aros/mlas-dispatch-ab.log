@@ -1,0 +1,17 @@
+jvscribe.ort af264f31d01beacff5673770eea32cd533bdcd9515baed096c3ddc2a5656685f
+a.f32 acb717f8582b116b4aa3d1f80b0eff866d79565c469409fecf4b131971392aba
+b.f32 caa9c54e500f762b651e5f15980081e25b59b976adaebef77255ca5ecdc7db68
+C/auto 70e1761458aba7beebb7b0d2a5c8970f6eec410e6c2f6a13fbfb1277fd4cc28b
+C/legacy 854b019bcfa3557674fc24d3d20b8c757130cb02d1d13b0315e88c79081c1f19
+auto sample=a boot=1 sha256=f7e78d1e1ce1a880dae586813ad122be1370fcd78c87cb705b3399adf35cbd64 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='olá mundo'
+auto sample=a boot=2 sha256=ca9aeedbd852addfcc7a6bebcc92f4cfc71938b9db7febb706cfa7517dd31b20 max_abs_vs_boot1=2.879879 argmax_changes_vs_boot1=1 transcript='olá mundo'
+auto sample=a boot=3 sha256=61737a4fa63c8fafd178514895a62e41b30ac37fd56ecdc1e540bcc060c5f48a max_abs_vs_boot1=1.2485063 argmax_changes_vs_boot1=0 transcript='olá mundo'
+legacy sample=a boot=1 sha256=19d9948d04343158b7627dbcd794e4b090fe2df6f9be8d90f23059285d2c19e2 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='olá mundo'
+legacy sample=a boot=2 sha256=19d9948d04343158b7627dbcd794e4b090fe2df6f9be8d90f23059285d2c19e2 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='olá mundo'
+legacy sample=a boot=3 sha256=19d9948d04343158b7627dbcd794e4b090fe2df6f9be8d90f23059285d2c19e2 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='olá mundo'
+auto sample=b boot=1 sha256=2285455332d1b608e8c8b224643aad255dba5a45a304f976542933593b069abb max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='a voz do arus pode ser usada por diferentes aplicações'
+auto sample=b boot=2 sha256=06ac4c149ebd3a4d018c6e1c81026dd55c83e830ef55e1adee811e59317a3720 max_abs_vs_boot1=2.1673508 argmax_changes_vs_boot1=1 transcript='a voz do ars pode ser usada por diferentes aplicações'
+auto sample=b boot=3 sha256=d29770d86d622b3d9434c39268485ec12afdc4f50ad7b105dcbd234e37f61dae max_abs_vs_boot1=1.2148018 argmax_changes_vs_boot1=0 transcript='a voz do arus pode ser usada por diferentes aplicações'
+legacy sample=b boot=1 sha256=479527852ecfc4d1bf54b03bc6ba1e4ca542df4746565e3bf7305a4f83ece184 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='a voz do arus pode ser usada por diferentes aplicações'
+legacy sample=b boot=2 sha256=479527852ecfc4d1bf54b03bc6ba1e4ca542df4746565e3bf7305a4f83ece184 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='a voz do arus pode ser usada por diferentes aplicações'
+legacy sample=b boot=3 sha256=479527852ecfc4d1bf54b03bc6ba1e4ca542df4746565e3bf7305a4f83ece184 max_abs_vs_boot1=0 argmax_changes_vs_boot1=0 transcript='a voz do arus pode ser usada por diferentes aplicações'

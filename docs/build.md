@@ -15,6 +15,8 @@ pair's installation directory to select another qualified installation.
 | `make hosted-x86_64-webrtc` | WebRTC AEC3 and VAD controls | `.inference-build/hosted-x86_64/webrtc` |
 | `make hosted-x86_64-speexdsp` | Fixed and floating point echo cancellation controls | `.inference-build/hosted-x86_64/speexdsp` |
 | `make hosted-x86_64-jvscribe-frontend` | Kaldi-native-fbank feature extraction with KissFFT | `.inference-build/hosted-x86_64/jvscribe-frontend` |
+| `make hosted-x86_64-stt` | Core plus the optional ORT CPU backend with the reduced JVscribe profile | `.inference-build/hosted-x86_64/stt` |
+| `make hosted-x86_64-jvscribe-ort` | Standalone CPU ORT graph probe with the JVscribe operator and type set | `.inference-build/hosted-x86_64/jvscribe-ort` |
 
 Run the target from the checkout root. Make verifies the selected
 compiler, linker, SDK and runtime fingerprints. It downloads the locked
@@ -23,7 +25,7 @@ genmodule and produces `Libs/inference.library`, independent clients in
 `C/` and SDK headers in `Developer/include/` under the stage.
 [Pinned sources and notices](../ports/sources.tsv)
 
-Use `make hosted-x86_64-all` to build both library profiles and all four
+Use `make hosted-x86_64-all` to build all three library profiles and all
 standalone components. Each stage has its own `C/` directory. Use an
 individual target when working on one component. The aggregate includes the
 larger ONNX Runtime build. The standalone components exercise the ports
@@ -38,6 +40,9 @@ build-time Python FlatBuffers wheel. It uses the separate
 build reuses the port archives and staged outputs. Changing project
 sources rebuilds the stage while retaining compatible port artifacts.
 The stage link updates after all outputs have been produced.
+The two ONNX Runtime profiles reuse one incremental CMake workspace per
+SDK and port revision. Each profile publishes its own executable with
+its selected operator and type set.
 `INFERENCE_TEST_ALLOCATIONS=1` and `INFERENCE_TRACE_REQUESTS=1` select
 separate instrumentation stages with `-alloc` and `-trace` suffixes.
 
@@ -70,6 +75,25 @@ check verifies the committed synthetic graph against the
 [fixture lock](../ports/onnxruntime/fixture.sha256). The other checks
 generate short PCM controls. The language check exercises the qualified
 320 MiB integrated profile.
+
+Run `make check-hosted-x86_64-jvscribe-ort` for the separate two-utterance
+VO6 check. It builds the graph probe and frontend, acquires the locked
+model and test audio inputs, and compares native PCM features, CTC
+scores, valid lengths and transcripts with Linux. Install `uv`,
+`ffmpeg`, `xvfb-run` and `xauth`. The test uses a pinned CPython 3.11
+environment, checks the generated PCM digests and boots a guest configured
+with 512 MiB. The prior PCM reference used FFmpeg 6.1.1. The check is
+opt-in and the bounded aggregate continues to exercise the smaller ORT
+INT64 control.
+
+Run `AROS_TEST_KERNEL=/path/to/kernel make check-hosted-x86_64-stt` to
+qualify the integrated replay using a kernel containing the fix from
+[AROS PR #2659](https://github.com/aros-development-team/AROS/pull/2659).
+The check overlays the selected kernel only in private guest copies and
+records its digest. The native client opens the staged library from disk
+and verifies both transcripts, short-buffer handling and expunge. The
+integrated STT check is opt-in.
+[Integration results](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
 
 The smoke tests cover runtime startup, output checks and selected
 lifecycle paths. Longer replay campaigns, live AHI tests, latency and

@@ -3,8 +3,12 @@ set_property(SOURCE "${ONNXRUNTIME_ROOT}/core/platform/posix/env_time.cc"
   APPEND PROPERTY COMPILE_DEFINITIONS PLATFORM_POSIX)
 # The hosted ELF loader cannot apply GOTPCREL relocations in static programs.
 set_target_properties(nsync_cpp PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+set(aros_ort_probe_source ort_port_probe.c)
+if(AROS_ORT_PROFILE STREQUAL "jvscribe")
+  set(aros_ort_probe_source jvscribe_ort_probe.c)
+endif()
 add_executable(ort-native-probe
-  "${AROS_ORT_PROBE_DIR}/ort_port_probe.c"
+  "${AROS_ORT_PROBE_DIR}/${aros_ort_probe_source}"
   "${AROS_ORT_PROBE_DIR}/ort_bound_run.c"
 )
 set_target_properties(ort-native-probe PROPERTIES LINKER_LANGUAGE CXX)

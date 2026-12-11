@@ -1,8 +1,6 @@
 # Integrated voice roadmap — VO0–VO13
 
-VO6 backend checkpoint. Dynamic INT64 passed in the reduced CPU-only host runtime. The CPU-only ORT cross-build reached platform compilation on hosted x86_64. Native graph execution remains open at the environment layer. Standalone C++ probes exposed shutdown and exception handling gaps in the same guest. [ORT feasibility](../AI_context/research/2026-12-10-ort-aros-feasibility.md)
-
-The current STT increment validates native JVscribe features and host graph parity, including typed lengths and bounded output copies. Native graph execution remains the open gate. [JVscribe evidence](../AI_context/research/2026-12-09-jvscribe-native.md)
+VO6 now demonstrates native Brazilian Portuguese PCM replay through the optional ORT CPU backend of inference.library. Both locked JVscribe samples matched Linux CTC decisions and transcripts on hosted x86_64 with the kernel from AROS PR #2659. Live recognition, causal streaming, long-file handling and broader qualification remain open. [Integrated JVscribe evidence](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
 
 The live hosted AHI KWS slice extends the qualified AHI/VAD input. Controlled model substitutions, gap recovery and replay passed. [AHI KWS evidence](../AI_context/research/2026-12-09-kws-ahi.md)
 

@@ -16,9 +16,9 @@ SUPPORT = ROOT / "build_support"
 BUILD = ROOT / ".inference-build"
 sys.path.insert(0, str(ROOT / "ports"))
 from prepare import prepare
-from experiments import INPUTS, build_port
+from experiments import INPUTS, ORT_INPUTS, build_port
 
-PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", *INPUTS)}
+PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt", *INPUTS)}
 FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
 
 
@@ -96,7 +96,7 @@ def build_ncnn(source, output, prefix, jobs, env):
 
 def build(profile):
     tools = ["cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"]
-    if profile in ("onnxruntime", "webrtc", "jvscribe-frontend"):
+    if profile in ("onnxruntime", "webrtc", "jvscribe-frontend", "jvscribe-ort"):
         tools.append("unzip")
     if profile == "webrtc":
         tools.append("pkg-config")
@@ -110,7 +110,7 @@ def build(profile):
     env = dict(os.environ)
     for name in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
                  "GCC_EXEC_PREFIX", "COMPILER_PATH", "CC", "CXX", "CFLAGS", "CXXFLAGS",
-                 "INFERENCE_LLAMA_SOURCE", "INFERENCE_LLAMA_BUILD", "PYTHONPATH"):
+                 "INFERENCE_LLAMA_SOURCE", "INFERENCE_LLAMA_BUILD", "INFERENCE_ORT_LINK", "PYTHONPATH"):
         env.pop(name, None)
     settings = tuple(os.environ.get(name) or "0" for name in
                      ("INFERENCE_TEST_ALLOCATIONS", "INFERENCE_TRACE_REQUESTS"))
@@ -124,16 +124,18 @@ def build(profile):
         cache = BUILD / "downloads"
         stage = work / "stage"
         complete = work / ".complete"
-        if not complete.exists():
-            stage = build_port(profile, work, cache, prefix, dev, jobs, env)
-            complete.write_text(json.dumps(sorted(p.name for p in (stage / "C").iterdir())))
+        if complete.exists() and all(
+                (stage / "C" / name).is_file() for name in json.loads(complete.read_text())):
+            print(f"Up to date: hosted-x86_64 {profile}", flush=True)
         else:
-            missing = [name for name in json.loads(complete.read_text())
-                       if not (stage / "C" / name).is_file()]
-            if missing:
-                stage = build_port(profile, work, cache, prefix, dev, jobs, env)
-            else:
-                print(f"Up to date: hosted-x86_64 {profile}", flush=True)
+            ort_work = work
+            if profile in ("onnxruntime", "jvscribe-ort"):
+                # Both builds use the same CPU runtime. Use its incremental CMake cache,
+                # leaving the complete binaries for each operator set in separate stages.
+                ort_key = fingerprint([*ORT_INPUTS, ROOT / "ports/sources.tsv"], [sdk_key])[:20]
+                ort_work = BUILD / "work" / f"ort-runtime-{ort_key}"
+            stage = build_port(profile, work, cache, prefix, dev, jobs, env, ort_work=ort_work)
+            complete.write_text(json.dumps(sorted(p.name for p in (stage / "C").iterdir())))
         publish(stage, profile)
         return
     inputs = sorted((ROOT / "ports").glob("*.py")) + [ROOT / "ports/sources.tsv",
@@ -159,6 +161,13 @@ def build(profile):
     if not ncnn_archive.is_file():
         build_ncnn(ncnn, backend, prefix, jobs, env)
     archives = [ncnn_archive]
+    if profile == "stt":
+        ort_link = BUILD / "hosted-x86_64/jvscribe-ort/ort-link"
+        if not (ort_link / "link.rsp").is_file():
+            raise ValueError("Build the JVscribe ORT Make prerequisite")
+        env["INFERENCE_ORT_LINK"] = str(ort_link)
+        archives.extend(sorted(ort_link.glob("*.a")))
+        archives.extend((ort_link / "link.rsp", ort_link / "onnxruntime_c_api.h"))
     if profile == "language":
         llama = source("llama")
         llama_build = ports / "llama"

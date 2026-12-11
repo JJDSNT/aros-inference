@@ -1,0 +1,12 @@
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=buffer setup_cpu_ms=0.000 run_cpu_ms=0.000
+guest_free_before=256019040 guest_free_with_session=254761440
+guest_free_after_release=255945184
+buffer: guest_free_delta_live=1257600 guest_free_delta_after_release=73856
+rank=1 extent=1 int64=pass
+rank=1 extent=5 int64=pass
+runtime=1.20.1 input=file setup_cpu_ms=0.000 run_cpu_ms=0.000
+guest_free_before=256035984 guest_free_with_session=254761408
+guest_free_after_release=255945152
+file: guest_free_delta_live=1274576 guest_free_delta_after_release=90832

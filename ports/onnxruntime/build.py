@@ -123,13 +123,15 @@ def configure(args, build, ort, definitions):
             "CMAKE_CXX_COMPILER": args.cxx.resolve(strict=True),
             "AROS_ORT_PROBE_CMAKE": PORT / "aros-probe.cmake",
             "AROS_ORT_PROBE_DIR": ROOT / "tests/voice",
+            "AROS_ORT_PROFILE": args.profile,
             "FLATBUFFERS_BUILD_FLATC": "OFF",
         })
+    manifest = MANIFEST if args.profile == "control" else PORT / "jvscribe.config"
     run(sys.executable, ort / "tools/ci_build/build.py", "--build_dir", build,
         "--config", "MinSizeRel", "--cmake_generator", "Ninja",
         "--minimal_build", "--disable_ml_ops", "--disable_contrib_ops",
         "--enable_reduced_operator_type_support", "--include_ops_by_config",
-        MANIFEST, "--skip_tests", "--skip_submodule_sync", "--update",
+        manifest, "--skip_tests", "--skip_submodule_sync", "--update",
         *options, "--cmake_extra_defines",
         *(f"{key}={value}" for key, value in definitions.items()), cwd=ort)
 
@@ -197,11 +199,14 @@ def main():
     parser.add_argument("--cxx", type=Path, help="AROS cross C++ compiler")
     parser.add_argument("--sdk", type=Path, help="AROS Developer sysroot")
     parser.add_argument("--probe", action="store_true", help="Run the host graph after linking")
+    parser.add_argument("--profile", choices=["control", "jvscribe"], default="control")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("Use positive --jobs")
     if args.mode == "aros" and not all((args.cc, args.cxx, args.sdk)):
         parser.error("Supply --cc, --cxx and --sdk for AROS")
+    if args.profile == "jvscribe" and args.mode != "aros":
+        parser.error("The JVscribe profile is available in AROS mode")
     if args.probe and args.mode != "host":
         parser.error("--probe is available with host mode")
     if args.mode != "fetch" and find_spec("flatbuffers") is None:
@@ -216,7 +221,8 @@ def main():
     cross = args.mode == "aros"
     build, ort, definitions = prepare(work, sources, cross)
     if cross:
-        platform_probes(args, build, ort)
+        if args.profile == "control":
+            platform_probes(args, build, ort)
     configure(args, build, ort, definitions)
     command = ["cmake", "--build", build / "MinSizeRel", "--parallel", args.jobs]
     if cross:

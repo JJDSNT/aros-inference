@@ -18,13 +18,13 @@ Qualified backends currently execute on the CPU. The long-term design separates 
 
 ## Standalone experimental ports
 
-**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. Integration as an `inference.library` backend and broader graph coverage remain open. [Port and native results](ports/onnxruntime/README.md)
+**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. A separate reduced profile runs the complete JVscribe graph for the two experimental replay samples. The optional `stt` library profile uses the reduced JVscribe operator set through a generic CPU backend. [Port and native results](ports/onnxruntime/README.md)
 
 ## Voice support
 
 - **Neural keyword spotting (KWS).** Two trained models run through `inference.library` using IFG1. Controlled hosted tests qualified PCM replay and live capture through AHI, including explicit model selection, session isolation, and gap recovery. Live capture used the qualified AHI/ALSA branch. [KWS qualification](AI_context/research/2026-12-09-kws-ahi.md)
 - **Standalone audio components.** WebRTC VAD passed hosted replay and controlled live AHI tests for speech onset, endpointing, and gap recovery. WebRTC AEC3 and fixed- and floating-point SpeexDSP passed native replay controls. Echo cancellation quality and live duplex qualification remain open. [AHI/VAD qualification](AI_context/research/2026-12-09-ahi-vad.md) · [Native port results](AI_context/research/evidence/unified-build/hosted-components.txt)
-- **Speech recognition and synthesis experiments.** The JVscribe frontend extracts features natively with Kaldi-native-fbank and KissFFT. The complete Portuguese transcription graph has run on the Linux host. Piper with the Brazilian Portuguese Faber voice and a file-to-file conversational turn also have host references. Full native STT and TTS remain planned. The roadmap covers independent and composable voice capabilities, per-application profiles, and interoperability with native AROS speech services. [JVscribe results](AI_context/research/2026-12-09-jvscribe-native.md) · [Voice architecture](docs/voice-architecture.md) · [Voice roadmap](docs/voice-roadmap.md)
+- **Speech recognition and synthesis experiments.** On hosted x86_64 the native acoustic frontend and the optional ORT CPU backend of `inference.library` transcribed two Brazilian Portuguese PCM samples through JVscribe. Both matched the Linux transcripts and CTC frame decisions. Live recognition and streaming remain open. Piper Faber and the file-to-file conversational turn have Linux host references. [JVscribe integration](AI_context/research/2026-12-11-jvscribe-inference-library.md) · [Voice roadmap](docs/voice-roadmap.md)
 
 ## Platforms and build
 
@@ -35,7 +35,8 @@ Build on Linux with GNU Make, Python 3.11 or newer, a C compiler, CMake, Ninja, 
 ```sh
 make hosted-x86_64-core        # ncnn and SNN
 make hosted-x86_64-language    # core plus llama.cpp
-make hosted-x86_64-all         # both profiles and all standalone ports
+make hosted-x86_64-stt         # core plus the optional ORT CPU backend
+make hosted-x86_64-all         # all profiles and standalone ports
 make check-hosted-x86_64-all   # build prerequisites and run native smoke tests
 ```
 
