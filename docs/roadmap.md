@@ -89,6 +89,14 @@ measurements and a concrete contract need. The remaining E6 modalities stay paus
 
 The owner authorized the [VO0–VO13 voice roadmap](voice-roadmap.md) under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). Voice starts alongside Pestinha with replay and native speech exploration. Other E6 modalities and deferred MCP work remain paused.
 
+## Functional delivery strategy
+
+The complete inference roadmap remains the governing scope. Functional delivery roadmaps progressively implement and qualify its capabilities through concrete, valuable AROS applications; they do not replace or narrow the overall roadmap. Specialized sub-roadmaps organize complex dependencies. Map each delivery to the parent capabilities and retain reusable results and outstanding scope.
+
+## Computer vision (planned, not activated)
+
+The owner approved documenting [CV0–CV15](computer-vision-roadmap.md), culminating in native facial biometric login. [OpenCV OC0–OC5](opencv-roadmap.md) is a subordinate roadmap, not a separate E6 modality. See [research](computer-vision-research.md), [architecture](computer-vision-architecture.md) and [authentication requirements](facial-authentication.md). Voice remains the active delivery; existing Pestinha and MCP sequencing and other E6 deferrals are unchanged. Implementation requires separate authorization.
+
 ## Future modality coverage
 
 - Computer vision, including classification, detection and segmentation.
