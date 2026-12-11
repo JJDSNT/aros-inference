@@ -1,14 +1,13 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
-VO9 qualifies a controlled native half-duplex turn on hosted x86_64.
-Live AHI monitor input was closed before JVscribe recognition, Piper
-Faber rendered the selected reply, and independent monitor data
-confirmed native AHI playback. Silence replay produced no reply.
-Microphone coverage, arbitrary responses, multi-turn rearming and
-endpoint-driven admission remain open. [Half-duplex evidence](../research/2026-12-11-half-duplex-ahi-voice.md)
+VO9 qualifies one controlled native half-duplex turn. Its remaining
+work covers live microphone timing, capture rearm across turns,
+open-ended responses, native phonemization and endpointer-driven
+admission. VO10 is active with the qualified VO9 turn as its baseline.
+[Half-duplex evidence](../research/2026-12-11-half-duplex-ahi-voice.md)
 
-**Active milestone: VO9.** The owner approved horizontal delivery of a
-first half-duplex conversation. Earlier milestones remain partially
+**Active milestone: VO10.** The owner approved a full-duplex viability
+probe with concurrent capture/playback, echo cancellation and barge-in. Earlier milestones remain partially
 qualified and their open gates stay recorded in the roadmap. Reopen an
 earlier task only when it blocks this turn. The records below preserve
 the order and scope of the component evidence.
