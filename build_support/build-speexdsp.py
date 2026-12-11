@@ -41,6 +41,14 @@ def main():
                         build / "libspeexdsp/.libs/libspeexdsp.a", "-lm",
                         "-o", work / f"aec-speex-{variant}"], cwd=build, check=True)
 
+        subprocess.run([cc, "-std=gnu11", *flags, "-Wall", "-Wextra", "-Werror",
+                        "-I", ROOT / "src/voice", "-I", build / "include/speex",
+                        "-I", source / "include", ROOT / "tests/voice/full_duplex_native.c",
+                        ROOT / "tests/voice/ahi_pcm_input.c",
+                        *(ROOT / f"src/voice/{name}.c" for name in ("speex_aec", "energy_vad", "endpoint")),
+                        build / "libspeexdsp/.libs/libspeexdsp.a", "-lm",
+                        "-o", work / f"duplex-speex-{variant}"], cwd=build, check=True)
+
 
 if __name__ == "__main__":
     main()

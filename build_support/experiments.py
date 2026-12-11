@@ -30,7 +30,10 @@ INPUTS = {
                VOICE / "aec3_engine.cpp", VOICE / "aec3_engine.h", VOICE / "aec_native.c",
                VOICE / "webrtc_vad_host.c", VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
                *(ROOT / "src/voice").glob("*.h"), ROOT / "src/voice/endpoint.c"],
-    "speexdsp": [SUPPORT / "build-speexdsp.py", VOICE / "aec_native.c",
+    "speexdsp": [SUPPORT / "build-speexdsp.py", VOICE / "full_duplex_native.c",
+                 VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
+                 ROOT / "src/voice/energy_vad.c", ROOT / "src/voice/energy_vad.h",
+                 ROOT / "src/voice/endpoint.c", ROOT / "src/voice/endpoint.h", VOICE / "aec_native.c",
                  *(ROOT / "src/voice").glob("*.h"), ROOT / "src/voice/speex_aec.c"],
     "jvscribe-frontend": [VOICE / "stt_fbank.cpp"],
 }
@@ -107,7 +110,8 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
         run(sys.executable, SUPPORT / "build-speexdsp.py", cache, dev.parent.parent,
             work, "--jobs", str(jobs), env=env)
         for variant in ("float", "fixed"):
-            shutil.copy2(work / f"aec-speex-{variant}", clients)
+            for probe in ("aec", "duplex"):
+                shutil.copy2(work / f"{probe}-speex-{variant}", clients)
     elif name == "jvscribe-frontend":
         kaldi = prepare(cache, "kaldi-fbank", work / "kaldi-fbank")
         kiss = prepare(cache, "kissfft", work / "kissfft")

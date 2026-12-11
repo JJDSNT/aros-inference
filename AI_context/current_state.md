@@ -1,5 +1,13 @@
 # Current state — 2026-12-11
 
+VO10 demonstrates concurrent AHI capture and Piper audio playback,
+echo suppression and interruption of the active AHI write on the
+controlled hosted Pulse monitor route. Echo-only caused no interruption
+and JVscribe recognized the distinct near-end speech after barge-in.
+Physical acoustic paths, interruption of an active synthesis request,
+and conversational continuation after the interruption remain open.
+[Duplex viability evidence](research/2026-12-11-vo10-barge-in.md)
+
 VO9 qualifies a controlled native half-duplex turn on hosted x86_64.
 Live AHI monitor input was closed before JVscribe recognition, Piper
 Faber rendered the selected reply, and independent monitor data

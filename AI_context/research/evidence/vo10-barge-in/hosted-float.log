@@ -1,0 +1,34 @@
+ort_package_sha256=9d0be853afba5da11b286fe3152f5b916c0b9bf895b1575afc151bd13e423964
+ort_package_sha256=0b0a7851bf8af47e394ae27de5274a3050e28637303962bc19e224a2a956960a
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Devs/ahi.device SHA-256: 40959da0ccbee99f8db0deff032d57d426a5b1b386bc4e6893a5b12f02420424
+Devs/AHI/alsa.audio SHA-256: 4ea95a2d3d46cd64f4d2045ac9428659590a8c21e698945334de321461e4b2f4
+Voice AEC candidate: SpeexDSP float
+guest_free_before=530665536
+setup_wall_seconds=20.400013 guest_free_loaded=442319392
+short_buffer_atomic=pass
+pcm=SYS:response.pcm tokens=57 scale=1.00 samples=32000 inference_wall_seconds=0.454926 rtf=0.3135 guest_free_after_run=442319392
+library_expunged=pass guest_free_released=529460560
+ahi_capture_rate=16000 start=0
+echo_delay_samples=1608 correlation=0.9880
+barge_armed=1
+ahi_stop=0 interrupted=0 blocks=399 dropped=0 invalid=0 after_stop=0
+capture_blocks=398 overlapping_blocks=398 after_onset_blocks=0 onset=0
+duplex_closed=pass
+ahi_capture_rate=16000 start=0
+echo_delay_samples=1770 correlation=0.9801
+barge_armed=1
+barge_block=134 playback_abort=-2 played_samples=42559 submitted=128000
+ahi_stop=0 interrupted=0 blocks=400 dropped=0 invalid=0 after_stop=0
+capture_blocks=399 overlapping_blocks=135 after_onset_blocks=264 onset=134
+duplex_closed=pass
+guest_free_before=526721424
+setup_wall_seconds=17.979992 guest_free_loaded=416527888
+inference_wall_seconds=0.634940
+native_transcript=olá mundo
+feature_frames=540 allocated_score_frames=133 valid_score_frames=133 short_buffer_atomic=pass library=pass
+library_expunged=pass guest_free_released=525046160
+condition=echo samples=127360 echo_reduction_db=15.97
+condition=barge samples=127680 echo_reduction_db=12.65
+monitor_tail_reduction_db=110.80
+PASS hosted-x86_64 full-duplex

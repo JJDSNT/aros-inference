@@ -33,14 +33,21 @@ available for comparison.
 
 ## Active work
 
+VO10 demonstrates concurrent AHI capture and Piper audio playback,
+echo suppression and interruption of the active AHI write on the
+controlled hosted Pulse monitor route. Echo-only caused no interruption
+and JVscribe recognized the distinct near-end speech after barge-in.
+Physical acoustic paths, interruption of an active synthesis request,
+and conversational continuation after the interruption remain open.
+[Duplex viability evidence](../AI_context/research/2026-12-11-vo10-barge-in.md)
+
 VO9 qualifies one controlled native half-duplex turn. Its remaining
 work covers live microphone timing, capture rearm across turns,
 open-ended responses, native phonemization and endpointer-driven
 admission. VO10 is active with the qualified VO9 turn as its baseline.
 [Half-duplex evidence](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
 
-VO9 builds a half-duplex conversation from the qualified building
-blocks. Reopen earlier work only for a concrete blocker to the turn.
+Reopen earlier work only for a concrete blocker to the active milestone.
 The text response policy, phonemization boundary and audio ownership
 belong above inference.library. Open gates for the previous milestones
 remain tracked here. Other E6 modalities and MCP expansion remain

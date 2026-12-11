@@ -113,6 +113,12 @@ The host requires PulseAudio client tools, the ALSA Pulse plug-in, Xvfb
 and the existing voice fixture dependencies.
 [Half-duplex setup](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
 
+Run `make check-hosted-x86_64-full-duplex` for the opt-in VO10 control
+on the same bench. It adds SpeexDSP, simultaneous AHI capture and render,
+an echo-only negative control, and a distinct near-end interruption.
+`AROS_TEST_SPEEX_VARIANT` selects `float` or `fixed`.
+[Duplex setup and qualification](../AI_context/research/2026-12-11-vo10-barge-in.md)
+
 The smoke tests cover runtime startup, output checks and selected
 lifecycle paths. Longer replay campaigns, live AHI tests, latency and
 resource benchmarks retain their separate procedures.

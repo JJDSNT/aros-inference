@@ -3,6 +3,7 @@
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import hashlib
 import math
 import os
@@ -239,7 +240,7 @@ def piper(image, stage, out, cache):
     run(python, reference, "compare", out, guest)
 
 
-def half_duplex(image, stage, out, cache):
+def half_duplex(image, stage, out, cache, *, duplex=False):
     stt, tokens, tts, config = (fixture(cache, name) for name in (
         "jvscribe", "jvscribe-tokens", "piper-faber-model", "piper-faber-config"))
     python = voice_reference(out, cache)
@@ -263,17 +264,24 @@ def half_duplex(image, stage, out, cache):
     shutil.copy2(tokens, guest / "tokens.txt")
     shutil.copy2(out / f"{stt.stem}.basic.ort", guest / "jvscribe.ort")
     shutil.copy2(out / f"{tts.stem}.basic.ort", guest / "faber.ort")
-    for name in ("response.in", "silence.pcm"):
+    for name in ("response.in", "duplex-response.in", "silence.pcm"):
         shutil.copy2(out / name, guest)
 
     for filename in ("jvscribe_library", "piper_library"):
         compile_client(image, stage, ROOT / f"tests/voice/{filename}.c",
                        guest / "C" / filename.replace("_", "-"))
-    compiler = image.parent / "bin/x86_64-aros-gcc"
-    voice = ROOT / "tests/voice"
-    run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-I", ROOT / "src/voice", voice / "half_duplex_native.c", voice / "ahi_pcm_input.c",
-        "-o", guest / "C/half-duplex")
+    if duplex:
+        variant = os.environ.get("AROS_TEST_SPEEX_VARIANT", "float")
+        if variant not in ("float", "fixed"):
+            raise ValueError("Select float or fixed for AROS_TEST_SPEEX_VARIANT")
+        shutil.copy2(stage.parent / f"speexdsp/C/duplex-speex-{variant}", guest / "C/full-duplex")
+        print(f"Voice AEC candidate: SpeexDSP {variant}", flush=True)
+    else:
+        compiler = image.parent / "bin/x86_64-aros-gcc"
+        voice = ROOT / "tests/voice"
+        run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-I", ROOT / "src/voice", voice / "half_duplex_native.c", voice / "ahi_pcm_input.c",
+            "-o", guest / "C/half-duplex")
 
     sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
     if not sink or any(not (character.isalnum() or character in "_-.") for character in sink):
@@ -290,8 +298,22 @@ pcm.!default {{
 }}
 ctl.!default {{ type pulse }}
 """)
-    commands = ["C:half-duplex >SYS:silence.log SYS:silence.pcm",
-                "C:half-duplex >SYS:live.log --live"]
+    if duplex:
+        commands = [
+            "C:Copy SYS:tts/inference.library SYS:Libs/inference.library QUIET",
+            "C:piper-library >SYS:duplex-tts.log SYS:faber.ort SYS:duplex-response.in SYS:response.pcm",
+            "C:full-duplex >SYS:echo.log echo SYS:response.pcm SYS:echo-raw.pcm SYS:echo-clean.pcm",
+            "C:full-duplex >SYS:barge.log barge SYS:response.pcm SYS:barge-raw.pcm SYS:barge-clean.pcm",
+            "C:Copy SYS:stt/inference.library SYS:Libs/inference.library QUIET",
+            "C:stt-fbank SYS:barge-speech.pcm SYS:barge.f32",
+            "C:jvscribe-library >SYS:barge-stt.log SYS:jvscribe.ort SYS:barge.f32 "
+            "SYS:barge.scores SYS:tokens.txt",
+        ]
+        live_name, ready = "barge.log", "barge_armed=1"
+    else:
+        commands = ["C:half-duplex >SYS:silence.log SYS:silence.pcm",
+                    "C:half-duplex >SYS:live.log --live"]
+        live_name, ready = "live.log", "ahi_capture_rate=16000 start=0"
     env = dict(os.environ, ALSA_CONFIG_PATH=str(alsa))
     with (out / "monitor.pcm").open("wb") as recording:
         recorder = subprocess.Popen(["parec", "--device", monitor, "--raw", "--format=s16le",
@@ -300,10 +322,10 @@ ctl.!default {{ type pulse }}
             with ThreadPoolExecutor(max_workers=1) as executor:
                 turn = executor.submit(boot, guest, out, commands, timeout=130, xvfb=True,
                                        extra_env=env)
-                deadline = time.monotonic() + 40
+                deadline = time.monotonic() + (90 if duplex else 40)
                 while time.monotonic() < deadline and not turn.done():
-                    path = guest / "live.log"
-                    if path.exists() and "ahi_capture_rate=16000 start=0" in path.read_text():
+                    path = guest / live_name
+                    if path.exists() and ready in path.read_text():
                         run("paplay", "--device", sink, out / "a.wav")
                         break
                     time.sleep(0.025)
@@ -313,6 +335,14 @@ ctl.!default {{ type pulse }}
         finally:
             recorder.terminate()
             recorder.wait(timeout=5)
+
+    if duplex:
+        require_log(guest / "duplex-tts.log", "library_expunged=pass")
+        require_log(guest / "echo.log", "duplex_closed=pass")
+        require_log(guest / "barge.log", "duplex_closed=pass")
+        require_log(guest / "barge-stt.log", "native_transcript=olá mundo")
+        run(python, reference, "check-duplex", out, guest)
+        return
 
     require_log(guest / "silence.log", "turn=silent_no_reply")
     live = (guest / "live.log").read_text()
@@ -334,7 +364,7 @@ ctl.!default {{ type pulse }}
 CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper,
-          "half-duplex": half_duplex}
+          "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
 
 
 def main():
@@ -349,7 +379,7 @@ def main():
                 key += "-alloc"
             if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
                 key += "-trace"
-        stage = BUILD / "hosted-x86_64" / ("stt" if key == "half-duplex" else key)
+        stage = BUILD / "hosted-x86_64" / ("stt" if key in ("half-duplex", "full-duplex") else key)
         parent = BUILD / "work/checks"
         parent.mkdir(parents=True, exist_ok=True)
         out = Path(mkdtemp(prefix=f"{args.profile}-", dir=parent))
