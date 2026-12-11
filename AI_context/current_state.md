@@ -1,4 +1,10 @@
-# Current state — 2026-12-10
+# Current state — 2026-12-11
+
+VO9 is the active voice milestone. The current evidence distinguishes
+qualified component slices from remaining qualification and
+implementation gates for VO0–VO8. Earlier checkpoint notes below
+describe the state when each experiment ran.
+[Voice qualification and open work](../docs/voice-roadmap.md#qualification-and-open-work-through-vo8)
 
 VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](research/2026-12-11-piper-faber-inference-library.md)
 

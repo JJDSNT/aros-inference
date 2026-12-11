@@ -1,20 +1,44 @@
 # Integrated voice roadmap — VO0–VO13
 
-VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](../AI_context/research/2026-12-11-piper-faber-inference-library.md)
+## Qualification and open work through VO8
 
-VO6 now demonstrates native Brazilian Portuguese PCM replay through the optional ORT CPU backend of inference.library. Both locked JVscribe samples matched Linux CTC decisions and transcripts on hosted x86_64 with the kernel from AROS PR #2659. Live recognition, causal streaming, long-file handling and broader qualification remain open. [Integrated JVscribe evidence](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
+Published evidence is scoped to hosted x86_64 unless stated. The status
+describes the milestone as a whole. Each row distinguishes tested
+capabilities, remaining qualification and implementation gaps.
 
-The live hosted AHI KWS slice extends the qualified AHI/VAD input. Controlled model substitutions, gap recovery and replay passed. [AHI KWS evidence](../AI_context/research/2026-12-09-kws-ahi.md)
+| Stage | Status | Qualified scope | Open qualification | Implementation pending |
+|---|---|---|---|---|
+| VO0 | Partial | Source, SDK, PCM and driver audits, two host Flite voices, native speech catalog query, pinned STT/TTS/AEC fixtures | Broader corpus, platform budgets and candidate redistribution review | Complete capability inventory for remaining native and conventional engines |
+| VO1 | Partial | Bounded PCM replay, 16 kHz AHI capture and monitor/replay gap handling on the PR #2620 build | Physical input, upstream image baseline, other routes and architectures, source discontinuities inside ALSA | Shared multi-consumer capture and render stream ownership, general resampling and timestamp propagation |
+| VO2 | Partial | Explicit IFG1 model selection and replacement across two trained KWS models, explicit ORT backend selection and independent AEC controls | Cross-client and cross-engine compatibility matrix | Runtime voice catalog, capability descriptors and policy-driven profiles |
+| VO3 | Partial | Existing Model/Session/Request lifecycle, three interleaved KWS sessions and bounded replay/teardown | Voice multi-client admission, sustained operation and residual backend contention | Declarative profiles, profile transitions and voice-specific I/O ownership above inference.library |
+| VO4 | Partial | WebRTC VAD endpoint onset/end, replay parity, live AHI monitor gap handling and missing-input cleanup | Microphone, noise and speech variability, tuning and resource limits | Neural VAD comparison and pluggable selection |
+| VO5 | Partial | Two trained KWS models in PCM replay and controlled live AHI, substitution, isolation, rejection and gap reset | Held-out real speech, accents, noise and confusables, continuous cadence and load | General multi-detector service and configurable activation phrases |
+| VO6 | Partial | Native JVscribe pt-BR replay through `stt`, Linux transcript/frame parity for two samples, typed dynamic bindings | Corpus WER/CER, long-input resource budgets and deployment portability | Live STT, causal streaming, partials, long-file segmentation and timestamps |
+| VO7 | Partial | Native Piper Faber pt-BR prephonemized synthesis through `tts`, Linux PCM parity, dynamic duration, short-buffer rejection and release | Native frontend and playback lifecycle, stochastic controls, held-out quality and resource ceilings | Native text normalization/phonemization, standalone conventional synthesis path, speech.device client qualification beyond catalog, long-text segmentation and streaming/playback service |
+| VO8 | Partial | Native replay with fixed and floating SpeexDSP and WebRTC AEC3, selectable controls, delay and resource observations | Local speech preservation, delay extremes, convergence, stream transitions and recorded-room/live duplex acoustic tests | Integrated render-reference and delay alignment path, production selection and lifecycle policy |
 
-The hosted AHI capture and VAD slice now runs through the driver from PR #2620, with live monitor endpointing and replay parity. [AHI/VAD evidence](../AI_context/research/2026-12-09-ahi-vad.md)
+A native AHI duplex transport passed separately on the qualified branch
+from PR #2620. VO8 remains open for acoustic duplex qualification. The
+AEC replay measured 128 samples of AEC3 delay and missed the synthetic
+gate at 0 and 150 ms first-tap settings. The SpeexDSP 12,288-byte
+difference was traced to three DOS file buffers. Keep all three engines
+available for comparison.
+[VO0 audit](../AI_context/research/2026-12-09-voice-vo0.md) ·
+[AHI/VAD](../AI_context/research/2026-12-09-ahi-vad.md) ·
+[Live KWS](../AI_context/research/2026-12-09-kws-ahi.md) ·
+[JVscribe](../AI_context/research/2026-12-11-jvscribe-inference-library.md) ·
+[Piper Faber](../AI_context/research/2026-12-11-piper-faber-inference-library.md) ·
+[AEC measurements](../AI_context/research/2026-12-09-voice-native-increment.md)
 
-2026-12-09. The owner authorized voice implementation under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). VO0–VO13 govern execution. The individual milestones in the research documents supply technical detail. Their earlier voice implementation hold is superseded. Pestinha remains an independent priority and the other E6 modalities and MCP expansion remain paused.
+## Active work
 
-VO0 is active. Replay exercises portions of VO1–VO8 and VO11 source investigation has started. VO8 remains open after native SpeexDSP and AEC3 replay, explicit delay calibration and early SNN/language coexistence. Piper Faber synthesis, JVscribe transcription and trained KWS graph selection have host proofs. WebRTC GMM VAD has a native replay proof. [Initial audit](../AI_context/research/2026-12-09-voice-vo0.md) · [Current experimental evidence](../AI_context/research/2026-12-09-voice-native-increment.md)
-
-Priority is the first native KWS branch and independent VAD endpointing and capture investigation. Native fixed-window PCM replay, IFG1 model substitution and coexistence are demonstrated, with continuous timing and live audio pending. Piper and JVscribe drive later tensor and buffer requirements. The first half-duplex conversation can proceed independently of KWS, agents and VO8. [Neural replay and buffer evidence](../AI_context/research/2026-12-09-voice-fixed-graph.md)
-
-The paced native replay now measures eligible-request delay, backend-lock wait, service time and missed/recovered windows. VAD endpointing is demonstrated on replay, and AHI capture still needs a record-capable mode. Native trained-operator probes for Piper and JVscribe constrain typed dynamic bindings before a backend decision. [Timing and operator evidence](../AI_context/research/2026-12-09-voice-latency.md)
+VO9 builds a half-duplex conversation from the qualified building
+blocks. Reopen earlier work only for a concrete blocker to the turn.
+The text response policy, phonemization boundary and audio ownership
+belong above inference.library. Open gates for the previous milestones
+remain tracked here. Other E6 modalities and MCP expansion remain
+paused. [ISSUE-0022](../AI_context/issues/ISSUE-0022.md)
 
 ## Model selection and boundaries
 
@@ -22,7 +46,7 @@ Preserve inference.library Model/Session/Request ownership, backend capability d
 
 A voice capability descriptor identifies capability, adapter/version, model artifact identity/digest, supported backend/format/precision, language, input/output semantics, streaming mode, frontend/tokenizer/decoder requirements, state/reset rules, optional features, resource limits and rights. Distinguish model identity from engine identity; native/conventional engines need not expose neural Model handles. Catalog is metadata, not executable plugin loading. Validate descriptors against actual backend and adapter capabilities; reject incompatible selections explicitly. New models using a supported adapter need no core changes; new architectures may need new adapters or separately approved backend extensions.
 
-A Voice Profile is a declarative selection of optional capabilities, exact model/engine identities, parameters, language and resource policy. Allow explicit per-capability selection, independent sessions, multiple KWS detectors and distinct profiles across clients. No silent substitution; fallback only by explicit policy and report effective selection. Example profiles (unqualified): conventional VAD/SpeexDSP/eSpeak; neural microWakeWord/Silero/JVscribe/Piper; hybrid native speech.device with independent STT/KWS. No claim these models run on AROS. Vosk is a comparison, not proven low-memory. Profile change validates and admits resources before activation where possible; drain old sessions and reject stale generations; failed transition must have documented recovery, never free in-flight state. Shared immutable models only where backend supports it; mutable state per session.
+A Voice Profile is a declarative selection of optional capabilities, exact model/engine identities, parameters, language and resource policy. Allow explicit per-capability selection, independent sessions, multiple KWS detectors and distinct profiles across clients. No silent substitution; fallback only by explicit policy and report effective selection. Example profiles (unqualified): conventional VAD/SpeexDSP/eSpeak; neural microWakeWord/Silero/JVscribe/Piper; hybrid native speech.device with independent STT/KWS. Example compositions remain unqualified. Vosk is a comparison, not proven low-memory. Profile change validates and admits resources before activation where possible; drain old sessions and reject stale generations; failed transition must have documented recovery, never free in-flight state. Shared immutable models only where backend supports it; mutable state per session.
 
 ## Milestones
 

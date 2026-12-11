@@ -15,16 +15,21 @@ Qualified backends currently execute on the CPU. The long-term design separates 
 | **ncnn CPU** | FP32 evaluation of the trained MNIST classifier and bounded fixed-shape graphs through the experimental IFG1 format, demonstrated with two trained keyword-spotting models. [MNIST validation](docs/build-e1.md) · [IFG1 contract](docs/fixed-graph-experimental.md) |
 | **Native C SNN/LIF** | Temporal execution, adaptive learning, reset, and learned-state import and export, with independent mutable state per session. [SNN validation](docs/build-e2.md) |
 | **llama.cpp CPU** | Optional static backend for bounded GGUF text generation. The qualified SmolLM2 Q4_K_M profile exercises deterministic generation, partial results, backpressure, and cancellation. [Language SDK](docs/e4-experimental.md) · [Acceptance results](AI_context/research/2026-12-08-e4-acceptance.md) |
+| **ONNX Runtime CPU** | Optional reduced `stt` and `tts` profiles share the same Model/Session/Request backend and generic synchronous named tensor binding. The qualified models use FP32 and INT64 buffers and dynamic output lengths. Each profile includes its model's required CPU operators and types. [ONNX Runtime port](ports/onnxruntime/README.md) |
 
 ## Standalone experimental ports
 
-**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. A separate reduced profile runs the complete JVscribe graph for the two experimental replay samples. The optional `stt` library profile uses the reduced JVscribe operator set through a generic CPU backend. [Port and native results](ports/onnxruntime/README.md)
+**ONNX Runtime 1.20.1** is available as a standalone static CPU build. Its reduced Basic profile runs an ORT-format Add graph with dynamic lengths and exact INT64 outputs, loading from both a file and a buffer. A standalone JVscribe probe also exercises the full STT graph independently of the library. [Port and native results](ports/onnxruntime/README.md)
 
 ## Voice support
 
 - **Neural keyword spotting (KWS).** Two trained models run through `inference.library` using IFG1. Controlled hosted tests qualified PCM replay and live capture through AHI, including explicit model selection, session isolation, and gap recovery. Live capture used the qualified AHI/ALSA branch. [KWS qualification](AI_context/research/2026-12-09-kws-ahi.md)
 - **Standalone audio components.** WebRTC VAD passed hosted replay and controlled live AHI tests for speech onset, endpointing, and gap recovery. WebRTC AEC3 and fixed- and floating-point SpeexDSP passed native replay controls. Echo cancellation quality and live duplex qualification remain open. [AHI/VAD qualification](AI_context/research/2026-12-09-ahi-vad.md) · [Native port results](AI_context/research/evidence/unified-build/hosted-components.txt)
-- **Speech recognition and synthesis experiments.** On hosted x86_64 the native acoustic frontend and the optional ORT CPU backend of `inference.library` transcribed two Brazilian Portuguese PCM samples through JVscribe. Both matched the Linux transcripts and CTC frame decisions. Live recognition and streaming remain open. The optional `tts` profile synthesizes Piper Faber pt-BR into native 22,050 Hz mono PCM from prephonemized inputs. The file-to-file conversational turn has a Linux host reference. [JVscribe integration](AI_context/research/2026-12-11-jvscribe-inference-library.md) · [Piper Faber integration](AI_context/research/2026-12-11-piper-faber-inference-library.md) · [Voice roadmap](docs/voice-roadmap.md)
+- **Brazilian Portuguese recognition.** The optional `stt` profile ran JVscribe through the native acoustic frontend and the shared ONNX backend on two PCM replays. Both transcripts and every CTC frame decision matched Linux. Live STT and streaming remain open. [JVscribe integration](AI_context/research/2026-12-11-jvscribe-inference-library.md)
+- **Brazilian Portuguese synthesis.** The optional `tts` profile synthesized Piper Faber from inputs phonemized on Linux. The native output was 22,050 Hz mono PCM, with the same sample counts as Linux for three phrases and variable duration at fixed token count. Native text processing and streaming remain open. [Faber integration](AI_context/research/2026-12-11-piper-faber-inference-library.md)
+
+The voice roadmap records the current qualification and implementation
+gaps by milestone. [VO0–VO8 status](docs/voice-roadmap.md#qualification-and-open-work-through-vo8)
 
 ## Platforms and build
 
