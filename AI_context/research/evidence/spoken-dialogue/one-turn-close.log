@@ -1,0 +1,21 @@
+guest_free_before_load=1049473936 largest=512379536
+model_load_status=0
+session_open_status=0
+guest_free_before=1049473936 guest_free_loaded=440608256 startup_wall_seconds=12.099948
+reply=Olá! Como posso ajudar você hoje?
+history_turns=0
+generated_tokens=11 request_wall_seconds=118.368123
+binding=RAM:voice-00000000428077a0/reply-1.in tokens=13
+binding=RAM:voice-00000000428077a0/reply-2.in tokens=67
+sentences=2 unknown_codepoints=0
+guest_free_before=432913296
+setup_wall_seconds=23.304925 guest_free_loaded=357546896
+pcm=RAM:voice-00000000428077a0/audio tokens=13 scale=1.00 samples=11264 inference_wall_seconds=0.500023 rtf=0.9788 guest_free_after_run=357518816
+pcm=RAM:voice-00000000428077a0/audio tokens=67 scale=1.00 samples=34304 inference_wall_seconds=1.449859 rtf=0.9319 guest_free_after_run=357451232
+piper_session_closed=pass guest_free_released=431638416
+audio_submit_wall_seconds=146.028243 guest_free=435322160
+ahi_playback=0 bytes=91136
+ahi_closed=pass
+spoken_workspace_removed=1
+dialogue_handles_released
+dialogue_closed=pass

@@ -1,0 +1,30 @@
+guest_free_before_load=1049474160 largest=512379536
+model_load_status=0
+session_open_status=0
+guest_free_before=1049474160 guest_free_loaded=440608512 startup_wall_seconds=13.290182
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=148.784756
+binding=RAM:voice-0000000042e6e7a0/reply-1.in tokens=29
+binding=RAM:voice-0000000042e6e7a0/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+guest_free_before=432911920
+setup_wall_seconds=23.911508 guest_free_loaded=357545520
+pcm=RAM:voice-0000000042e6e7a0/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.690139 rtf=0.9007 guest_free_after_run=357507200
+pcm=RAM:voice-0000000042e6e7a0/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=1.590058 rtf=0.9381 guest_free_after_run=357439616
+piper_session_closed=pass guest_free_released=431626800
+audio_submit_wall_seconds=177.585175 guest_free=435310480
+ahi_playback=0 bytes=108544
+reply=Olá, Recife! É um prazer cumprimentar você.
+history_turns=1
+generated_tokens=16 request_wall_seconds=233.419766
+binding=RAM:voice-0000000042e6e7a0/reply-1.in tokens=33
+binding=RAM:voice-0000000042e6e7a0/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+guest_free_before=431374960
+setup_wall_seconds=33.299901 guest_free_loaded=357192304
+pcm=RAM:voice-0000000042e6e7a0/audio tokens=33 scale=1.00 samples=26368 inference_wall_seconds=1.403625 rtf=1.1738 guest_free_after_run=357132992
+pcm=RAM:voice-0000000042e6e7a0/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=2.894895 rtf=1.7078 guest_free_after_run=357065408
+piper_session_closed=pass guest_free_released=431252592
+audio_submit_wall_seconds=274.489910 guest_free=435122032
+ahi_playback=0 bytes=127488

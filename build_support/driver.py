@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "ports"))
 from prepare import prepare
 from experiments import INPUTS, ORT_INPUTS, ORT_PROFILES, build_port
 
-PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt", "tts", *INPUTS)}
+PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt", "tts", "dialogue", *INPUTS)}
 FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
 
 
@@ -197,7 +197,7 @@ def build(profile):
     if not ncnn_archive.is_file():
         build_ncnn(ncnn, backend, prefix, jobs, env)
     archives = [ncnn_archive]
-    if profile in ("stt", "tts"):
+    if profile in ("stt", "tts", "dialogue"):
         ort_profile = "jvscribe-ort" if profile == "stt" else "piper-ort"
         ort_link = BUILD / f"hosted-x86_64/{ort_profile}/ort-link"
         if not (ort_link / "link.rsp").is_file():
@@ -205,7 +205,7 @@ def build(profile):
         env["INFERENCE_ORT_LINK"] = str(ort_link)
         archives.extend(sorted(ort_link.glob("*.a")))
         archives.extend((ort_link / "link.rsp", ort_link / "onnxruntime_c_api.h"))
-    if profile == "language":
+    if profile in ("language", "dialogue"):
         llama = source("llama")
         llama_build = ports / "llama"
         if not (llama_build / "runtime-probe").is_file():

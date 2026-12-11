@@ -69,6 +69,11 @@ An isolated eSpeak NG process creates sentence bindings, and the existing
 ORT backend renders them through the optional TTS profile. Joining this
 path to live dialogue and AHI playback remains open. [Native Piper text evidence](../AI_context/research/2026-12-11-piper-native-text.md)
 
+The spoken Shell increment passed two generated Qwen replies through
+native Piper and AHI playback, with monitor evidence and orderly teardown.
+Live speech input and interruption remain open.
+[Spoken Shell dialogue evidence](../AI_context/research/2026-12-11-spoken-dialogue.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption

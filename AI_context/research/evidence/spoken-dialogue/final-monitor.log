@@ -1,0 +1,4 @@
+turn=1 monitor_active_span_seconds=2.240 submitted_seconds=2.461
+turn=2 monitor_active_span_seconds=2.040 submitted_seconds=2.171
+spoken_semantic_recall=pass
+PASS hosted-x86_64 spoken-dialogue

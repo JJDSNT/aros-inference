@@ -110,6 +110,21 @@ Run `make hosted-x86_64-piper-text` to build the native Piper text tools.
 compare native text-to-PCM against the pinned Linux reference. See the
 [deployment and Shell commands](../ports/espeak-ng/README.md).
 
+Run `make hosted-x86_64-spoken-dialogue` to build the combined llama.cpp
+and Piper ORT profile and its Shell tools. Install the `dialogue` profile's
+`Libs/inference.library`, `C/voice-dialogue`, and the Piper text tools
+from their respective stages. Put the prepared Faber ORT model and map in
+`SYS:Voice/faber.ort` and `SYS:Voice/faber.map` alongside the eSpeak data.
+Start the application with `C:voice-dialogue model.gguf --speak`.
+Use a ChatML model and enter one UTF-8 turn per line. The application
+plays each complete reply through AHI unit 0 before reading the next turn.
+
+The opt-in `check-hosted-x86_64-spoken-dialogue` target stages the locked
+Qwen and Faber fixtures, uses the qualified kernel and ALSA overlays, and
+records the selected Pulse monitor. Set `AROS_TEST_KERNEL` and
+`AROS_TEST_AHI_DRIVER`; the test defaults to `RDPSink` and allows
+`AROS_TEST_PULSE_SINK` to select another route.
+
 Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
 control. It stages the existing STT, TTS and frontend targets, builds
 the guest controller and checks a Pulse monitor recording. Set

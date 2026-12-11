@@ -123,30 +123,86 @@ def voice_dialogue(image, stage, out, cache):
         raise ValueError("Native dialogue failed the context/reset control")
 
 
-def voice_dialogue_ptbr(image, stage, out, cache):
+def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False):
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / "language/Libs/inference.library", guest / "Libs")
+    profile = "dialogue" if spoken else "language"
+    shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/voice-dialogue", guest / "C")
     shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
-    config.write_text(config.read_text() + "\nmemory 768\n")
+    config.write_text(config.read_text() + f"\nmemory {1024 if spoken else 768}\n")
     if kernel := os.environ.get("AROS_TEST_KERNEL"):
         shutil.copy2(kernel, guest / "boot/linux/kernel")
+        print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
+              flush=True)
     (guest / "dialogue.txt").write_text(
         "Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.\n"
         "Qual é o meu nome e em que cidade moro?\n/reset\n/quit\n", encoding="utf-8")
-    boot(guest, out, ["C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf --chatml"],
-         timeout=350, xvfb=True)
+    mode = "--speak" if spoken else "--chatml"
+    commands = [f"C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf {mode}"]
+    if spoken:
+        spoken_run(guest, stage, out, cache, commands)
+    else:
+        boot(guest, out, commands, timeout=350, xvfb=True)
     trace = guest / "dialogue.log"
     require_log(trace, "dialogue_closed=pass")
     lines = trace.read_text().splitlines()
     replies = [line.removeprefix("reply=").casefold() for line in lines if line.startswith("reply=")]
     history = [line for line in lines if line.startswith("history_turns=")]
-    if (len(replies) != 2 or history != ["history_turns=0", "history_turns=1"] or
-            "history=reset" not in lines or "helena" not in replies[0] or
-            "helena" not in replies[1] or "recife" not in replies[1] or
-            not any(word in replies[1] for word in ("você", "seu", "sua"))):
+    if len(replies) != 2 or history != ["history_turns=0", "history_turns=1"] or "history=reset" not in lines:
+        raise ValueError("Portuguese dialogue failed two-turn history or reset")
+    recall = ("helena" in replies[0] and "helena" in replies[1] and "recife" in replies[1] and
+              any(word in replies[1] for word in ("você", "seu", "sua")))
+    if spoken:
+        print(f"spoken_semantic_recall={'pass' if recall else 'miss'}")
+    if not recall:
         raise ValueError("Portuguese dialogue failed greeting, recall or role adherence")
+
+
+def stage_ahi(guest):
+    for setting, destination in (("AROS_TEST_AHI_DEVICE", "Devs/ahi.device"),
+                                 ("AROS_TEST_AHI_DRIVER", "Devs/AHI/alsa.audio")):
+        source = os.environ.get(setting)
+        if source:
+            shutil.copy2(source, guest / destination)
+        elif setting == "AROS_TEST_AHI_DRIVER":
+            raise ValueError(f"Set {setting} to the qualified PR #2620 ALSA driver")
+        digest = hashlib.sha256((guest / destination).read_bytes()).hexdigest()
+        print(f"{destination} SHA-256: {digest}", flush=True)
+
+
+def spoken_run(guest, stage, out, cache, commands):
+    if not os.environ.get("AROS_TEST_KERNEL"):
+        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
+    stage_ahi(guest)
+    phonemizer = stage.parent / "piper-phonemizer"
+    shutil.copytree(phonemizer / "Voice", guest / "Voice")
+    shutil.copy2(phonemizer / "C/piper-phonemize", guest / "C")
+    shutil.copy2(stage.parent / "piper-text/C/piper-pcm", guest / "C")
+    model, config = (fixture(cache, name) for name in ("piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    run(python, ROOT / "tests/voice/piper_text.py", "package", model, config, out)
+    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "Voice/faber.ort")
+    shutil.copy2(out / "faber.map", guest / "Voice")
+    sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
+    if not sink or any(not (char.isalnum() or char in "_-.") for char in sink):
+        raise ValueError("Invalid PulseAudio sink name")
+    alsa = out / "asound.conf"
+    alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.!default {{ type pulse device "{sink}" }}\n'
+                    'ctl.!default { type pulse }\n')
+    env = dict(os.environ, ALSA_CONFIG_PATH=str(alsa))
+    with (out / "monitor.pcm").open("wb") as recording:
+        recorder = subprocess.Popen(["parec", "--device", f"{sink}.monitor", "--raw",
+                                     "--format=s16le", "--rate=22050", "--channels=1"], stdout=recording)
+        try:
+            boot(guest, out, commands, timeout=600, xvfb=True, extra_env=env)
+            if recorder.poll() is not None:
+                raise ValueError("Pulse monitor stopped during playback")
+        finally:
+            if recorder.poll() is None:
+                recorder.terminate()
+                recorder.wait(timeout=5)
+    run(python, ROOT / "tests/voice/spoken_monitor.py", out)
 
 
 def onnxruntime(image, stage, out, _cache):
@@ -333,16 +389,7 @@ def half_duplex(image, stage, out, cache, *, duplex=False):
     reference = ROOT / "tests/voice/half_duplex_fixture.py"
     run(python, reference, "prepare", stt, tts, config, out)
     guest = voice_guest(image, out, require_kernel=True)
-    overlays = (("AROS_TEST_AHI_DEVICE", "Devs/ahi.device"),
-                ("AROS_TEST_AHI_DRIVER", "Devs/AHI/alsa.audio"))
-    for setting, destination in overlays:
-        source = os.environ.get(setting)
-        if source:
-            shutil.copy2(source, guest / destination)
-        elif setting == "AROS_TEST_AHI_DRIVER":
-            raise ValueError(f"Set {setting} to the qualified PR #2620 ALSA driver")
-        digest = hashlib.sha256((guest / destination).read_bytes()).hexdigest()
-        print(f"{destination} SHA-256: {digest}", flush=True)
+    stage_ahi(guest)
     for profile in ("stt", "tts"):
         (guest / profile).mkdir()
         shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / profile)
@@ -448,7 +495,8 @@ ctl.!default {{ type pulse }}
 
 
 CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
-          "voice-dialogue-ptbr": voice_dialogue_ptbr, "onnxruntime": onnxruntime,
+          "voice-dialogue-ptbr": voice_dialogue_ptbr,
+          "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True), "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -460,7 +508,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile == "voice-dialogue-ptbr" else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

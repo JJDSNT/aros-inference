@@ -1,9 +1,13 @@
 /* Shell dialogue client. Owns conversation history above inference.library. */
+#include <devices/ahi.h>
+#include <dos/dos.h>
+#include <dos/dostags.h>
 #include <exec/execbase.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/inference.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -119,7 +123,110 @@ static int make_prompt(char *prompt, size_t capacity, const struct Turn *history
     return append(prompt, capacity, &used, request_format, line, "");
 }
 
-static int dialogue(struct InfContext *context, struct InfSession *session, int chatml)
+/* Shell helpers exchange bounded files in a private RAM directory. */
+static int speak(const char *reply, double turn_start)
+{
+    char dir[64], path[96], command[512];
+    snprintf(dir, sizeof(dir), "RAM:voice-%p", (void *)FindTask(NULL));
+    BPTR lock = CreateDir((CONST_STRPTR)dir);
+    if (!lock)
+        return 0;
+    UnLock(lock);
+    snprintf(path, sizeof(path), "%s/text", dir);
+    FILE *file = fopen(path, "wb");
+    int ok = file != NULL;
+    if (file) {
+        ok = fputs(reply, file) >= 0;
+        ok = fclose(file) == 0 && ok;
+    }
+    BPTR input = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
+    ok = input && ok;
+    if (ok) {
+        snprintf(command, sizeof(command),
+                 "C:piper-phonemize SYS:Voice SYS:Voice/faber.map %s/text %s/reply", dir, dir);
+        ok = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE) == 0;
+    }
+    if (ok) {
+        snprintf(command, sizeof(command),
+                 "C:piper-pcm SYS:Voice/faber.ort --join-shared %s/reply %s/audio", dir, dir);
+        ok = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE) == 0;
+    }
+    if (input)
+        Close(input);
+    snprintf(path, sizeof(path), "%s/audio", dir);
+    static int16_t pcm[22050 * 20];
+    size_t bytes = 0;
+    if (ok) {
+        file = fopen(path, "rb");
+        if (file) {
+            bytes = fread(pcm, 1, sizeof(pcm), file);
+            ok = bytes && bytes % 2 == 0 && fgetc(file) == EOF && !ferror(file);
+            fclose(file);
+        } else {
+            ok = 0;
+        }
+    }
+    if (ok) {
+        struct MsgPort *port = CreateMsgPort();
+        struct AHIRequest *request = port ?
+            (struct AHIRequest *)CreateIORequest(port, sizeof(*request)) : NULL;
+        ok = 0;
+        if (request) {
+            struct IORequest *io = (struct IORequest *)request;
+            request->ahir_Version = 4;
+            if (!OpenDevice((CONST_STRPTR)AHINAME, 0, io, 0)) {
+                request->ahir_Std.io_Command = CMD_WRITE;
+                request->ahir_Std.io_Data = pcm;
+                request->ahir_Std.io_Length = bytes;
+                request->ahir_Frequency = 22050;
+                request->ahir_Type = AHIST_M16S;
+                request->ahir_Volume = 0x10000;
+                request->ahir_Position = 0x8000;
+                printf("audio_submit_wall_seconds=%.6f guest_free=%lu\n", wall_seconds() - turn_start,
+                       (unsigned long)AvailMem(MEMF_ANY));
+                fflush(stdout);
+                SendIO(io);
+                ULONG signal = 1UL << port->mp_SigBit;
+                while (!CheckIO(io)) {
+                    if (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
+                        if (!CheckIO(io))
+                            AbortIO(io);
+                        break;
+                    }
+                }
+                LONG status = WaitIO(io);
+                printf("ahi_playback=%ld bytes=%lu\n", (long)status,
+                       (unsigned long)request->ahir_Std.io_Actual);
+                fflush(stdout);
+                ok = !status && request->ahir_Std.io_Actual == bytes;
+                CloseDevice(io);
+                puts("ahi_closed=pass");
+                fflush(stdout);
+            }
+            DeleteIORequest(io);
+        }
+        if (port)
+            DeleteMsgPort(port);
+    }
+    /* Numbered outputs are contiguous even if the phonemizer fails mid-job. */
+    for (unsigned i = 1;; ++i) {
+        snprintf(path, sizeof(path), "%s/reply-%u.in", dir, i);
+        if (remove(path))
+            break;
+    }
+    snprintf(path, sizeof(path), "%s/reply.count", dir);
+    remove(path);
+    snprintf(path, sizeof(path), "%s/audio", dir);
+    remove(path);
+    snprintf(path, sizeof(path), "%s/text", dir);
+    remove(path);
+    int removed = DeleteFile((CONST_STRPTR)dir);
+    printf("spoken_workspace_removed=%d\n", removed != 0);
+    fflush(stdout);
+    return removed && ok;
+}
+
+static int dialogue(struct InfContext *context, struct InfSession *session, int chatml, int spoken)
 {
     struct Turn history[turn_limit];
     size_t count = 0;
@@ -139,6 +246,7 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         if (!strcmp(line, "/reset")) {
             count = 0;
             puts("history=reset");
+            fflush(stdout);
             continue;
         }
         if (!*line)
@@ -179,6 +287,10 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         printf("generated_tokens=%lu request_wall_seconds=%.6f\n",
                (unsigned long)tokens, wall_seconds() - start);
         fflush(stdout);
+        if (spoken && !speak(reply, start)) {
+            fputs("Spoken reply failed\n", stderr);
+            return 0;
+        }
         count -= first;
         memmove(history, history + first, count * sizeof(*history));
         strcpy(history[count].user, line);
@@ -190,9 +302,10 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
 
 int main(int argc, char **argv)
 {
-    int chatml = argc == 3 && !strcmp(argv[2], "--chatml");
+    int spoken = argc == 3 && !strcmp(argv[2], "--speak");
+    int chatml = spoken || (argc == 3 && !strcmp(argv[2], "--chatml"));
     if (argc != 2 && !chatml) {
-        fputs("Usage: voice-dialogue model.gguf [--chatml] (one turn per line, /reset, /quit)\n", stderr);
+        fputs("Usage: voice-dialogue model.gguf [--chatml|--speak] (one turn per line, /reset, /quit)\n", stderr);
         return 20;
     }
     InferenceBase = OpenLibrary((CONST_STRPTR)"inference.library",
@@ -222,7 +335,7 @@ int main(int argc, char **argv)
     if (passed) {
         printf("guest_free_before=%lu guest_free_loaded=%lu startup_wall_seconds=%.6f\n",
                (unsigned long)before, (unsigned long)AvailMem(MEMF_ANY), wall_seconds() - start);
-        passed = dialogue(context, session, chatml);
+        passed = dialogue(context, session, chatml, spoken);
     } else {
         fprintf(stderr, "Dialogue startup failed: %ld\n", (long)status);
     }
@@ -232,6 +345,10 @@ int main(int argc, char **argv)
         passed = 0;
     if (model && InfReleaseModel(model) != INF_OK)
         passed = 0;
+    if (spoken) {
+        puts("dialogue_handles_released");
+        fflush(stdout);
+    }
     RemLibrary(InferenceBase);
     CloseLibrary(InferenceBase);
     Forbid();

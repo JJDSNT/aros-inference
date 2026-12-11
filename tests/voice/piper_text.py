@@ -22,9 +22,13 @@ PASSAGES = (*PHRASES, "Olá, Helena! Você mora em Recife? Hoje são 23,5 graus;
             "Seu nome é Helena e você mora em Recife.")
 
 
-def prepare(model, config, output):
+def package(model, config, output):
     package_model(model, output, "piper")
     write_map(config, output / "faber.map")
+
+
+def prepare(model, config, output):
+    package(model, config, output)
     options = ort.SessionOptions()
     options.intra_op_num_threads = options.inter_op_num_threads = 1
     voice = PiperVoice(config=PiperConfig.from_dict(json.loads(config.read_text(encoding="utf-8"))),
@@ -79,4 +83,4 @@ def compare(output, guest):
 
 if __name__ == "__main__":
     command, *paths = sys.argv[1:]
-    {"prepare": prepare, "compare": compare}[command](*map(Path, paths))
+    {"package": package, "prepare": prepare, "compare": compare}[command](*map(Path, paths))

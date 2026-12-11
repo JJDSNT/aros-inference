@@ -128,7 +128,8 @@ static int render_job(struct InfSession *session, const char *stem, const char *
 
 int main(int argc, char **argv)
 {
-    int join = argc > 2 && !strcmp(argv[2], "--join");
+    int shared = argc > 2 && !strcmp(argv[2], "--join-shared");
+    int join = shared || (argc > 2 && !strcmp(argv[2], "--join"));
     int first = join ? 3 : 2;
     if (argc - first < 2 || (argc - first) % 2) {
         fprintf(stderr, "Usage: piper-pcm model --join stem output.pcm [stem output.pcm ...]\n");
@@ -161,11 +162,17 @@ done:
         result = 20;
     if (model && InfReleaseModel(model) != INF_OK)
         result = 20;
-    RemLibrary(InferenceBase);
+    if (!shared)
+        RemLibrary(InferenceBase);
     CloseLibrary(InferenceBase);
     Forbid();
     int expunged = FindName(&SysBase->LibList, (CONST_STRPTR)"inference.library") == NULL;
     Permit();
+    if (!result && shared) {
+        printf("piper_session_closed=pass guest_free_released=%lu\n",
+               (unsigned long)AvailMem(MEMF_ANY));
+        return 0;
+    }
     if (!result && expunged) {
         printf("library_expunged=pass guest_free_released=%lu\n",
                (unsigned long)AvailMem(MEMF_ANY));

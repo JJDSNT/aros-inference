@@ -32,6 +32,8 @@ help:
 		"make check-hosted-x86_64-full-duplex  exercise monitored echo and live barge-in" \
 		"make check-hosted-x86_64-voice-dialogue  check native context and reset" \
 		"make check-hosted-x86_64-voice-dialogue-ptbr  check Qwen local Portuguese dialogue" \
+		"make hosted-x86_64-spoken-dialogue  build Qwen, Piper and AHI dialogue tools" \
+		"make check-hosted-x86_64-spoken-dialogue  check generated replies on the AHI monitor" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
 
@@ -72,3 +74,12 @@ $(HOSTED_TARGETS) hosted-x86_64-piper-ort clean distclean:
 .DEFAULT:
 	@printf "%s\n" "Unsupported target: $@. Run make help for qualified targets." >&2
 	@exit 2
+
+.PHONY: hosted-x86_64-dialogue hosted-x86_64-spoken-dialogue check-hosted-x86_64-spoken-dialogue
+hosted-x86_64-dialogue: hosted-x86_64-piper-ort
+	$(PYTHON) build_support/driver.py $@
+
+hosted-x86_64-spoken-dialogue: hosted-x86_64-dialogue hosted-x86_64-voice-dialogue hosted-x86_64-piper-text
+
+check-hosted-x86_64-spoken-dialogue: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py spoken-dialogue
