@@ -33,6 +33,35 @@ available for comparison.
 
 ## Active work
 
+The next integrator is a native AROS hosted x86_64 Shell application
+for open-ended Brazilian Portuguese voice conversation. It uses the
+inference.library ABI and native AROS services directly. Application
+code owns admission, dialog history, model selection and audio I/O.
+
+The acceptance path starts in passive wake-word listening, opens a
+VAD-delimited capture turn, runs JVscribe, generates a new reply with a
+local language model, phonemizes the generated text and plays Piper
+PCM through AHI. Exercise at least two past-context-dependent turns
+and an interruption during playback that leads to a new user turn.
+Include negative wake, silence, stale output and reset controls.
+Agents and MCP are independent of this application.
+
+Prioritize blockers exposed by that path. Use prior narrow KWS, AHI,
+VAD, STT, TTS and barge-in evidence as component baselines. Validate
+the dialogue loop with Shell text while investigating a reproducible
+native pt-BR phonemizer, multilingual model suitability, the memory
+budget for co-resident stages, and contention under live capture.
+Use serial ownership where evidence supports it, then test overlap
+needed for wake listening and interruption. Keep generative policy,
+linguistic processing and interruption coordination in the application.
+The earlier milestones retain their open acceptance gates.
+
+The Shell dialogue increment exercised local model generation and
+applied bounded turn history and reset through the existing E4 API.
+The pinned SmolLM2 control repeated the follow-up question instead of
+recovering the name, so Portuguese answer quality remains open.
+[Dialogue evidence](../AI_context/research/2026-12-11-native-voice-demonstrator.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -44,7 +73,7 @@ and conversational continuation after the interruption remain open.
 VO9 qualifies one controlled native half-duplex turn. Its remaining
 work covers live microphone timing, capture rearm across turns,
 open-ended responses, native phonemization and endpointer-driven
-admission. VO10 is active with the qualified VO9 turn as its baseline.
+admission. Its qualified turn provides the baseline for later integration.
 [Half-duplex evidence](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
 
 Reopen earlier work only for a concrete blocker to the active milestone.

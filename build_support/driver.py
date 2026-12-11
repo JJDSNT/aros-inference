@@ -94,6 +94,24 @@ def build_ncnn(source, output, prefix, jobs, env):
     run("cmake", "--build", output, "--parallel", str(jobs), env=env)
 
 
+def build_voice_dialogue():
+    _, prefix, sdk_key = validate_pair(Path(os.environ["AROS_SDK"]).expanduser())
+    source = ROOT / "apps/voice-dialogue.c"
+    headers = BUILD / "hosted-x86_64/language/Developer/include"
+    inputs = [Path(__file__), source, headers / "proto/inference.h",
+              headers / "libraries/inference.h"]
+    key = fingerprint(inputs, [sdk_key])[:20]
+    stage = BUILD / "work" / f"voice-dialogue-{key}" / "stage"
+    binary = stage / "C/voice-dialogue"
+    if not binary.exists():
+        binary.parent.mkdir(parents=True, exist_ok=True)
+        temporary = binary.with_suffix(".new")
+        run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-I", headers, source, "-o", temporary)
+        temporary.replace(binary)
+    publish(stage, "voice-dialogue")
+
+
 def build(profile):
     tools = ["cc", "make", "cmake", "ninja", "curl", "tar", "patch", "sha256sum"]
     if profile in ORT_PROFILES or profile in ("webrtc", "jvscribe-frontend"):
@@ -222,7 +240,7 @@ def publish(stage, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=[*PROFILES, "clean", "distclean"])
+    parser.add_argument("target", choices=[*PROFILES, "hosted-x86_64-voice-dialogue", "clean", "distclean"])
     args = parser.parse_args()
     try:
         with (ROOT / ".inference-build.lock").open("a") as lock:
@@ -234,6 +252,8 @@ def main():
                 for path in (BUILD / "work", BUILD / "hosted-x86_64"):
                     if path.exists():
                         shutil.rmtree(path)
+            elif args.target == "hosted-x86_64-voice-dialogue":
+                build_voice_dialogue()
             else:
                 build(PROFILES[args.target])
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

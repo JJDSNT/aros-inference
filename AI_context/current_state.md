@@ -1,5 +1,11 @@
 # Current state — 2026-12-11
 
+The Shell dialogue increment exercised local model generation and
+applied bounded turn history and reset through the existing E4 API.
+The pinned SmolLM2 control repeated the follow-up question instead of
+recovering the name, so Portuguese answer quality remains open.
+[Dialogue evidence](research/2026-12-11-native-voice-demonstrator.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -15,11 +21,9 @@ confirmed native AHI playback. Silence replay produced no reply.
 Microphone coverage, arbitrary responses, multi-turn rearming and
 endpoint-driven admission remain open. [Half-duplex evidence](research/2026-12-11-half-duplex-ahi-voice.md)
 
-VO9 is the active voice milestone. The current evidence distinguishes
-qualified component slices from remaining qualification and
-implementation gates for VO0–VO8. Earlier checkpoint notes below
-describe the state when each experiment ran.
-[Voice qualification and open work](../docs/voice-roadmap.md#qualification-and-open-work-through-vo8)
+The owner selected the wake-word-activated pt-BR Shell demonstrator
+as the next integrator. The earlier milestones retain their open gates.
+[Demonstrator acceptance](../docs/voice-roadmap.md#active-work)
 
 VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the optional `tts` profile of inference.library on hosted x86_64. Three phrases matched Linux sample counts at 22,050 Hz, with dynamic duration, exact native repeatability and safe short-buffer rejection. Native phonemization, playback and the parallel conventional and speech.device tracks remain open. [Piper Faber evidence](research/2026-12-11-piper-faber-inference-library.md)
 

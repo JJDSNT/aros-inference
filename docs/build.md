@@ -119,6 +119,12 @@ an echo-only negative control, and a distinct near-end interruption.
 `AROS_TEST_SPEEX_VARIANT` selects `float` or `fixed`.
 [Duplex setup and qualification](../AI_context/research/2026-12-11-vo10-barge-in.md)
 
+Run `make check-hosted-x86_64-voice-dialogue` for the native Shell
+text control. It builds the client and the `language` profile, acquires
+the locked GGUF, and verifies model-backed generation, application
+history, reset and library expunge in a 320 MiB private guest.
+[Demonstrator and limitations](../AI_context/research/2026-12-11-native-voice-demonstrator.md)
+
 The smoke tests cover runtime startup, output checks and selected
 lifecycle paths. Longer replay campaigns, live AHI tests, latency and
 resource benchmarks retain their separate procedures.

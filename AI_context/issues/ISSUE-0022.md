@@ -1,5 +1,21 @@
 # ISSUE-0022 — Integrated voice bootstrap
 
+**Active integrator:** native hosted x86_64 Shell voice demonstrator.
+The owner authorized a wake-word-activated conversation in Brazilian
+Portuguese with VAD, JVscribe, locally generated language-model replies,
+Piper, AHI playback, turn history and spoken interruption. The application
+uses inference.library and native AROS services directly. Qualify each
+coupling with the existing component fixtures, and prioritize native
+phonemization of arbitrary model text, multilingual response quality,
+memory admission and concurrency where the application needs it.
+[Demonstrator acceptance](../../docs/voice-roadmap.md#active-work)
+
+The Shell dialogue increment exercised local model generation and
+applied bounded turn history and reset through the existing E4 API.
+The pinned SmolLM2 control repeated the follow-up question instead of
+recovering the name, so Portuguese answer quality remains open.
+[Dialogue evidence](../research/2026-12-11-native-voice-demonstrator.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption
@@ -11,10 +27,10 @@ and conversational continuation after the interruption remain open.
 VO9 qualifies one controlled native half-duplex turn. Its remaining
 work covers live microphone timing, capture rearm across turns,
 open-ended responses, native phonemization and endpointer-driven
-admission. VO10 is active with the qualified VO9 turn as its baseline.
+admission. The qualified VO9 turn provides the baseline for later integration.
 [Half-duplex evidence](../research/2026-12-11-half-duplex-ahi-voice.md)
 
-**Active milestone: VO10.** The owner approved a full-duplex viability
+**VO10 authorization.** The owner approved a full-duplex viability
 probe with concurrent capture/playback, echo cancellation and barge-in. Earlier milestones remain partially
 qualified and their open gates stay recorded in the roadmap. Reopen an
 earlier task only when it blocks this turn. The records below preserve

@@ -10,7 +10,7 @@ HOSTED_TARGETS += hosted-x86_64-jvscribe-ort hosted-x86_64-stt hosted-x86_64-tts
 HOSTED_CHECKS := $(addprefix check-,$(HOSTED_TARGETS))
 HOSTED_SMOKE_CHECKS := $(filter-out check-hosted-x86_64-jvscribe-ort check-hosted-x86_64-stt check-hosted-x86_64-tts,$(HOSTED_CHECKS))
 
-.PHONY: help check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean
+.PHONY: help hosted-x86_64-voice-dialogue check-hosted-x86_64-voice-dialogue check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean
 help:
 	@printf "%s\n" "make hosted-x86_64-core       ncnn and SNN" \
 		"make hosted-x86_64-language  core plus the static llama.cpp backend" \
@@ -28,6 +28,7 @@ help:
 		"make check-hosted-x86_64-tts  qualify Piper Faber synthesis through inference.library" \
 		"make check-hosted-x86_64-half-duplex  qualify one controlled live AHI turn" \
 		"make check-hosted-x86_64-full-duplex  exercise monitored echo and live barge-in" \
+		"make check-hosted-x86_64-voice-dialogue  check native context and reset" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
 
@@ -43,6 +44,12 @@ check-hosted-x86_64-half-duplex: hosted-x86_64-stt hosted-x86_64-tts hosted-x86_
 
 check-hosted-x86_64-full-duplex: hosted-x86_64-stt hosted-x86_64-tts hosted-x86_64-jvscribe-frontend hosted-x86_64-speexdsp
 	$(PYTHON) tests/hosted.py full-duplex
+
+hosted-x86_64-voice-dialogue: hosted-x86_64-language
+	$(PYTHON) build_support/driver.py $@
+
+check-hosted-x86_64-voice-dialogue: hosted-x86_64-voice-dialogue
+	$(PYTHON) tests/hosted.py voice-dialogue
 
 $(HOSTED_CHECKS): check-%: %
 	$(PYTHON) tests/hosted.py $(patsubst check-hosted-x86_64-%,%,$@)

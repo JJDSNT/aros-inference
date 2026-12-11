@@ -1,0 +1,9 @@
+guest_free_before=323422224 guest_free_loaded=139582944
+reply=Meu nome é Ana.
+history_turns=0
+reply=Qual é o meu nome?
+history_turns=1
+history=reset
+reply=Você é um nome.
+history_turns=0
+dialogue_closed=pass

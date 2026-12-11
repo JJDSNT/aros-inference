@@ -100,6 +100,29 @@ def language(image, stage, out, cache):
     require_log(guest / "e4.log", "E4 INTEGRATION PASS")
 
 
+def voice_dialogue(image, stage, out, cache):
+    guest = make_guest(image, out)
+    language_stage = stage.parent / "language"
+    shutil.copy2(language_stage / "Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    shutil.copy2(fixture(cache, "smollm"), guest)
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 320\n")
+    (guest / "dialogue.txt").write_text(
+        "Meu nome é Ana.\nQual é o meu nome?\n/reset\nQual é o meu nome?\n/quit\n",
+        encoding="utf-8")
+    boot(guest, out, ["C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:e4-model.gguf"],
+         timeout=90)
+    trace = guest / "dialogue.log"
+    require_log(trace, "dialogue_closed=pass")
+    lines = trace.read_text().splitlines()
+    replies = [line.removeprefix("reply=") for line in lines if line.startswith("reply=")]
+    history = [line for line in lines if line.startswith("history_turns=")]
+    if (history != ["history_turns=0", "history_turns=1", "history_turns=0"] or
+            "history=reset" not in lines or len(replies) != 3 or replies[1] == replies[2]):
+        raise ValueError("Native dialogue failed the context/reset control")
+
+
 def onnxruntime(image, stage, out, _cache):
     guest = make_guest(image, out)
     data = base64.b64decode((ROOT / "tests/fixtures/dynamic-int64.ort.b64").read_text())
@@ -361,7 +384,7 @@ ctl.!default {{ type pulse }}
     run(python, reference, "check", out, guest)
 
 
-CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
+CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
