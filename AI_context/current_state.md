@@ -1,5 +1,12 @@
 # Current state — 2026-12-11
 
+VO9 qualifies a controlled native half-duplex turn on hosted x86_64.
+Live AHI monitor input was closed before JVscribe recognition, Piper
+Faber rendered the selected reply, and independent monitor data
+confirmed native AHI playback. Silence replay produced no reply.
+Microphone coverage, arbitrary responses, multi-turn rearming and
+endpoint-driven admission remain open. [Half-duplex evidence](research/2026-12-11-half-duplex-ahi-voice.md)
+
 VO9 is the active voice milestone. The current evidence distinguishes
 qualified component slices from remaining qualification and
 implementation gates for VO0–VO8. Earlier checkpoint notes below

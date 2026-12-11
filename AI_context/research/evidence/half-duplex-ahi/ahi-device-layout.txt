@@ -1,0 +1,12 @@
+The first integrated run completed live capture, STT and TTS.
+Opening AHI unit 0 with the selected historical device failed in the unit task:
+Error: 0x80000002 - Hardware bus fault/address error
+Function Exec_43_RemHead (offset 0x7)
+
+DevProc message port addressing from objdump -d:
+Historical device SHA-256 13ea1a65ad2ec550a37a102f33fde9a365301389e84c526ff0494c02d9de6979
+    1c01: 4d 8d a7 30 01 00 00  lea 0x130(%r15),%r12
+Central image device SHA-256 40959da0ccbee99f8db0deff032d57d426a5b1b386bc4e6893a5b12f02420424
+    1c01: 4d 8d a7 b0 00 00 00  lea 0xb0(%r15),%r12
+
+The same ALSA driver and kernel with the central device passed the integrated turn.

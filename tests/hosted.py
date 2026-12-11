@@ -2,6 +2,7 @@
 """Run bounded native smoke regressions using artifacts staged by Make."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import math
 import os
@@ -10,6 +11,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 from tempfile import mkdtemp
 
@@ -37,8 +39,8 @@ def fixture(cache, name):
     return acquire(cache, name, FIXTURE_LOCK)
 
 
-def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.log"):
-    environment = dict(os.environ)
+def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.log", extra_env=None):
+    environment = dict(os.environ if extra_env is None else extra_env)
     environment.pop("DISPLAY", None)
     launcher = ("xvfb-run", "-a") if xvfb else ()
     run(*launcher, sys.executable, ROOT / "tests/e3/run_hosted.py", "--timeout", str(timeout), guest,
@@ -237,9 +239,102 @@ def piper(image, stage, out, cache):
     run(python, reference, "compare", out, guest)
 
 
+def half_duplex(image, stage, out, cache):
+    stt, tokens, tts, config = (fixture(cache, name) for name in (
+        "jvscribe", "jvscribe-tokens", "piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    reference = ROOT / "tests/voice/half_duplex_fixture.py"
+    run(python, reference, "prepare", stt, tts, config, out)
+    guest = voice_guest(image, out, require_kernel=True)
+    overlays = (("AROS_TEST_AHI_DEVICE", "Devs/ahi.device"),
+                ("AROS_TEST_AHI_DRIVER", "Devs/AHI/alsa.audio"))
+    for setting, destination in overlays:
+        source = os.environ.get(setting)
+        if source:
+            shutil.copy2(source, guest / destination)
+        elif setting == "AROS_TEST_AHI_DRIVER":
+            raise ValueError(f"Set {setting} to the qualified PR #2620 ALSA driver")
+        digest = hashlib.sha256((guest / destination).read_bytes()).hexdigest()
+        print(f"{destination} SHA-256: {digest}", flush=True)
+    for profile in ("stt", "tts"):
+        (guest / profile).mkdir()
+        shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / profile)
+    shutil.copy2(stage.parent / "jvscribe-frontend/C/stt-fbank", guest / "C")
+    shutil.copy2(tokens, guest / "tokens.txt")
+    shutil.copy2(out / f"{stt.stem}.basic.ort", guest / "jvscribe.ort")
+    shutil.copy2(out / f"{tts.stem}.basic.ort", guest / "faber.ort")
+    for name in ("response.in", "silence.pcm"):
+        shutil.copy2(out / name, guest)
+
+    for filename in ("jvscribe_library", "piper_library"):
+        compile_client(image, stage, ROOT / f"tests/voice/{filename}.c",
+                       guest / "C" / filename.replace("_", "-"))
+    compiler = image.parent / "bin/x86_64-aros-gcc"
+    voice = ROOT / "tests/voice"
+    run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+        "-I", ROOT / "src/voice", voice / "half_duplex_native.c", voice / "ahi_pcm_input.c",
+        "-o", guest / "C/half-duplex")
+
+    sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
+    if not sink or any(not (character.isalnum() or character in "_-.") for character in sink):
+        raise ValueError("Invalid PulseAudio sink name")
+    monitor = sink + ".monitor"
+    alsa = out / "asound.conf"
+    alsa.write_text(f"""</usr/share/alsa/alsa.conf>
+pcm.vo9_monitor {{ type pulse device "{monitor}" }}
+pcm.vo9_output {{ type pulse device "{sink}" }}
+pcm.!default {{
+    type asym
+    playback.pcm "vo9_output"
+    capture.pcm "vo9_monitor"
+}}
+ctl.!default {{ type pulse }}
+""")
+    commands = ["C:half-duplex >SYS:silence.log SYS:silence.pcm",
+                "C:half-duplex >SYS:live.log --live"]
+    env = dict(os.environ, ALSA_CONFIG_PATH=str(alsa))
+    with (out / "monitor.pcm").open("wb") as recording:
+        recorder = subprocess.Popen(["parec", "--device", monitor, "--raw", "--format=s16le",
+                                     "--rate=22050", "--channels=1"], stdout=recording)
+        try:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                turn = executor.submit(boot, guest, out, commands, timeout=130, xvfb=True,
+                                       extra_env=env)
+                deadline = time.monotonic() + 40
+                while time.monotonic() < deadline and not turn.done():
+                    path = guest / "live.log"
+                    if path.exists() and "ahi_capture_rate=16000 start=0" in path.read_text():
+                        run("paplay", "--device", sink, out / "a.wav")
+                        break
+                    time.sleep(0.025)
+                turn.result()
+            if recorder.poll() is not None:
+                raise ValueError("Pulse monitor recorder exited during the turn")
+        finally:
+            recorder.terminate()
+            recorder.wait(timeout=5)
+
+    require_log(guest / "silence.log", "turn=silent_no_reply")
+    live = (guest / "live.log").read_text()
+    print(live, end="", flush=True)
+    expected = ("phase=capture", "ahi_stop=0", "after_stop=0", "phase=input_closed",
+                "phase=recognize", "turn_transcript=olá mundo", "phase=synthesize",
+                "phase=playback", "ahi_playback=0", "turn=complete")
+    previous = -1
+    for marker in expected:
+        position = live.find(marker, previous + 1)
+        if position < 0:
+            raise ValueError(f"Missing or out-of-order phase: {marker!r}")
+        previous = position
+    require_log(guest / "turn-stt.log", "library_expunged=pass")
+    require_log(guest / "turn-tts.log", "library_expunged=pass")
+    run(python, reference, "check", out, guest)
+
+
 CHECKS = {"core": core, "language": language, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
-          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper}
+          "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper,
+          "half-duplex": half_duplex}
 
 
 def main():
@@ -254,7 +349,7 @@ def main():
                 key += "-alloc"
             if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
                 key += "-trace"
-        stage = BUILD / "hosted-x86_64" / key
+        stage = BUILD / "hosted-x86_64" / ("stt" if key == "half-duplex" else key)
         parent = BUILD / "work/checks"
         parent.mkdir(parents=True, exist_ok=True)
         out = Path(mkdtemp(prefix=f"{args.profile}-", dir=parent))

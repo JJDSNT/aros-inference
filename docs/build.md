@@ -105,6 +105,14 @@ manifest. The native client synthesizes signed 16-bit mono PCM at 22,050 Hz
 and the test compares it with Linux and retains WAVs in the check
 directory. The build target itself needs no model or phonemizer.
 
+Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
+control. It stages the existing STT, TTS and frontend targets, builds
+the guest controller and checks a Pulse monitor recording. Set
+`AROS_TEST_KERNEL` and `AROS_TEST_AHI_DRIVER` to the qualified artifacts.
+The host requires PulseAudio client tools, the ALSA Pulse plug-in, Xvfb
+and the existing voice fixture dependencies.
+[Half-duplex setup](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
+
 The smoke tests cover runtime startup, output checks and selected
 lifecycle paths. Longer replay campaigns, live AHI tests, latency and
 resource benchmarks retain their separate procedures.

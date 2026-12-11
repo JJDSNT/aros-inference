@@ -1,0 +1,33 @@
+ort_package_sha256=f0959e9513b2ec0943a400b42198f8bb13657ee034d3c776cef3275acc8d5cd1
+ort_package_sha256=83a39caccd2e908953cb93b0de0cd94802904963d2f0ce38f3eade758ddd3310
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Devs/ahi.device SHA-256: 40959da0ccbee99f8db0deff032d57d426a5b1b386bc4e6893a5b12f02420424
+Devs/AHI/alsa.audio SHA-256: 4ea95a2d3d46cd64f4d2045ac9428659590a8c21e698945334de321461e4b2f4
+phase=replay
+phase=input_closed samples=16000
+turn=silent_no_reply
+phase=capture
+ahi_capture_rate=16000 start=0
+ahi_stop=0 interrupted=0 blocks=200 dropped=0 invalid=0 after_stop=0
+phase=input_closed samples=63680
+phase=recognize
+samples=63680 frames=398 feature_bytes=127360 frontend_us=14904
+guest_free_before=526723584 guest_free_with_features=525650432
+turn_transcript=olá mundo
+phase=synthesize
+phase=playback
+ahi_playback=0 bytes=62464
+turn=complete
+guest_free_before=525090080
+setup_wall_seconds=19.524967 guest_free_loaded=414896640
+inference_wall_seconds=0.485193
+native_transcript=olá mundo
+feature_frames=398 allocated_score_frames=98 valid_score_frames=98 short_buffer_atomic=pass library=pass
+library_expunged=pass guest_free_released=523484448
+guest_free_before=527122512
+setup_wall_seconds=25.420003 guest_free_loaded=438793504
+short_buffer_atomic=pass
+pcm=SYS:response.pcm tokens=57 scale=1.00 samples=31232 inference_wall_seconds=0.895207 rtf=0.6320 guest_free_after_run=438793504
+library_expunged=pass guest_free_released=525865040
+reply='Você disse: olá mundo.' samples=31232 rate=22050 snr_db=91.03 monitor_correlation=0.98661 monitor_start_seconds=53.031
+PASS hosted-x86_64 half-duplex
