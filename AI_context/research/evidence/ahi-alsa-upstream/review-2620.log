@@ -1,0 +1,22 @@
+driver_sha256=157b408a7275ce29993eefa4cb3d96d63dcc537a80e447072b212f9554a090ce
+
+duplex
+pending=0 result=0 bytes=35280 target=35280
+write_pending_at_read=1
+pending=0 result=0 bytes=176400 target=176400
+pending=0 result=0 bytes=35280 target=35280
+write_pending_at_read=1
+pending=0 result=0 bytes=176400 target=176400
+status=0
+
+abort
+read=-2 expired=1 bytes=77616 peak=0
+read=0 expired=0 bytes=17640 peak=0
+free_before=264554048 free_after=264498768 status=0
+
+play
+ahi_unit=0 open=0
+write=0 bytes=529200
+
+version
+alsa.audio 6.6 (12/11/26)

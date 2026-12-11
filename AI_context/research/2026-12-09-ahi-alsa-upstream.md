@@ -46,3 +46,22 @@ fault. No AROS source correction was indicated by this incident.
 
 [Targeted evidence](evidence/ahi-alsa-upstream/) ·
 [Original qualification](2026-12-09-ahi-alsa-final.md)
+
+
+## Maintainer review
+
+The revised three-commit submission ends at `30edafea81`. The capture
+worker obtains AudioCtrl through NP_UserData and receives
+SIGBREAKF_CTRL_C for stop. The separate capture-start handshake was
+removed. Mixer setup, libc loading, output-volume guarding and
+formatting-only edits were removed from the submission. Version 6.6
+and the updated date were verified in the rebuilt driver. Both bridge
+header notices were updated to 2026.
+[Maintainer review](https://github.com/aros-development-team/AROS/pull/2620#issuecomment-7622290634)
+
+The existing WSLg bench passed unit duplex in both submission orders.
+A pending read aborted with partial progress and the next read
+completed. Playback wrote all 529,200 expected bytes. The installed
+driver reported 6.6. The checks used the matched ahi.device. Prior
+transport-loss and soak results refer to the earlier qualified
+revision. [Targeted review regression](evidence/ahi-alsa-upstream/review-2620.log)

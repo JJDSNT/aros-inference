@@ -5,6 +5,11 @@ on the AROS fork. The ALSA AHI mode advertises record and full duplex.
 The selected host routes are checked at start. Upstream review is open in
 [AROS PR #2620](https://github.com/aros-development-team/AROS/pull/2620).
 
+The updated three-commit submission addresses the maintainer review
+and passed targeted unit duplex, pending-read abort and retry, playback
+and driver-version controls in the existing WSLg bench.
+[Review regression](../research/2026-12-09-ahi-alsa-upstream.md#maintainer-review)
+
 Unit and low-level duplex, read cancellation, pending write cancellation
 after transport loss, reopen, real Pulse playback XRUN recovery, playback
 regression and endurance passed. Physical hot unplug, hardware capture
