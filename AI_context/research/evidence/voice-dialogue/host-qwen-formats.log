@@ -1,0 +1,8 @@
+format=plain prompt_tokens=56 reply= Meu nome é Helena e moro em Recife. Helena mora em Recife. Helena mora em Recife. Helena mora em Recife
+---
+format=chatml-literal prompt_tokens=102 reply=Meu nome é Helena e moro em Recife.<|im_end|>
+---
+format=chatml prompt_tokens=65 reply=Meu nome é Helena e moro em Recife.
+---
+format=chatml-no-history prompt_tokens=40 reply=Meu nome é [Nome], e moro em [Cidade].
+---

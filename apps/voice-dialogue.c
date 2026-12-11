@@ -6,6 +6,7 @@
 #include <proto/inference.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 enum { turn_limit = 4, line_size = 384, reply_size = 1024, token_limit = 32 };
 struct Library *InferenceBase;
@@ -14,17 +15,28 @@ struct Turn {
     char user[line_size], reply[reply_size];
 };
 
+static double wall_seconds(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now))
+        return -1;
+    return now.tv_sec + now.tv_nsec * 1e-9;
+}
+
 static int same_request(struct InfRequestID a, struct InfRequestID b)
 {
     return a.slot == b.slot && a.generation == b.generation;
 }
 
 static LONG generate(struct InfContext *context, struct InfSession *session,
-                     const char *prompt, char *reply)
+                     const char *prompt, char *reply, int chatml, ULONG *tokens)
 {
     struct InfRequestID id;
-    struct InfGeneration options = {sizeof(options), prompt, strlen(prompt), token_limit};
-    LONG status = InfSubmitGenerationA(context, session, &options, &id);
+    struct InfGenerationOptions options = {
+        {chatml ? sizeof(options) : sizeof(options.base), prompt, strlen(prompt), token_limit},
+        chatml ? INF_GENERATION_PARSE_SPECIAL : 0
+    };
+    LONG status = InfSubmitGenerationA(context, session, &options.base, &id);
     if (status != INF_OK)
         return status;
 
@@ -70,6 +82,7 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
     }
     if (InfAckCompletion(context, &id) != INF_OK || InfReleaseRequest(context, &id) != INF_OK)
         return INF_EXECUTION_FAILED;
+    *tokens = sequence;
     reply[length] = 0;
     return valid ? completion.status : INF_EXECUTION_FAILED;
 }
@@ -85,19 +98,28 @@ static int append(char *prompt, size_t capacity, size_t *used, const char *forma
 }
 
 static int make_prompt(char *prompt, size_t capacity, const struct Turn *history,
-                       size_t count, const char *line)
+                       size_t count, const char *line, int chatml)
 {
-    const char instruction[] = "Diálogo em português. O assistente responde de forma breve.\n";
-    memcpy(prompt, instruction, sizeof(instruction));
-    size_t used = sizeof(instruction) - 1;
+    const char *instruction = chatml
+        ? "<|im_start|>system\nVocê é um assistente brasileiro. Fale com a pessoa usando você "
+          "e responda em uma frase breve."
+          "<|im_end|>\n"
+        : "Diálogo em português. O assistente responde de forma breve.\n";
+    const char *turn_format = chatml
+        ? "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n%s<|im_end|>\n"
+        : "Usuário: %s\nAssistente: %s\n";
+    const char *request_format = chatml
+        ? "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n%s"
+        : "Usuário: %s\nAssistente:%s";
+    strcpy(prompt, instruction);
+    size_t used = strlen(instruction);
     for (size_t i = 0; i < count; ++i)
-        if (!append(prompt, capacity, &used, "Usuário: %s\nAssistente: %s\n",
-                    history[i].user, history[i].reply))
+        if (!append(prompt, capacity, &used, turn_format, history[i].user, history[i].reply))
             return 0;
-    return append(prompt, capacity, &used, "Usuário: %s\nAssistente:%s", line, "");
+    return append(prompt, capacity, &used, request_format, line, "");
 }
 
-static int dialogue(struct InfContext *context, struct InfSession *session)
+static int dialogue(struct InfContext *context, struct InfSession *session, int chatml)
 {
     struct Turn history[turn_limit];
     size_t count = 0;
@@ -121,13 +143,19 @@ static int dialogue(struct InfContext *context, struct InfSession *session)
         }
         if (!*line)
             continue;
+        if (chatml && strstr(line, "<|")) {
+            puts("input=reserved_marker");
+            continue;
+        }
 
         char prompt[4097], generated[reply_size];
         size_t first = count == turn_limit ? 1 : 0;
         LONG status;
+        ULONG tokens = 0;
+        double start = wall_seconds();
         for (;;) {
-            status = make_prompt(prompt, sizeof(prompt), history + first, count - first, line)
-                ? generate(context, session, prompt, generated) : INF_INVALID;
+            status = make_prompt(prompt, sizeof(prompt), history + first, count - first, line, chatml)
+                ? generate(context, session, prompt, generated, chatml, &tokens) : INF_INVALID;
             if (status != INF_INVALID || first == count)
                 break;
             ++first;
@@ -142,12 +170,14 @@ static int dialogue(struct InfContext *context, struct InfSession *session)
         }
         char *reply = generated + strspn(generated, " \t\r\n");
         reply[strcspn(reply, "\r\n")] = 0;
-        if (!*reply) {
+        if (!*reply || (chatml && strstr(reply, "<|"))) {
             puts("reply=empty");
             continue;
         }
         printf("reply=%s\n", reply);
         printf("history_turns=%lu\n", (unsigned long)(count - first));
+        printf("generated_tokens=%lu request_wall_seconds=%.6f\n",
+               (unsigned long)tokens, wall_seconds() - start);
         fflush(stdout);
         count -= first;
         memmove(history, history + first, count * sizeof(*history));
@@ -160,29 +190,39 @@ static int dialogue(struct InfContext *context, struct InfSession *session)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fputs("Usage: voice-dialogue model.gguf (one turn per line, /reset, /quit)\n", stderr);
+    int chatml = argc == 3 && !strcmp(argv[2], "--chatml");
+    if (argc != 2 && !chatml) {
+        fputs("Usage: voice-dialogue model.gguf [--chatml] (one turn per line, /reset, /quit)\n", stderr);
         return 20;
     }
-    InferenceBase = OpenLibrary((CONST_STRPTR)"inference.library", INF_E4_VERSION);
+    InferenceBase = OpenLibrary((CONST_STRPTR)"inference.library",
+                              chatml ? INF_GENERATION_OPTIONS_VERSION : INF_E4_VERSION);
     if (!InferenceBase)
         return 20;
 
     ULONG before = AvailMem(MEMF_ANY);
+    double start = wall_seconds();
+    printf("guest_free_before_load=%lu largest=%lu\n", (unsigned long)before,
+           (unsigned long)AvailMem(MEMF_LARGEST));
+    fflush(stdout);
     struct InfModel *model = NULL;
     struct InfSession *session = NULL;
     struct InfContext *context = NULL;
     LONG status = InfLoadModelFile(INF_BACKEND_LLAMA_CPU, INF_FORMAT_GGUF_V3,
                                    (CONST_STRPTR)argv[1], &model);
+    printf("model_load_status=%ld\n", (long)status);
+    fflush(stdout);
     if (status == INF_OK)
         status = InfCreateSession(model, &session, NULL);
+    printf("session_open_status=%ld\n", (long)status);
+    fflush(stdout);
     if (status == INF_OK)
         status = InfCreateContext(&context);
     int passed = status == INF_OK;
     if (passed) {
-        printf("guest_free_before=%lu guest_free_loaded=%lu\n",
-               (unsigned long)before, (unsigned long)AvailMem(MEMF_ANY));
-        passed = dialogue(context, session);
+        printf("guest_free_before=%lu guest_free_loaded=%lu startup_wall_seconds=%.6f\n",
+               (unsigned long)before, (unsigned long)AvailMem(MEMF_ANY), wall_seconds() - start);
+        passed = dialogue(context, session, chatml);
     } else {
         fprintf(stderr, "Dialogue startup failed: %ld\n", (long)status);
     }

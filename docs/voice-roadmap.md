@@ -56,11 +56,13 @@ needed for wake listening and interruption. Keep generative policy,
 linguistic processing and interruption coordination in the application.
 The earlier milestones retain their open acceptance gates.
 
-The Shell dialogue increment exercised local model generation and
-applied bounded turn history and reset through the existing E4 API.
-The pinned SmolLM2 control repeated the follow-up question instead of
-recovering the name, so Portuguese answer quality remains open.
-[Dialogue evidence](../AI_context/research/2026-12-11-native-voice-demonstrator.md)
+The Shell demonstrator now qualifies a two-turn Portuguese dialogue
+with Qwen2.5 0.5B Instruct Q4_K_M in a 768 MiB hosted guest. The
+application owns the ChatML template and turn history. The final check
+confirmed a greeting, context recall, reset and library expunge. The
+initial SmolLM2 and prompt controls remain documented. Broader response
+quality, co-resident memory and interactive voice latency remain
+open. [Model comparison and native evidence](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
 
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the

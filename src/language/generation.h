@@ -13,6 +13,7 @@ typedef struct {
     unsigned generated;
     unsigned max_tokens;
     bool initialized;
+    bool parse_special;
 } InfLanguageRun;
 
 typedef struct {

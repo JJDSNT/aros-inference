@@ -1,0 +1,20 @@
+guest_free_before_load=791576784 largest=514285520
+model_load_status=0
+session_open_status=0
+guest_free_before=791576784 guest_free_loaded=182711056 startup_wall_seconds=4.745154
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=49.859892
+reply=Seu nome é Helena e você mora em Recife.
+history_turns=1
+generated_tokens=13 request_wall_seconds=76.885070
+history=reset
+dialogue_closed=pass
+PASS hosted-x86_64 voice-dialogue-ptbr
+
+E4 INTEGRATION MODEL LOADED
+E4 CONTEXT LIMIT PASS
+E4 INTEGRATION FIRST TOKEN
+E4 INTEGRATION TOKEN AND BACKPRESSURE PASS
+E4 INTEGRATION PASS
+PASS hosted-x86_64 language

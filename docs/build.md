@@ -123,6 +123,13 @@ Run `make check-hosted-x86_64-voice-dialogue` for the native Shell
 text control. It builds the client and the `language` profile, acquires
 the locked GGUF, and verifies model-backed generation, application
 history, reset and library expunge in a 320 MiB private guest.
+
+Run `make check-hosted-x86_64-voice-dialogue-ptbr` for the optional
+Qwen2.5 dialogue test with Xvfb and a 768 MiB guest. It acquires the
+locked official GGUF and exercises a Portuguese two-turn ChatML
+dialogue. Set `AROS_TEST_KERNEL` to the qualified kernel to reproduce
+the recorded bench.
+[Candidate comparison and measurements](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
 [Demonstrator and limitations](../AI_context/research/2026-12-11-native-voice-demonstrator.md)
 
 The smoke tests cover runtime startup, output checks and selected

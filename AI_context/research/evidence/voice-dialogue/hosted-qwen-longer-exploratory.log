@@ -1,0 +1,14 @@
+guest_free_before_load=791576784 largest=514285520
+model_load_status=0
+session_open_status=0
+guest_free_before=791576784 guest_free_loaded=182711056 startup_wall_seconds=6.869924
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=125.000050
+reply=Seu nome é Helena e você mora em Recife.
+history_turns=1
+generated_tokens=13 request_wall_seconds=115.064979
+reply=Peço desculpas pela confusão anterior. Você mora em Belém, Brasil.
+history_turns=2
+generated_tokens=20 request_wall_seconds=88.994964
+result=guest launcher exceeded 430-second timeout before the planned fourth reply

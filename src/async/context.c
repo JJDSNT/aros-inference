@@ -545,9 +545,14 @@ LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session
     if (!owns_context(context) || !options || !id)
         return INF_INVALID;
     *id = (struct InfRequestID){0};
-    if (options->size != sizeof(*options) || !options->prompt ||
+    if ((options->size != sizeof(*options) &&
+         options->size != sizeof(struct InfGenerationOptions)) || !options->prompt ||
         !options->prompt_bytes || options->prompt_bytes > INF_LANGUAGE_PROMPT_BYTES ||
         !options->max_tokens || options->max_tokens > INF_GENERATION_REQUEST_MAX_TOKENS)
+        return INF_INVALID;
+    const ULONG flags = options->size == sizeof(struct InfGenerationOptions)
+        ? ((const struct InfGenerationOptions *)options)->flags : 0;
+    if (flags & ~INF_GENERATION_PARSE_SPECIAL)
         return INF_INVALID;
     LONG status = inf_async_pin_generation(session, context);
     if (status != INF_OK)
@@ -569,6 +574,7 @@ LONG InfSubmitGenerationA(struct InfContext *context, struct InfSession *session
             work->session = session;
             work->stream = (struct Stream *)(work + 1);
             work->stream->run.max_tokens = options->max_tokens;
+            work->stream->run.parse_special = (flags & INF_GENERATION_PARSE_SPECIAL) != 0;
             work->stream->prompt_bytes = options->prompt_bytes;
             CopyMem(options->prompt, work->stream + 1, options->prompt_bytes);
             context->work[entry->key.slot] = work;

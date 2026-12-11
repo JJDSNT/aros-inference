@@ -25,7 +25,8 @@ struct InfLanguageSession {
 namespace {
 constexpr unsigned context_length = 256;
 constexpr IPTR MiB = 1024 * 1024;
-constexpr IPTR artifact_limit = 112 * MiB;
+constexpr IPTR artifact_limit = 640 * MiB;
+constexpr IPTR additional_load_headroom = 96 * MiB;
 constexpr IPTR model_budget = 136 * MiB;
 constexpr IPTR session_budget = 64 * MiB;
 constexpr unsigned session_limit = 2;
@@ -38,7 +39,7 @@ struct ExitHandler {
 };
 ExitHandler *exit_handlers;
 
-LONG validate_file(CONST_STRPTR path)
+LONG validate_file(CONST_STRPTR path, IPTR &bytes)
 {
     const char *name = reinterpret_cast<const char *>(path);
     if (!name || !*name)
@@ -52,7 +53,10 @@ LONG validate_file(CONST_STRPTR path)
         std::memcmp(header, magic, sizeof(header)) == 0 && fseeko(file, 0, SEEK_END) == 0;
     auto size = valid ? ftello(file) : -1;
     std::fclose(file);
-    return size > 0 && static_cast<uint64_t>(size) <= artifact_limit ? INF_OK : INF_MALFORMED;
+    if (size <= 0 || static_cast<uint64_t>(size) > artifact_limit)
+        return INF_MALFORMED;
+    bytes = static_cast<IPTR>(size);
+    return INF_OK;
 }
 }
 
@@ -87,12 +91,14 @@ ADD2EXPUNGELIB(release_runtime, 0);
 
 extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
 {
-    LONG status = validate_file(path);
+    IPTR bytes = 0;
+    LONG status = validate_file(path, bytes);
     if (status != INF_OK)
         return status;
     if (models)
         return INF_BUSY;
-    if (AvailMem(0) < model_budget)
+    const IPTR minimum = bytes > 112 * MiB ? bytes + additional_load_headroom : model_budget;
+    if (AvailMem(0) < minimum)
         return INF_NO_MEMORY;
     if (!runtime_started) {
         llama_backend_init();
@@ -109,8 +115,14 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
         return INF_MALFORMED;
     char architecture[16] = {};
     if (llama_model_meta_val_str(result, "general.architecture", architecture,
-                                 sizeof(architecture)) < 0 ||
-        std::strcmp(architecture, "llama") || llama_model_n_params(result) > 140000000) {
+                                 sizeof(architecture)) < 0) {
+        llama_model_free(result);
+        return INF_UNSUPPORTED;
+    }
+    const uint64_t parameters = llama_model_n_params(result);
+    const bool supported = (!std::strcmp(architecture, "llama") && parameters <= 140000000) ||
+                           (!std::strcmp(architecture, "qwen2") && parameters <= 650000000);
+    if (!supported) {
         llama_model_free(result);
         return INF_UNSUPPORTED;
     }
@@ -222,7 +234,7 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
     llama_set_abort_callback(context, check_decode_cancel, &decode_cancel);
     if (!run->initialized) {
         const int count = llama_tokenize(session->vocab, prompt, bytes, run->tokens,
-                                         context_length, true, false);
+                                         context_length, true, run->parse_special);
         if (count <= 0 || static_cast<unsigned>(count) + run->max_tokens > context_length)
             return INF_INVALID;
         llama_memory_clear(llama_get_memory(context), true);

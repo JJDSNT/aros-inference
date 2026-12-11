@@ -20,12 +20,20 @@
 #define INF_CAP_GENERATE 16
 #define INF_PARTIAL_UTF8_BYTES 1
 #define INF_GENERATION_REQUEST_MAX_TOKENS 128
+#define INF_GENERATION_OPTIONS_VERSION 6
+#define INF_GENERATION_PARSE_SPECIAL 1
 
 struct InfGeneration {
     ULONG size;
     CONST_APTR prompt;
     ULONG prompt_bytes;
     ULONG max_tokens;
+};
+
+/* Pass &base to InfSubmitGenerationA with base.size set to sizeof this object. */
+struct InfGenerationOptions {
+    struct InfGeneration base;
+    ULONG flags;
 };
 
 struct InfPartial {

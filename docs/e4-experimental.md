@@ -13,12 +13,17 @@ The ncnn backend also accepts an explicitly selected
 Use `OpenLibrary("inference.library", INF_E4_VERSION)` on an E4-enabled
 build. Discover `INF_CAP_GENERATE` and load a bounded single-file GGUF v3
 with `InfLoadModelFile`. The first accepted artifact is the pinned
-SmolLM2-135M-Instruct Q4_K_M. Loading performs serial tensor validation in
+SmolLM2-135M-Instruct Q4_K_M. The experimental larger model scope also
+admits `qwen2` GGUF artifacts within 650 million counted parameters and
+640 MiB on disk. For artifacts larger than 112 MiB the loader checks free
+memory against the file size plus 96 MiB before loading. Loading performs serial tensor validation in
 the CPU file path. The implementation allows one loaded language Model and
 two Sessions, subject to free-memory checks. A Session holds a context of
 256 positions and an FP16 KV cache, retaining the shared weights through
 its Model. This is an experimental Llama profile validated on the pinned
-artifact. Treat other artifacts as unqualified.
+artifact. The pt-BR dialogue check records the specific Qwen artifact
+and guest memory scope. Other artifacts require qualification.
+[Portuguese dialogue](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
 
 Submit length-delimited prompt bytes with `InfSubmitGenerationA`, with
 a prompt cap of 4096 bytes and 128 generated tokens. Tokenized prompt plus
@@ -28,6 +33,15 @@ The request copies the prompt and starts a fresh session trajectory. It
 uses one sequence and greedy sampling. It stops at the token cap or an
 end-of-generation marker. There is no implicit continuation across
 requests. Later requests on the same Session follow its FIFO.
+
+Clients that open library version 6 can pass `InfGenerationOptions`
+to the existing vector by passing its `base` member and setting
+`base.size` to the size of the extended structure. The flag
+`INF_GENERATION_PARSE_SPECIAL` lets the backend recognize special tokens
+in a caller-formatted prompt. Unknown flags are rejected. The original
+request layout continues to treat special marker spellings as ordinary
+text. Applications own chat template selection, history serialization
+and separation of user text from template delimiters.
 
 Session opening checks for at least 64 MiB of available system memory
 before allocating a language context. Insufficient memory at this check

@@ -123,6 +123,32 @@ def voice_dialogue(image, stage, out, cache):
         raise ValueError("Native dialogue failed the context/reset control")
 
 
+def voice_dialogue_ptbr(image, stage, out, cache):
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / "language/Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 768\n")
+    if kernel := os.environ.get("AROS_TEST_KERNEL"):
+        shutil.copy2(kernel, guest / "boot/linux/kernel")
+    (guest / "dialogue.txt").write_text(
+        "Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.\n"
+        "Qual é o meu nome e em que cidade moro?\n/reset\n/quit\n", encoding="utf-8")
+    boot(guest, out, ["C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf --chatml"],
+         timeout=350, xvfb=True)
+    trace = guest / "dialogue.log"
+    require_log(trace, "dialogue_closed=pass")
+    lines = trace.read_text().splitlines()
+    replies = [line.removeprefix("reply=").casefold() for line in lines if line.startswith("reply=")]
+    history = [line for line in lines if line.startswith("history_turns=")]
+    if (len(replies) != 2 or history != ["history_turns=0", "history_turns=1"] or
+            "history=reset" not in lines or "helena" not in replies[0] or
+            "helena" not in replies[1] or "recife" not in replies[1] or
+            not any(word in replies[1] for word in ("você", "seu", "sua"))):
+        raise ValueError("Portuguese dialogue failed greeting, recall or role adherence")
+
+
 def onnxruntime(image, stage, out, _cache):
     guest = make_guest(image, out)
     data = base64.b64decode((ROOT / "tests/fixtures/dynamic-int64.ort.b64").read_text())
@@ -384,7 +410,8 @@ ctl.!default {{ type pulse }}
     run(python, reference, "check", out, guest)
 
 
-CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue, "onnxruntime": onnxruntime,
+CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
+          "voice-dialogue-ptbr": voice_dialogue_ptbr, "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -396,7 +423,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = args.profile
+        key = "voice-dialogue" if args.profile == "voice-dialogue-ptbr" else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"
