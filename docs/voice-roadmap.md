@@ -100,6 +100,15 @@ capture, generation and playback.
    interactions. Address the measured latency and recognition or recall
    failures that affect usability.
 
+Generation cancellation and playback abort have passed native Shell
+controls. In the capture control, a stop sent to the parent left the
+capture helper running until its 12-second deadline. The next step is
+to forward the request and verify capture quiescence before the
+application reports that the session has stopped. The Workbench
+control channel must also qualify reset and rejection of stale results
+after stop or reset.
+[Native stop controls](../AI_context/research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench)
+
 Wake-word activation and barge-in remain later increments. A manual
 activation path is sufficient for the first Workbench prototype.
 

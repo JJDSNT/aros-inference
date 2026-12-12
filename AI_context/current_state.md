@@ -1,5 +1,14 @@
 # Current state — 2026-12-11
 
+The next Workbench assistant increment is a nonblocking start, stop
+and reset channel. Native tests qualified generation cancellation
+without a stale reply and AHI playback abort with cleanup. A stop
+sent to the dialogue process during capture waited for the helper's
+12-second deadline. Forward that stop to the capture process and
+verify that it closes before the application reports the session
+stopped. STT and synthesis stop behavior still needs qualification.
+[Native stop controls](research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench)
+
 The Shell demonstrator now qualifies a two-turn Portuguese dialogue
 with Qwen2.5 0.5B Instruct Q4_K_M in a 768 MiB hosted guest. The
 application owns the ChatML template and turn history. The final check
