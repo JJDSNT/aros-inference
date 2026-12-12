@@ -11,3 +11,7 @@ Every external library port or adaptation for AROS, including blocked experiment
 For voice work, follow VO0–VO13 in docs/voice-roadmap.md and track evidence in ISSUE-0022. The voice authorization supersedes earlier voice research holds, with the rest of E6 and pending MCP expansion still paused.
 
 First functional delivery is E1 inference.library; read docs/first-delivery.md. Prioritize ISSUE-0002 and ISSUE-0005 before ISSUE-0014. Do not wait for compute PoCs. Do not claim E1 from a host-only demo or statically linked client; require actual AROS library execution and trained model evidence.
+
+## AROS toolchains, SDKs and shared workspaces
+
+AROS toolchains, SDKs and working rules live in `~/aros-sdk` (own git repository, https://github.com/JJDSNT/aros-sdk). Follow `~/aros-sdk/POLICY.md` and `~/aros-sdk/WORKFLOW.md`; read and update `~/aros-sdk/WORKSPACES.md` before creating, switching, building in, testing with or deleting any AROS worktree, build, image or shared host resource. Work only in directories your agent owns.
