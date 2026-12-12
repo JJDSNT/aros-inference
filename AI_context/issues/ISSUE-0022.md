@@ -112,3 +112,10 @@ playback abort with cleanup. A stop sent to the parent during capture
 waited for the helper deadline. Child stop propagation and the
 Workbench start/stop/reset control channel remain open.
 [Stop controls](../research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench)
+
+Generation latency now precedes the control port and the GUI. Live
+turns took 73 to 89 seconds because the scalar llama.cpp build
+replays the full history on every request. A host control measured
+about ten times faster prefill with AVX2. The reference image now
+carries the merged XSAVE and AHI capture fixes.
+[Latency findings and revised order](../research/2026-12-12-dialogue-latency.md)
