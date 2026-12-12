@@ -105,3 +105,10 @@ during each stage and reset with stale-result rejection. Physical
 microphone, Portuguese recognition, conversational role quality and
 latency remain separate qualification gaps.
 [Workbench roadmap](../../docs/voice-roadmap.md#workbench-assistant)
+
+The Shell session now latches a stop request across stages. Native
+controls qualified generation cancel with no stale reply and AHI
+playback abort with cleanup. A stop sent to the parent during capture
+waited for the helper deadline. Child stop propagation and the
+Workbench start/stop/reset control channel remain open.
+[Stop controls](../research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench)

@@ -91,3 +91,24 @@ The monitor recorder hears the injected user as well as the guest.
 The checker now exports the observed reply intervals separately.
 [Automatic native trace](evidence/dialogue-live-input/automatic-native.log) ·
 [Monitor measurements](evidence/dialogue-live-input/automatic-monitor.log)
+
+## Session stop toward Workbench
+
+The Shell application latches Ctrl-C across a turn. Generation cancels
+its request and drains the completion before releasing it. Playback
+aborts outstanding AHI I/O and waits for completion before closing the
+device. If a synchronous helper returns with a stop pending, the
+application discards the result and skips the next stage.
+
+The native generation control signaled after request submission and
+verified cancellation, zero reply, zero playback and library expunge.
+A separate playback control reported an aborted AHI write, device
+close, workspace removal and library expunge. In the capture control,
+a signal sent to the parent did not end the synchronous helper early.
+The capture closed at its existing 12-second boundary and the session
+exited. Immediate stop propagation to the capture child and interruption
+of synchronous STT and synthesis remain open, along with session reset
+through a Workbench-facing control channel.
+[Generation](evidence/dialogue-live-input/stop-generation.log) ·
+[Capture](evidence/dialogue-live-input/stop-capture.log) ·
+[Playback](evidence/dialogue-live-input/stop-playback.log)

@@ -1,0 +1,10 @@
+dialogue_task=15
+guest_free_before_load=1046669280 largest=509562864
+model_load_status=0
+session_open_status=0
+guest_free_before=1046669280 guest_free_loaded=438272384 startup_wall_seconds=2.349949
+generation_submitted
+request_status=7
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1061248416
+PASS hosted-x86_64 dialogue-stop

@@ -1,0 +1,13 @@
+dialogue_task=15
+guest_free_before_load=1046669760 largest=509562944
+model_load_status=0
+session_open_status=0
+guest_free_before=1046669760 guest_free_loaded=438272192 startup_wall_seconds=2.944967
+capture_attempt=1 guest_free=438099056
+ahi_capture_rate=16000 start=0
+ahi_stop=0 interrupted=0 blocks=600 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+capture=no_utterance
+capture_workspace_removed=1
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1063231888

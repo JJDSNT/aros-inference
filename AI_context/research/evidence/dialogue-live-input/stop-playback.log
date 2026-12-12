@@ -1,0 +1,20 @@
+dialogue_task=20
+guest_free_before_load=1043506384 largest=505562352
+model_load_status=0
+session_open_status=0
+guest_free_before=1043506384 guest_free_loaded=435109664 startup_wall_seconds=1.944924
+reply=Olá Helena, cumprimento pelo seu nome.
+history_turns=0
+generated_tokens=12 request_wall_seconds=35.304989
+binding=RAM:voice-000000005f519160/reply-1.in tokens=95
+sentences=1 unknown_codepoints=0
+guest_free_before=427593392
+setup_wall_seconds=7.424946 guest_free_loaded=352087056
+pcm=RAM:voice-000000005f519160/audio tokens=95 scale=1.00 samples=46848 inference_wall_seconds=0.650041 rtf=0.3060 guest_free_after_run=351985920
+piper_session_closed=pass guest_free_released=426172912
+audio_submit_wall_seconds=44.170082 guest_free=430043408
+ahi_playback=-2 bytes=0
+ahi_closed=pass
+spoken_workspace_removed=1
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1056391584

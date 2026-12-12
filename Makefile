@@ -95,3 +95,7 @@ check-hosted-x86_64-live-dialogue: hosted-x86_64-spoken-dialogue
 .PHONY: check-hosted-x86_64-automatic-dialogue
 check-hosted-x86_64-automatic-dialogue: hosted-x86_64-spoken-dialogue
 	$(PYTHON) tests/hosted.py automatic-dialogue
+
+.PHONY: check-hosted-x86_64-dialogue-stop
+check-hosted-x86_64-dialogue-stop: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py dialogue-stop

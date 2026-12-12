@@ -274,6 +274,28 @@ def validate_live_dialogue(trace, *, automatic=False):
     print("live_infrastructure=pass")
 
 
+def dialogue_stop(image, stage, out, cache):
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / "dialogue/Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 1024\n")
+    shutil.copy2(os.environ["AROS_TEST_KERNEL"], guest / "boot/linux/kernel")
+    compile_client(image, stage.parent / "language", ROOT / "tests/voice/dialogue_stop.c",
+                   guest / "C/dialogue-stop")
+    (guest / "stop-input").write_text("Meu nome é Helena. Cumprimente-me pelo nome.\n/quit\n")
+    boot(guest, out, [
+        "FailAt 20",
+        "Run >NIL: C:voice-dialogue <SYS:stop-input >SYS:stop.log SYS:dialogue.gguf --speak",
+        "C:dialogue-stop SYS:stop.log generation_submitted",
+    ], xvfb=True, timeout=130)
+    require_log(guest / "stop.log", "dialogue_closed=pass")
+    trace = (guest / "stop.log").read_text()
+    if "request_status=" not in trace or "reply=" in trace or "ahi_playback=" in trace:
+        raise ValueError("Stopped generation produced a reply or failed to report cancellation")
+
+
 def onnxruntime(image, stage, out, _cache):
     guest = make_guest(image, out)
     data = base64.b64decode((ROOT / "tests/fixtures/dynamic-int64.ort.b64").read_text())
@@ -568,6 +590,7 @@ CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
           "automatic-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True, automatic=True),
+          "dialogue-stop": dialogue_stop,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -579,7 +602,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

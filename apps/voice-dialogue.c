@@ -15,6 +15,14 @@
 
 enum { turn_limit = 4, line_size = 384, reply_size = 1024, token_limit = 32 };
 struct Library *InferenceBase;
+static int stop_requested;
+
+static int stopping(void)
+{
+    if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+        stop_requested = 1;
+    return stop_requested;
+}
 
 struct Turn {
     char user[line_size], reply[reply_size];
@@ -44,13 +52,15 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
     LONG status = InfSubmitGenerationA(context, session, &options.base, &id);
     if (status != INF_OK)
         return status;
+    puts("generation_submitted");
+    fflush(stdout);
 
     ULONG length = 0, sequence = 0, final_sequence = 0;
     int terminal = 0, valid = 1;
     struct InfAsyncStatus completion;
     ULONG signal = InfCompletionSignal(context);
     while (!terminal || sequence < final_sequence) {
-        if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+        if (stopping())
             InfCancel(context, &id);
         char piece[reply_size];
         struct InfPartial partial;
@@ -82,14 +92,16 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
             }
         }
         if (next == INF_EMPTY && (!terminal || sequence < final_sequence) &&
-            (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
+            (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)) {
+            stop_requested = 1;
             InfCancel(context, &id);
+        }
     }
     if (InfAckCompletion(context, &id) != INF_OK || InfReleaseRequest(context, &id) != INF_OK)
         return INF_EXECUTION_FAILED;
     *tokens = sequence;
     reply[length] = 0;
-    return valid ? completion.status : INF_EXECUTION_FAILED;
+    return stopping() ? INF_CANCELED : valid ? completion.status : INF_EXECUTION_FAILED;
 }
 
 static int append(char *prompt, size_t capacity, size_t *used, const char *format,
@@ -154,7 +166,7 @@ static int speak(const char *reply, double turn_start, int trace)
     BPTR input = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
     ok = input && ok;
     double stage_start = wall_seconds();
-    if (ok) {
+    if (ok && !stopping()) {
         snprintf(command, sizeof(command),
                  "%s SYS:Voice SYS:Voice/faber.map %s/text %s/reply", phonemizer, dir, dir);
         ok = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE) == 0;
@@ -162,7 +174,7 @@ static int speak(const char *reply, double turn_start, int trace)
     if (trace)
         printf("phonemize_seconds=%.6f\n", wall_seconds() - stage_start);
     stage_start = wall_seconds();
-    if (ok) {
+    if (ok && !stopping()) {
         snprintf(command, sizeof(command),
                  "C:piper-pcm SYS:Voice/faber.ort --join-shared %s/reply %s/audio", dir, dir);
         ok = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE) == 0;
@@ -174,7 +186,7 @@ static int speak(const char *reply, double turn_start, int trace)
     snprintf(path, sizeof(path), "%s/audio", dir);
     static int16_t pcm[22050 * 20];
     size_t bytes = 0;
-    if (ok) {
+    if (ok && !stopping()) {
         file = fopen(path, "rb");
         if (file) {
             bytes = fread(pcm, 1, sizeof(pcm), file);
@@ -184,7 +196,7 @@ static int speak(const char *reply, double turn_start, int trace)
             ok = 0;
         }
     }
-    if (ok) {
+    if (ok && !stopping()) {
         struct MsgPort *port = CreateMsgPort();
         struct AHIRequest *request = port ?
             (struct AHIRequest *)CreateIORequest(port, sizeof(*request)) : NULL;
@@ -200,26 +212,29 @@ static int speak(const char *reply, double turn_start, int trace)
                 request->ahir_Type = AHIST_M16S;
                 request->ahir_Volume = 0x10000;
                 request->ahir_Position = 0x8000;
-                printf("audio_submit_wall_seconds=%.6f guest_free=%lu\n", wall_seconds() - turn_start,
-                       (unsigned long)AvailMem(MEMF_ANY));
-                fflush(stdout);
                 double submitted = wall_seconds();
-                SendIO(io);
-                ULONG signal = 1UL << port->mp_SigBit;
-                while (!CheckIO(io)) {
-                    if (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
-                        if (!CheckIO(io))
-                            AbortIO(io);
-                        break;
+                if (!stopping()) {
+                    SendIO(io);
+                    printf("audio_submit_wall_seconds=%.6f guest_free=%lu\n",
+                           submitted - turn_start, (unsigned long)AvailMem(MEMF_ANY));
+                    fflush(stdout);
+                    ULONG signal = 1UL << port->mp_SigBit;
+                    while (!CheckIO(io)) {
+                        if (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
+                            stop_requested = 1;
+                            if (!CheckIO(io))
+                                AbortIO(io);
+                            break;
+                        }
                     }
+                    LONG status = WaitIO(io);
+                    printf("ahi_playback=%ld bytes=%lu\n", (long)status,
+                           (unsigned long)request->ahir_Std.io_Actual);
+                    fflush(stdout);
+                    if (trace)
+                        printf("playback_seconds=%.6f\n", wall_seconds() - submitted);
+                    ok = !status && request->ahir_Std.io_Actual == bytes;
                 }
-                LONG status = WaitIO(io);
-                printf("ahi_playback=%ld bytes=%lu\n", (long)status,
-                       (unsigned long)request->ahir_Std.io_Actual);
-                fflush(stdout);
-                if (trace)
-                    printf("playback_seconds=%.6f\n", wall_seconds() - submitted);
-                ok = !status && request->ahir_Std.io_Actual == bytes;
                 CloseDevice(io);
                 puts("ahi_closed=pass");
                 fflush(stdout);
@@ -244,7 +259,7 @@ static int speak(const char *reply, double turn_start, int trace)
     int removed = DeleteFile((CONST_STRPTR)dir);
     printf("spoken_workspace_removed=%d\n", removed != 0);
     fflush(stdout);
-    return removed && ok;
+    return removed && (ok || stop_requested);
 }
 
 /* The return code from the capture client distinguishes silence from failure. */
@@ -264,7 +279,8 @@ static int listen(char *line, unsigned attempt, const char *capture_arg, const c
         fflush(stdout);
         snprintf(command, sizeof(command), "C:dialogue-capture %s/input %s", dir, capture_arg);
         LONG capture = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE);
-        if (capture == 6) {
+        if (capture == 6 || stopping()) {
+            stop_requested = 1;
             result = 2;
         } else if (capture == 5) {
             puts("turn=no_utterance");
@@ -273,7 +289,7 @@ static int listen(char *line, unsigned attempt, const char *capture_arg, const c
             double start = wall_seconds();
             snprintf(command, sizeof(command), "C:stt-fbank %s/input %s/features", dir, dir);
             LONG status = SystemTags((CONST_STRPTR)command, SYS_Input, input, TAG_DONE);
-            if (!status) {
+            if (!status && !stopping()) {
                 snprintf(command, sizeof(command),
                          "C:jvscribe-library >%s/stt %s %s/features %s/scores SYS:Voice/tokens.txt --shared",
                          dir, model, dir, dir);
@@ -287,7 +303,7 @@ static int listen(char *line, unsigned attempt, const char *capture_arg, const c
                 while (fgets(row, sizeof(row), log)) {
                     fputs(row, stdout);
                     const char prefix[] = "native_transcript=";
-                    if (!status && !strncmp(row, prefix, sizeof(prefix) - 1)) {
+                    if (!status && !stopping() && !strncmp(row, prefix, sizeof(prefix) - 1)) {
                         const char *text = row + sizeof(prefix) - 1;
                         size_t len = strcspn(text, "\r\n");
                         if (len && len < line_size && text[len]) {
@@ -314,7 +330,7 @@ static int listen(char *line, unsigned attempt, const char *capture_arg, const c
     int removed = DeleteFile((CONST_STRPTR)dir) != 0;
     printf("capture_workspace_removed=%d\n", removed);
     fflush(stdout);
-    return removed ? result : -1;
+    return removed ? (stopping() ? 2 : result) : -1;
 }
 
 static int dialogue(struct InfContext *context, struct InfSession *session, int chatml, int spoken,
@@ -326,7 +342,7 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
     unsigned attempt = 0;
     for (;;) {
         if (live) {
-            if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+            if (stopping())
                 break;
             int received = listen(line, ++attempt, "", "SYS:Voice/jvscribe.ort");
             if (received < 0)
@@ -400,7 +416,7 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         }
         if (status == INF_CANCELED || status == INF_INVALID) {
             printf("request_status=%ld\n", (long)status);
-            if (live && status == INF_CANCELED)
+            if (spoken && stop_requested)
                 break;
             continue;
         }
@@ -423,6 +439,8 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
             fputs("Spoken reply failed\n", stderr);
             return 0;
         }
+        if (spoken && stopping())
+            break;
         count -= first;
         memmove(history, history + first, count * sizeof(*history));
         strcpy(history[count].user, line);
@@ -457,6 +475,8 @@ int main(int argc, char **argv)
                               chatml ? INF_GENERATION_OPTIONS_VERSION : INF_E4_VERSION);
     if (!InferenceBase)
         return 20;
+    if (spoken)
+        printf("dialogue_task=%lu\n", (unsigned long)GetETaskID(FindTask(NULL)));
 
     ULONG before = AvailMem(MEMF_ANY);
     double start = wall_seconds();
