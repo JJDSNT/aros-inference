@@ -88,14 +88,20 @@ libs=$(pkg-config --static --libs absl_base absl_flags absl_strings absl_synchro
 "$prefix-g++" --sysroot="$sdk" -o "$work/aec-aec3" "$work/aec-native.o" "$work/aec3-engine.o" \
     "$work/aec3-build/webrtc/modules/audio_processing/libwebrtc-audio-processing-1.a" $libs -lpthread -lm
 
-for source in tests/voice/webrtc_vad_host.c tests/voice/ahi_pcm_input.c src/voice/endpoint.c; do
+for source in apps/dialogue-capture.c tests/voice/webrtc_vad_host.c tests/voice/ahi_pcm_input.c src/voice/endpoint.c; do
     object=$work/$(basename "$source" .c).o
     "$prefix-gcc" --sysroot="$sdk" -std=gnu11 -O2 -Wall -Wextra -Werror \
-        -Wa,-mrelax-relocations=no -I"$root/src/voice" -I"$work/webrtc/webrtc" \
+        -Wa,-mrelax-relocations=no -I"$root/src/voice" -I"$root/tests/voice" -I"$work/webrtc/webrtc" \
         -c "$root/$source" -o "$object"
 done
 # The VAD subset is available in the same static archive.
 "$prefix-g++" --sysroot="$sdk" -o "$work/webrtc-vad" "$work/webrtc_vad_host.o" \
+    "$work/ahi_pcm_input.o" "$work/endpoint.o" \
+    "$work/aec3-build/webrtc/modules/audio_processing/libwebrtc-audio-processing-1.a" \
+    $libs -lpthread -lm
+
+# shellcheck disable=SC2086
+"$prefix-g++" --sysroot="$sdk" -o "$work/dialogue-capture" "$work/dialogue-capture.o" \
     "$work/ahi_pcm_input.o" "$work/endpoint.o" \
     "$work/aec3-build/webrtc/modules/audio_processing/libwebrtc-audio-processing-1.a" \
     $libs -lpthread -lm

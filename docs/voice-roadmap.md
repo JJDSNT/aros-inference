@@ -74,6 +74,17 @@ native Piper and AHI playback, with monitor evidence and orderly teardown.
 Live speech input and interruption remain open.
 [Spoken Shell dialogue evidence](../AI_context/research/2026-12-11-spoken-dialogue.md)
 
+Keep eSpeak NG as an external, replaceable phonemizer. Investigate
+permissively licensed alternatives in a later increment, including
+phoneme inventory, sentence boundaries and compatibility with Piper
+Faber. The half-duplex dialogue uses the qualified eSpeak path.
+
+The controlled half-duplex Shell check completed two live AHI turns
+with WebRTC endpointing, JVscribe and contextual Qwen replies rendered
+by Piper. Independent monitor evidence and lifecycle checks passed.
+Recognition errors, semantic recall, continuous interaction and a
+physical microphone remain open. [Live dialogue evidence](../AI_context/research/2026-12-11-dialogue-live-input.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption

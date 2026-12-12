@@ -28,6 +28,12 @@ monitor control, reset and teardown. One earlier run missed semantic
 recall, which remains a Qwen qualification gap.
 [Spoken Shell dialogue evidence](../research/2026-12-11-spoken-dialogue.md)
 
+The controlled half-duplex Shell check completed two live AHI turns
+with WebRTC endpointing, JVscribe and contextual Qwen replies rendered
+by Piper. Independent monitor evidence and lifecycle checks passed.
+Recognition errors, semantic recall, continuous interaction and a
+physical microphone remain open. [Live dialogue evidence](../research/2026-12-11-dialogue-live-input.md)
+
 VO10 demonstrates concurrent AHI capture and Piper audio playback,
 echo suppression and interruption of the active AHI write on the
 controlled hosted Pulse monitor route. Echo-only caused no interruption

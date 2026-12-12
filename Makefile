@@ -34,6 +34,7 @@ help:
 		"make check-hosted-x86_64-voice-dialogue-ptbr  check Qwen local Portuguese dialogue" \
 		"make hosted-x86_64-spoken-dialogue  build Qwen, Piper and AHI dialogue tools" \
 		"make check-hosted-x86_64-spoken-dialogue  check generated replies on the AHI monitor" \
+		"make check-hosted-x86_64-live-dialogue  check two controlled AHI half-duplex turns" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
 
@@ -76,10 +77,17 @@ $(HOSTED_TARGETS) hosted-x86_64-piper-ort clean distclean:
 	@exit 2
 
 .PHONY: hosted-x86_64-dialogue hosted-x86_64-spoken-dialogue check-hosted-x86_64-spoken-dialogue
-hosted-x86_64-dialogue: hosted-x86_64-piper-ort
+hosted-x86_64-dialogue-ort:
 	$(PYTHON) build_support/driver.py $@
 
-hosted-x86_64-spoken-dialogue: hosted-x86_64-dialogue hosted-x86_64-voice-dialogue hosted-x86_64-piper-text
+hosted-x86_64-dialogue: hosted-x86_64-dialogue-ort
+	$(PYTHON) build_support/driver.py $@
+
+hosted-x86_64-spoken-dialogue: hosted-x86_64-webrtc hosted-x86_64-jvscribe-frontend hosted-x86_64-dialogue hosted-x86_64-voice-dialogue hosted-x86_64-piper-text
 
 check-hosted-x86_64-spoken-dialogue: hosted-x86_64-spoken-dialogue
 	$(PYTHON) tests/hosted.py spoken-dialogue
+
+.PHONY: hosted-x86_64-dialogue-ort check-hosted-x86_64-live-dialogue
+check-hosted-x86_64-live-dialogue: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py live-dialogue

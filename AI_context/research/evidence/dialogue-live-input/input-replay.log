@@ -1,0 +1,20 @@
+vad_endpoint=0.220040 sample=38080
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=35883
+guest_free_before=1066554800 guest_free_with_features=1065575856
+guest_free_before=1064833344
+setup_wall_seconds=49.530147 guest_free_loaded=952898976
+inference_wall_seconds=0.829870
+native_transcript=meu nome é helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+library_expunged=pass guest_free_released=1061434560
+vad_endpoint=55.640151 sample=29440
+capture_closed=pass
+samples=27840 frames=174 feature_bytes=55680 frontend_us=35051
+guest_free_before=1064445968 guest_free_with_features=1063606288
+guest_free_before=1062826960
+setup_wall_seconds=51.974960 guest_free_loaded=951171216
+inference_wall_seconds=1.688995
+native_transcript=homem o nome onde eu moro
+feature_frames=174 allocated_score_frames=42 valid_score_frames=42 short_buffer_atomic=pass library=pass
+library_expunged=pass guest_free_released=1059493840

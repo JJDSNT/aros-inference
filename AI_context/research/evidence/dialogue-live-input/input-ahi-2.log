@@ -1,0 +1,4 @@
+ahi_capture_rate=16000 start=0
+vad_endpoint=6.105885 sample=32000
+ahi_stop=0 interrupted=0 blocks=100 dropped=0 invalid=0 after_stop=0
+capture_closed=pass

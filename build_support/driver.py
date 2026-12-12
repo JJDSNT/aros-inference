@@ -109,6 +109,19 @@ def build_voice_dialogue():
         run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
             "-I", headers, source, "-o", temporary)
         temporary.replace(binary)
+    stt = ROOT / "tests/voice/jvscribe_library.c"
+    stt_key = fingerprint([stt, headers / "proto/inference.h", headers / "libraries/inference.h"],
+                          [sdk_key])[:20]
+    helper_stage = BUILD / "work" / f"dialogue-stt-{stt_key}" / "stage"
+    helper = helper_stage / "C/jvscribe-library"
+    if not helper.exists():
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        temporary = helper.with_suffix(".new")
+        run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-I", headers, stt, "-o", temporary)
+        temporary.replace(helper)
+    publish(helper_stage, "dialogue-stt")
+
     publish(stage, "voice-dialogue")
 
 
@@ -198,7 +211,7 @@ def build(profile):
         build_ncnn(ncnn, backend, prefix, jobs, env)
     archives = [ncnn_archive]
     if profile in ("stt", "tts", "dialogue"):
-        ort_profile = "jvscribe-ort" if profile == "stt" else "piper-ort"
+        ort_profile = {"stt": "jvscribe-ort", "tts": "piper-ort", "dialogue": "dialogue-ort"}[profile]
         ort_link = BUILD / f"hosted-x86_64/{ort_profile}/ort-link"
         if not (ort_link / "link.rsp").is_file():
             raise ValueError("Build the selected ORT Make prerequisite")

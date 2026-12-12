@@ -1,0 +1,20 @@
+guest_free_before_load=1049470976 largest=512381200
+model_load_status=0
+session_open_status=0
+guest_free_before=1049470976 guest_free_loaded=440605360 startup_wall_seconds=12.155251
+capture_attempt=1 guest_free=440431744
+capture_closed=pass
+capture=no_utterance
+turn=no_utterance
+capture_attempt=2 guest_free=440423296
+vad_endpoint=90.150312 sample=38080
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=30170
+guest_free_before=434790992 guest_free_with_features=433816144
+guest_free_before=433069264
+stt_session_closed=0 guest_free_released=433065168
+stt_wall_seconds=3.339990 guest_free=440029616
+turn=stt_rejected
+history=reset
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1065135520

@@ -125,6 +125,22 @@ records the selected Pulse monitor. Set `AROS_TEST_KERNEL` and
 `AROS_TEST_AHI_DRIVER`; the test defaults to `RDPSink` and allows
 `AROS_TEST_PULSE_SINK` to select another route.
 
+The `check-hosted-x86_64-live-dialogue` target uses the same overlays
+and routes two controlled Portuguese utterances through AHI capture and
+WebRTC VAD. It checks the native JVscribe transcript, submitted ChatML
+context and AHI output on the Pulse monitor. The combined `dialogue`
+profile includes the STT and TTS operators.
+
+For automatic capture, install `dialogue-capture` from the WebRTC stage,
+`stt-fbank` from the JVscribe frontend stage and `jvscribe-library` from the
+`dialogue-stt` stage. Install `SYS:Voice/jvscribe.ort` and
+`SYS:Voice/tokens.txt`, then run `C:voice-dialogue model.gguf --listen`.
+Ctrl-C during capture ends that session. In `--speak` mode, `/listen`
+captures one turn and `/reset` clears its history. The raw prompt appears
+in diagnostics for captured turns. Set the AROS environment variable
+`VOICE_PHONEMIZER` to select a different external helper with the same
+file interface.
+
 Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
 control. It stages the existing STT, TTS and frontend targets, builds
 the guest controller and checks a Pulse monitor recording. Set

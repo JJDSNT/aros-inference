@@ -92,8 +92,9 @@ static int capture(unsigned rate, unsigned seconds, struct Input *input,
             Permit();
             if (count) {
                 struct VoicePcm pcm = {block.samples, input->frames, rate, 1, block.first};
-                if (consume(user, &pcm)) {
-                    status = 1;
+                int result = consume(user, &pcm);
+                if (result) {
+                    status = result > 0;
                     break;
                 }
             } else {
@@ -110,7 +111,7 @@ static int capture(unsigned rate, unsigned seconds, struct Input *input,
         status |= stop != 0 || input->received != received || input->invalid || !received;
     }
     AHI_FreeAudio(audio);
-    return status;
+    return interrupted && !status ? 6 : status;
 }
 
 int ahi_pcm_run(unsigned rate, unsigned seconds, int inject_gap,

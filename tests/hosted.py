@@ -123,7 +123,7 @@ def voice_dialogue(image, stage, out, cache):
         raise ValueError("Native dialogue failed the context/reset control")
 
 
-def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False):
+def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False):
     guest = make_guest(image, out)
     profile = "dialogue" if spoken else "language"
     shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / "Libs")
@@ -138,10 +138,12 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False):
     (guest / "dialogue.txt").write_text(
         "Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.\n"
         "Qual é o meu nome e em que cidade moro?\n/reset\n/quit\n", encoding="utf-8")
+    if live:
+        (guest / "dialogue.txt").write_text("/replay-silence\n/replay-stt-fail\n/listen\n/listen\n/reset\n/quit\n")
     mode = "--speak" if spoken else "--chatml"
     commands = [f"C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf {mode}"]
     if spoken:
-        spoken_run(guest, stage, out, cache, commands)
+        spoken_run(guest, stage, out, cache, commands, live=live)
     else:
         boot(guest, out, commands, timeout=350, xvfb=True)
     trace = guest / "dialogue.log"
@@ -153,9 +155,13 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False):
         raise ValueError("Portuguese dialogue failed two-turn history or reset")
     recall = ("helena" in replies[0] and "helena" in replies[1] and "recife" in replies[1] and
               any(word in replies[1] for word in ("você", "seu", "sua")))
+    if live:
+        recall = ("helena" in replies[0] and "helena" in replies[1] and "recife" in replies[1])
     if spoken:
         print(f"spoken_semantic_recall={'pass' if recall else 'miss'}")
-    if not recall:
+    if live:
+        validate_live_dialogue(trace)
+    elif not recall:
         raise ValueError("Portuguese dialogue failed greeting, recall or role adherence")
 
 
@@ -171,7 +177,7 @@ def stage_ahi(guest):
         print(f"{destination} SHA-256: {digest}", flush=True)
 
 
-def spoken_run(guest, stage, out, cache, commands):
+def spoken_run(guest, stage, out, cache, commands, *, live):
     if not os.environ.get("AROS_TEST_KERNEL"):
         raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     stage_ahi(guest)
@@ -184,25 +190,87 @@ def spoken_run(guest, stage, out, cache, commands):
     run(python, ROOT / "tests/voice/piper_text.py", "package", model, config, out)
     shutil.copy2(out / f"{model.stem}.basic.ort", guest / "Voice/faber.ort")
     shutil.copy2(out / "faber.map", guest / "Voice")
+    if live:
+        jvscribe, tokens = (fixture(cache, name) for name in ("jvscribe", "jvscribe-tokens"))
+        run(python, ROOT / "tests/voice/dialogue_input.py", jvscribe, model, config, out)
+        shutil.copy2(out / f"{jvscribe.stem}.basic.ort", guest / "Voice/jvscribe.ort")
+        shutil.copy2(tokens, guest / "Voice/tokens.txt")
+        for profile, binary in (("webrtc", "dialogue-capture"), ("jvscribe-frontend", "stt-fbank"),
+                                ("dialogue-stt", "jvscribe-library")):
+            shutil.copy2(stage.parent / profile / "C" / binary, guest / "C")
+        (guest / "silence.pcm").write_bytes(bytes(32000))
+        shutil.copy2(out / "input-1.pcm", guest / "stt-fail.pcm")
     sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
     if not sink or any(not (char.isalnum() or char in "_-.") for char in sink):
         raise ValueError("Invalid PulseAudio sink name")
     alsa = out / "asound.conf"
     alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.!default {{ type pulse device "{sink}" }}\n'
                     'ctl.!default { type pulse }\n')
+    if live:
+        alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.dialogue_in {{ type pulse device "{sink}.monitor" }}\n'
+                        f'pcm.dialogue_out {{ type pulse device "{sink}" }}\n'
+                        'pcm.!default { type asym capture.pcm "dialogue_in" playback.pcm "dialogue_out" }\n'
+                        'ctl.!default { type pulse }\n')
     env = dict(os.environ, ALSA_CONFIG_PATH=str(alsa))
     with (out / "monitor.pcm").open("wb") as recording:
         recorder = subprocess.Popen(["parec", "--device", f"{sink}.monitor", "--raw",
                                      "--format=s16le", "--rate=22050", "--channels=1"], stdout=recording)
         try:
-            boot(guest, out, commands, timeout=600, xvfb=True, extra_env=env)
+            if live:
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    active = executor.submit(boot, guest, out, commands, timeout=650, xvfb=True, extra_env=env)
+                    for number in (1, 2):
+                        deadline = time.monotonic() + 310
+                        trace = guest / "dialogue.log"
+                        while not active.done() and time.monotonic() < deadline:
+                            if trace.exists() and trace.read_text().count("ahi_capture_rate=16000 start=0") >= number:
+                                run("paplay", "--device", sink, out / f"input-{number}.wav")
+                                break
+                            time.sleep(.02)
+                        else:
+                            raise ValueError(f"Capture did not arm for controlled turn {number}")
+                    active.result()
+            else:
+                boot(guest, out, commands, timeout=600, xvfb=True, extra_env=env)
             if recorder.poll() is not None:
                 raise ValueError("Pulse monitor stopped during playback")
         finally:
             if recorder.poll() is None:
                 recorder.terminate()
                 recorder.wait(timeout=5)
-    run(python, ROOT / "tests/voice/spoken_monitor.py", out)
+    if not live:
+        run(python, ROOT / "tests/voice/spoken_monitor.py", out)
+    else:
+        run(python, ROOT / "tests/voice/dialogue_monitor.py", out)
+
+
+def validate_live_dialogue(trace):
+    text = trace.read_text()
+    prelude, first, second = text.split("ahi_capture_rate=16000 start=0")
+    if ("turn=no_utterance" not in prelude or "turn=stt_rejected" not in prelude or
+            "ahi_playback=" in prelude or "submitted_context_begin" in prelude):
+        raise ValueError("Silence or STT failure control did not suppress playback")
+    turns = []
+    for part in (first, second):
+        order = ["vad_endpoint=", "ahi_stop=0", "capture_closed=pass", "native_transcript=",
+                 "submitted_context_begin", "reply=", "ahi_playback=0", "ahi_closed=pass"]
+        offset = 0
+        for marker in order:
+            index = part.find(marker, offset)
+            if index < 0:
+                raise ValueError(f"Missing or out-of-order live turn marker: {marker}")
+            offset = index + len(marker)
+        turns.append(next(line.split("=", 1)[1] for line in part.splitlines()
+                          if line.startswith("native_transcript=")))
+        if "after_stop=0" not in part or "capture_gap=discarded" in part:
+            raise ValueError("Capture discontinuity in the controlled turn")
+    if not all(word in turns[0].casefold() for word in ("helena", "recife")) or "nome" not in turns[1].casefold():
+        raise ValueError(f"Unexpected recognition: {turns}")
+    second_context = second.split("submitted_context_begin", 1)[1].split("submitted_context_end", 1)[0]
+    first_reply = next(line.split("=", 1)[1] for line in first.splitlines() if line.startswith("reply="))
+    if not all(item in second_context for item in (*turns, first_reply)):
+        raise ValueError("Second context did not carry the prior exchange and current transcript")
+    print("live_infrastructure=pass")
 
 
 def onnxruntime(image, stage, out, _cache):
@@ -496,7 +564,8 @@ ctl.!default {{ type pulse }}
 
 CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr,
-          "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True), "onnxruntime": onnxruntime,
+          "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
+          "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -508,7 +577,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

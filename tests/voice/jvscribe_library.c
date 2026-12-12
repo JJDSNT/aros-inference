@@ -71,7 +71,8 @@ static int transcript(const char *path, size_t frames)
 
 int main(int argc, char **argv)
 {
-    if (argc != 5)
+    int shared = argc == 6 && !strcmp(argv[5], "--shared");
+    if (argc != 5 && !shared)
         return 20;
     FILE *input = fopen(argv[2], "rb");
     if (!input)
@@ -148,6 +149,12 @@ done:
         result = 20;
     if (model && InfReleaseModel(model) != INF_OK)
         result = 20;
+    if (shared) {
+        CloseLibrary(InferenceBase);
+        printf("stt_session_closed=%d guest_free_released=%lu\n", !result,
+               (unsigned long)AvailMem(MEMF_ANY));
+        return result;
+    }
     RemLibrary(InferenceBase);
     CloseLibrary(InferenceBase);
     Forbid();

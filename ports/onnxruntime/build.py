@@ -199,7 +199,7 @@ def main():
     parser.add_argument("--cxx", type=Path, help="AROS cross C++ compiler")
     parser.add_argument("--sdk", type=Path, help="AROS Developer sysroot")
     parser.add_argument("--probe", action="store_true", help="Run the host graph after linking")
-    parser.add_argument("--profile", choices=["control", "jvscribe", "piper"], default="control")
+    parser.add_argument("--profile", choices=["control", "jvscribe", "piper", "dialogue"], default="control")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("Use positive --jobs")
