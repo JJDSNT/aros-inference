@@ -123,7 +123,7 @@ def voice_dialogue(image, stage, out, cache):
         raise ValueError("Native dialogue failed the context/reset control")
 
 
-def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False):
+def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, automatic=False):
     guest = make_guest(image, out)
     profile = "dialogue" if spoken else "language"
     shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / "Libs")
@@ -140,7 +140,7 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False):
         "Qual é o meu nome e em que cidade moro?\n/reset\n/quit\n", encoding="utf-8")
     if live:
         (guest / "dialogue.txt").write_text("/replay-silence\n/replay-stt-fail\n/listen\n/listen\n/reset\n/quit\n")
-    mode = "--speak" if spoken else "--chatml"
+    mode = "--listen 2" if automatic else "--speak" if spoken else "--chatml"
     commands = [f"C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf {mode}"]
     if spoken:
         spoken_run(guest, stage, out, cache, commands, live=live)
@@ -151,8 +151,9 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False):
     lines = trace.read_text().splitlines()
     replies = [line.removeprefix("reply=").casefold() for line in lines if line.startswith("reply=")]
     history = [line for line in lines if line.startswith("history_turns=")]
-    if len(replies) != 2 or history != ["history_turns=0", "history_turns=1"] or "history=reset" not in lines:
-        raise ValueError("Portuguese dialogue failed two-turn history or reset")
+    completion = "spoken_turn_limit=complete" if automatic else "history=reset"
+    if len(replies) != 2 or history != ["history_turns=0", "history_turns=1"] or completion not in lines:
+        raise ValueError("Portuguese dialogue failed two-turn history or completion")
     recall = ("helena" in replies[0] and "helena" in replies[1] and "recife" in replies[1] and
               any(word in replies[1] for word in ("você", "seu", "sua")))
     if live:
@@ -160,7 +161,7 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False):
     if spoken:
         print(f"spoken_semantic_recall={'pass' if recall else 'miss'}")
     if live:
-        validate_live_dialogue(trace)
+        validate_live_dialogue(trace, automatic=automatic)
     elif not recall:
         raise ValueError("Portuguese dialogue failed greeting, recall or role adherence")
 
@@ -244,10 +245,10 @@ def spoken_run(guest, stage, out, cache, commands, *, live):
         run(python, ROOT / "tests/voice/dialogue_monitor.py", out)
 
 
-def validate_live_dialogue(trace):
+def validate_live_dialogue(trace, *, automatic=False):
     text = trace.read_text()
     prelude, first, second = text.split("ahi_capture_rate=16000 start=0")
-    if ("turn=no_utterance" not in prelude or "turn=stt_rejected" not in prelude or
+    if not automatic and ("turn=no_utterance" not in prelude or "turn=stt_rejected" not in prelude or
             "ahi_playback=" in prelude or "submitted_context_begin" in prelude):
         raise ValueError("Silence or STT failure control did not suppress playback")
     turns = []
@@ -566,6 +567,7 @@ CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr,
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
+          "automatic-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True, automatic=True),
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -577,7 +579,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

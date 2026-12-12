@@ -94,3 +94,14 @@ The WSLg ALSA default is now reproducible per process. Linux duplex passed, and 
 Native VAD replay passed on a Linux duplex recording. AHI driver evolution is tracked independently in [ISSUE-0023](ISSUE-0023.md).
 
 Initial hypothesis: a real host synthesizer can supply two explicitly selected voices to one bounded PCM replay path while a separate native client queries the system synthesizer. Pass criteria are distinct PCM identities, valid frame rates and observed activity, silence/format/selection rejection, independent replay sessions, exact host/guest event parity and a successful native catalog query. Audible output is a separate result.
+
+## Workbench assistant target
+
+The owner selected a native Workbench assistant as the product goal.
+The controlled Shell session now rearms without Shell commands and
+releases its resources after two successful replies. The next
+application gate is controllable session ownership, including stop
+during each stage and reset with stale-result rejection. Physical
+microphone, Portuguese recognition, conversational role quality and
+latency remain separate qualification gaps.
+[Workbench roadmap](../../docs/voice-roadmap.md#workbench-assistant)

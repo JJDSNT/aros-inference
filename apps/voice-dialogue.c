@@ -103,9 +103,13 @@ static int append(char *prompt, size_t capacity, size_t *used, const char *forma
 }
 
 static int make_prompt(char *prompt, size_t capacity, const struct Turn *history,
-                       size_t count, const char *line, int chatml)
+                       size_t count, const char *line, int chatml, int captured)
 {
-    const char *instruction = chatml
+    const char *instruction = captured
+        ? "<|im_start|>system\nVocê é o assistente. A mensagem do usuário é uma transcrição. "
+          "Responda diretamente em português brasileiro. Não repita a pergunta. "
+          "Na dúvida, peça uma confirmação breve.<|im_end|>\n"
+        : chatml
         ? "<|im_start|>system\nVocê é um assistente brasileiro. Fale com a pessoa usando você "
           "e responda em uma frase breve."
           "<|im_end|>\n"
@@ -313,7 +317,8 @@ static int listen(char *line, unsigned attempt, const char *capture_arg, const c
     return removed ? result : -1;
 }
 
-static int dialogue(struct InfContext *context, struct InfSession *session, int chatml, int spoken, int live)
+static int dialogue(struct InfContext *context, struct InfSession *session, int chatml, int spoken,
+                    int live, unsigned limit)
 {
     struct Turn history[turn_limit];
     size_t count = 0;
@@ -321,6 +326,8 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
     unsigned attempt = 0;
     for (;;) {
         if (live) {
+            if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+                break;
             int received = listen(line, ++attempt, "", "SYS:Voice/jvscribe.ort");
             if (received < 0)
                 return 0;
@@ -378,7 +385,8 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         double start = wall_seconds();
         for (;;) {
             status = INF_INVALID;
-            if (make_prompt(prompt, sizeof(prompt), history + first, count - first, line, chatml)) {
+            if (make_prompt(prompt, sizeof(prompt), history + first, count - first, line,
+                            chatml, live || attempt)) {
                 if (live || attempt) {
                     printf("submitted_context_begin\n%s\nsubmitted_context_end\n", prompt);
                     printf("generation_guest_free=%lu\n", (unsigned long)AvailMem(MEMF_ANY));
@@ -392,6 +400,8 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         }
         if (status == INF_CANCELED || status == INF_INVALID) {
             printf("request_status=%ld\n", (long)status);
+            if (live && status == INF_CANCELED)
+                break;
             continue;
         }
         if (status != INF_OK) {
@@ -418,17 +428,29 @@ static int dialogue(struct InfContext *context, struct InfSession *session, int 
         strcpy(history[count].user, line);
         strcpy(history[count].reply, reply);
         ++count;
+        if (limit && !--limit) {
+            puts("spoken_turn_limit=complete");
+            break;
+        }
     }
     return !ferror(stdin);
 }
 
 int main(int argc, char **argv)
 {
-    int live = argc == 3 && !strcmp(argv[2], "--listen");
+    int live = (argc == 3 || argc == 4) && !strcmp(argv[2], "--listen");
+    unsigned limit = 0;
+    if (argc == 4 && live) {
+        char *end;
+        unsigned long parsed = strtoul(argv[3], &end, 10);
+        if (!*argv[3] || *end || !parsed || parsed > 1000)
+            return 20;
+        limit = parsed;
+    }
     int spoken = live || (argc == 3 && !strcmp(argv[2], "--speak"));
     int chatml = spoken || (argc == 3 && !strcmp(argv[2], "--chatml"));
     if (argc != 2 && !chatml) {
-        fputs("Usage: voice-dialogue model.gguf [--chatml|--speak|--listen] (one turn per line, /reset, /quit)\n", stderr);
+        fputs("Usage: voice-dialogue model.gguf [--chatml|--speak|--listen [turns]]\n", stderr);
         return 20;
     }
     InferenceBase = OpenLibrary((CONST_STRPTR)"inference.library",
@@ -458,7 +480,7 @@ int main(int argc, char **argv)
     if (passed) {
         printf("guest_free_before=%lu guest_free_loaded=%lu startup_wall_seconds=%.6f\n",
                (unsigned long)before, (unsigned long)AvailMem(MEMF_ANY), wall_seconds() - start);
-        passed = dialogue(context, session, chatml, spoken, live);
+        passed = dialogue(context, session, chatml, spoken, live, limit);
     } else {
         fprintf(stderr, "Dialogue startup failed: %ld\n", (long)status);
     }

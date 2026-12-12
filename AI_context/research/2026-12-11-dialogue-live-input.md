@@ -78,3 +78,16 @@ limits for unscripted interaction. The launch path remains half-duplex
 with no wake word or speech interruption.
 [Native trace](evidence/dialogue-live-input/integrated-native.log) ·
 [Monitor measurements](evidence/dialogue-live-input/integrated-monitor.log)
+
+## Automatic session
+
+The bounded Shell option `--listen 2` rearmed capture after playback
+with no intervening Shell command and exited after two successful
+replies. The recorded input-to-reply intervals were 56.92 and 83.30 s.
+The second reply recalled Helena and Recife in the run with an explicit
+transcript/assistant instruction. The same stimuli still exposed STT
+errors, and Qwen added unsolicited follow-up questions in both replies.
+The monitor recorder hears the injected user as well as the guest.
+The checker now exports the observed reply intervals separately.
+[Automatic native trace](evidence/dialogue-live-input/automatic-native.log) ·
+[Monitor measurements](evidence/dialogue-live-input/automatic-monitor.log)

@@ -79,6 +79,30 @@ permissively licensed alternatives in a later increment, including
 phoneme inventory, sentence boundaries and compatibility with Piper
 Faber. The half-duplex dialogue uses the qualified eSpeak path.
 
+### Workbench assistant
+
+The product goal is a native Workbench assistant. Use the Shell client
+to qualify the voice-session lifecycle before adding a GUI. Keep
+conversation history, model selection and audio ownership in the
+application. The GUI should receive state and transcript events from
+an application-owned worker so Workbench stays responsive during
+capture, generation and playback.
+
+1. Qualify automatic half-duplex rearm, bounded sessions and release.
+2. Expose start, stop and reset to the application layer. Qualify stop
+   during capture, STT, generation, synthesis and playback, and discard
+   results from sessions that have ended or reset.
+3. Build the Workbench client around that lifecycle. Provide an explicit
+   start action, visible listening and speaking states, transcript and
+   reply display, model and device selection, and text input when audio
+   is unavailable.
+4. Qualify a physical microphone and representative Portuguese
+   interactions. Address the measured latency and recognition or recall
+   failures that affect usability.
+
+Wake-word activation and barge-in remain later increments. A manual
+activation path is sufficient for the first Workbench prototype.
+
 The controlled half-duplex Shell check completed two live AHI turns
 with WebRTC endpointing, JVscribe and contextual Qwen replies rendered
 by Piper. Independent monitor evidence and lifecycle checks passed.

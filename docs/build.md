@@ -141,6 +141,12 @@ in diagnostics for captured turns. Set the AROS environment variable
 `VOICE_PHONEMIZER` to select a different external helper with the same
 file interface.
 
+`C:voice-dialogue model.gguf --listen 2` rearms capture automatically
+and exits after two completed spoken replies. The optional count limits
+successful replies. Silence and rejected transcripts leave the count
+unchanged. Run `make check-hosted-x86_64-automatic-dialogue` to exercise
+automatic rearm, context continuity and shutdown on the controlled route.
+
 Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
 control. It stages the existing STT, TTS and frontend targets, builds
 the guest controller and checks a Pulse monitor recording. Set

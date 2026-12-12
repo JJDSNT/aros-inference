@@ -1,0 +1,4 @@
+turn=1 monitor_input_to_reply_seconds=56.920 monitor_reply_span_seconds=3.660
+turn=2 monitor_input_to_reply_seconds=83.300 monitor_reply_span_seconds=4.780
+spoken_semantic_recall=pass
+PASS hosted-x86_64 automatic-dialogue

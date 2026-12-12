@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import sys
+import wave
 
 import numpy as np
 
@@ -24,3 +25,7 @@ for turn, (source, reply, size) in enumerate(zip(groups[::2], groups[1::2], writ
         raise ValueError(f"Unexpected reply duration at turn {turn}")
     print(f"turn={turn} monitor_input_to_reply_seconds={(reply[0] - source[-1]) / 50:.3f} "
           f"monitor_reply_span_seconds={span:.3f}")
+    # Keep the observed reply separate from the injected user utterance.
+    with wave.open(str(out / f"monitor-reply-{turn}.wav"), "wb") as wav:
+        wav.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
+        wav.writeframes(audio[reply[0] * 441:(reply[-1] + 1) * 441].tobytes())
