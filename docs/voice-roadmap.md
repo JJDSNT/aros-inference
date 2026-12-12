@@ -88,26 +88,34 @@ application. The GUI should receive state and transcript events from
 an application-owned worker so Workbench stays responsive during
 capture, generation and playback.
 
-1. Qualify automatic half-duplex rearm, bounded sessions and release.
-2. Expose start, stop and reset to the application layer. Qualify stop
-   during capture, STT, generation, synthesis and playback, and discard
-   results from sessions that have ended or reset.
-3. Build the Workbench client around that lifecycle. Provide an explicit
-   start action, visible listening and speaking states, transcript and
-   reply display, model and device selection, and text input when audio
-   is unavailable.
-4. Qualify a physical microphone and representative Portuguese
-   interactions. Address the measured latency and recognition or recall
-   failures that affect usability.
+Step 1, automatic half-duplex rearm with bounded sessions and release,
+is qualified. The owner delegated the remaining order on 2026-12-12
+after the measured turn latency of 73 to 89 seconds:
+
+1. Reduce generation latency. Qualify a SIMD llama.cpp build on the
+   reference image with token parity and a CPU feature check, then
+   reuse the session KV cache for the common prefix of consecutive
+   requests.
+2. Move the dialogue core into an application-owned worker with a start,
+   stop and reset control port and session-generation events. Qualify
+   stop in capture, STT, generation, synthesis and playback on that
+   channel, and discard results from sessions that have ended or reset.
+3. Run a physical microphone smoke test with per-stage latency before
+   building the GUI.
+4. Build the Zune client on the worker: explicit start action, visible
+   listening and speaking states, transcript and reply display, model
+   and device selection, and text input when audio is unavailable.
+   Build it as the seed of KITTY in the sibling `aros-kitt` project.
+5. Qualify a physical microphone and representative Portuguese
+   interactions. Address the recognition and recall failures that
+   affect usability.
 
 Generation cancellation and playback abort have passed native Shell
 controls. In the capture control, a stop sent to the parent left the
-capture helper running until its 12-second deadline. The next step is
-to forward the request and verify capture quiescence before the
-application reports that the session has stopped. The Workbench
-control channel must also qualify reset and rejection of stale results
-after stop or reset.
-[Native stop controls](../AI_context/research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench)
+capture helper running until its 12-second deadline. Step 2 forwards
+the request and verifies capture quiescence before the session reports
+stopped. [Native stop controls](../AI_context/research/2026-12-11-dialogue-live-input.md#session-stop-toward-workbench) ·
+[Latency findings and revised order](../AI_context/research/2026-12-12-dialogue-latency.md)
 
 Wake-word activation and barge-in remain later increments. A manual
 activation path is sufficient for the first Workbench prototype.

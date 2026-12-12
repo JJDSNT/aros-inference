@@ -1,0 +1,18 @@
+# Host llama-bench, 2026-12-12
+llama.cpp a7a98e0 (pinned tarball sha256 4d78e6aa4a9124b58dff994416525294fbab2990fe905a640d4cbd26bf563a31)
+Model: qwen2.5-0.5b-instruct-q4_k_m.gguf sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+Host: Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz, Linux 6.18.58.1-microsoft-standard-WSL2, gcc 13.3.0
+Common: Release static, OPENMP/NATIVE/ALL_VARIANTS/BACKEND_DL/LLAMAFILE/AVX512/BMI2 OFF
+scalar: AVX/AVX2/F16C/FMA/SSE42 OFF (same as build_support/build-llama.sh); avx2: those ON
+Command: llama-bench -m MODEL -t 1 -p 128 -n 16 -b 8 -ub 8 -r 2 -o md; then avx2 -p 128 -n 0 -b 64 -ub 32,64 -r 2
+
+== scalar
+| model                          |       size |     params | backend    | threads | n_batch | n_ubatch |            test |                  t/s |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |       8 |        8 |           pp128 |          2.34 ± 0.00 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |       8 |        8 |            tg16 |          2.05 ± 0.01 |
+== avx2
+| model                          |       size |     params | backend    | threads | n_batch | n_ubatch |            test |                  t/s |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |       8 |        8 |           pp128 |         22.61 ± 0.18 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |       8 |        8 |            tg16 |         14.78 ± 0.20 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |      64 |       32 |           pp128 |         23.61 ± 0.43 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       1 |      64 |       64 |           pp128 |         24.22 ± 0.13 |

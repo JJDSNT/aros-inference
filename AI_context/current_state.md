@@ -1,4 +1,16 @@
-# Current state — 2026-12-11
+# Current state — 2026-12-12
+
+Generation latency now precedes the Workbench GUI. The live turns took
+73 to 89 seconds, mostly Qwen prefill. The llama.cpp port is built
+without SIMD and clears the KV cache on every request, so each turn
+replays the whole history at about 2 tokens per second. A host control
+with the pinned llama.cpp measured 22.6 prefill and 14.8 decode tokens
+per second with AVX2, against 2.3 and 2.1 for the current scalar
+flags. AROS PRs #2659 and #2620 are merged and the central reference
+image contains both. Next: a SIMD build and KV prefix reuse qualified on
+AROS, then the worker control port. The Workbench client is planned as
+the seed of KITTY in the sibling `aros-kitt` project.
+[Findings and revised order](research/2026-12-12-dialogue-latency.md)
 
 The next Workbench assistant increment is a nonblocking start, stop
 and reset channel. Native tests qualified generation cancellation
