@@ -126,3 +126,9 @@ and guests listed in `docs/e4-experimental.md`, each with evidence.
 The artifact is pinned in `tests/hosted-fixtures.tsv`: Qwen2.5 1.5B
 Instruct Q4_K_M, revision `91cad511`, SHA-256 `6a1a2eb6…407e`,
 Apache-2.0.
+
+## Finding, 2026-12-13: allocations before the weight buffer
+
+The first KITTY run (scalar build, Qwen2.5 0.5B, 1 GiB guest, reference pair `37ec9a91d0`) was admitted and then failed to load with `INF_NO_MEMORY`. Before loading, the largest free block was 507,585,104 bytes against 485,452,288 bytes of tensors that the scalar build needs in one piece. llama.cpp makes its other allocations first, about 22 MB here, and they came out of that same block. The Shell checks in the same guest start with 509.8 to 511.8 MB and load; KITTY's open window left about 2 MB less. The hosted bootstrap allocates guest RAM as two host blocks, one of 512 MiB at a low address (in a 2 GiB guest: `RAM memory block allocated: ... (1610612736 bytes)` and `... 0x41734000 - 0x61734000 (536870912 bytes)`), so in a 1 GiB guest the largest free block is about half of the memory.
+
+The failure was controlled, as required: no partial state, the worker reported the status, KITTY showed it and released everything. But admission accepted a load that could not succeed. A margin for the allocations made before the weight buffer in the contiguous estimate would close the gap; it is not implemented yet. The interactive profile (AVX2, Qwen2.5 1.5B, 2 GiB guest) needs only the largest tensor contiguous and is unaffected.

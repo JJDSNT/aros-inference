@@ -163,6 +163,12 @@ an echo-only negative control, and a distinct near-end interruption.
 `AROS_TEST_SPEEX_VARIANT` selects `float` or `fixed`.
 [Duplex setup and qualification](../AI_context/research/2026-12-11-vo10-barge-in.md)
 
+inference.library keeps llama.cpp quiet except for errors, so a
+Workbench client gets no console window. For diagnostics, run
+`SetEnv InferenceLlamaLog debug` (or `info`, `warn`) in the guest before
+loading a model; llama.cpp then writes its log to the opener's error
+stream. `UnSetEnv InferenceLlamaLog` restores the default.
+
 Run `make check-hosted-x86_64-voice-dialogue` for the native Shell
 text control. It builds the client and the `language` profile, acquires
 the locked GGUF, and verifies model-backed generation, application

@@ -8,8 +8,8 @@ extern "C" {
 #include <aros/symbolsets.h>
 #ifdef INFERENCE_TEST_ALLOCATIONS
 #include <aros/debug.h>
-#include <proto/dos.h>
 #endif
+#include <proto/dos.h>
 #include <exec/memory.h>
 #include <libraries/inference.h>
 #include <proto/exec.h>
@@ -226,6 +226,37 @@ static bool vector_support()
 }
 #endif
 
+// llama.cpp reports progress through its log at every level. A library has
+// no console of its own: a Workbench client would see a console window open
+// over its own window. Only errors reach stderr by default. For diagnostics,
+// set the variable InferenceLlamaLog to warn, info or debug (for example
+// "SetEnv InferenceLlamaLog debug"); it is read at every model load.
+static enum ggml_log_level log_threshold = GGML_LOG_LEVEL_ERROR;
+
+static void quiet_log(enum ggml_log_level level, const char *text, void *)
+{
+    // GGML_LOG_LEVEL_CONT continues the previous message at its level.
+    static bool shown;
+    if (level != GGML_LOG_LEVEL_CONT)
+        shown = level >= log_threshold;
+    if (shown)
+        std::fputs(text, stderr);
+}
+
+static void read_log_threshold()
+{
+    char value[16];
+    log_threshold = GGML_LOG_LEVEL_ERROR;
+    if (GetVar((CONST_STRPTR)"InferenceLlamaLog", (STRPTR)value, sizeof(value), 0) <= 0)
+        return;
+    if (!std::strcmp(value, "warn"))
+        log_threshold = GGML_LOG_LEVEL_WARN;
+    else if (!std::strcmp(value, "info"))
+        log_threshold = GGML_LOG_LEVEL_INFO;
+    else if (!std::strcmp(value, "debug"))
+        log_threshold = GGML_LOG_LEVEL_DEBUG;
+}
+
 extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
 {
 #ifdef INFERENCE_LLAMA_AVX2
@@ -245,7 +276,9 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
     const Requirements required = estimate(metadata);
     if (!admit(required.model, required.model_contiguous))
         return INF_NO_MEMORY;
+    read_log_threshold();
     if (!runtime_started) {
+        llama_log_set(quiet_log, nullptr);
         llama_backend_init();
         runtime_started = true;
     }
