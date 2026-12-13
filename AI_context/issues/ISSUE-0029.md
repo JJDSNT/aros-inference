@@ -52,7 +52,53 @@ an ORT file, no later failure was seen. Repeated use inside one process
 always passed. Process boundaries alone, concurrency and `Run` versus
 Shell do not decide it. Whether the result is deterministic is not known.
 
-## Hypothesis (not yet confirmed)
+## Root cause (diagnosed 2026-12-13)
+
+The failure needs A and B to run in the **same task**. Shell commands
+run inside the Shell's own process, so two commands in a row share one
+task:
+
+| Boot | Sequence (GGUF only) | Outcome |
+|---|---|---|
+| [h4](../research/evidence/issue-0029/holder-h4.log) | `first query` in the Shell, then `second` in the Shell | `second` ends without printing anything (stdio gone) |
+| [h3](../research/evidence/issue-0029/holder-h3.log) | `first query` in the Shell, then `second` in a new process (`Run`) | passes |
+| [h2](../research/evidence/issue-0029/holder-h2.log) | [`holder`](../research/evidence/issue-0029/holder.c) in a `Run` process inits the library and reads a GGUF, then `first load`, `second`, `second` in the Shell | passes |
+
+Mechanism, from the AROS source of the pair:
+1. On x86_64 a disk library's init runs in the task of its first
+   opener (`rom/lddemon`, `INIT_IN_LDDEMON_CONTEXT` is 0 outside m68k).
+2. inference.library links the absolute C runtime linklibs (posixc, stdc,
+   stdcio through libautoinit). Its `LIBS` set opens them during init and
+   keeps the bases in library globals (`PosixCBase`, `StdCBase`,
+   `StdCIOBase`) until expunge; `__posixc_startup` runs in the library's
+   `INIT` set too.
+3. Those libraries are `pertaskbase`: an `OpenLibrary` from a task that
+   already has a base returns that base (genmodule `OpenLib`, matched by
+   task and `pr_ReturnAddr`). So the library's C runtime is the **first
+   client program's own per-task C runtime instance**, not one of its own.
+4. When that program ends, its C startup ends its runtime (exit
+   functions, stdio, the exit `jmp_buf`, the restored bindings of
+   `__posixc_shutdown`), but the bases stay open because the library
+   holds them.
+5. The next program in the same task gets those same bases again (same
+   task, same return address), now shared with the library, after one
+   program end and with a second program start on top. The library and
+   the program then use a C runtime instance in an inconsistent state:
+   lost stdio, the trap in `__strtoll_StdCBase_relwrapper`, the hangs.
+
+A process of its own (`Run`, a GUI program, Passarela's probe in a new
+process) gets new bases and is unaffected, which is why the existing
+checks and long-lived clients never met it. Whether a query of an ORT
+file in A really avoids the failure (boots x6, x8) is not explained;
+the mechanism above does not depend on the backend.
+
+Fix direction: inference.library must own its C runtime instance instead
+of borrowing its first client's: open posixc/stdc/stdcio in a context
+that belongs to the library and lives until expunge, so that no client
+program's start or end touches it. No change in clients, no change to the
+library's open/expunge semantics.
+
+## Initial hypothesis (superseded by the root cause above)
 
 The library links the C runtime statically through libautoinit
 (`posixc_autoinit`, `__posixc_stdstreams`, relbase wrappers). The C
