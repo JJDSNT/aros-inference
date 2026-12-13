@@ -1,0 +1,18 @@
+Native test evidence: /home/jaime/aros-inference/.inference-build/work/checks/voice-dialogue-ptbr-oxv8ofqc
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Dialogue model: qwen-ptbr
+guest_free_before_load=790509312 largest=513258960
+model_load_status=0
+session_open_status=0
+guest_free_before=790509312 guest_free_loaded=176267824 startup_wall_seconds=2.850090
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=3.980038
+generation_submitted
+reply=Olá, eu sou Helena e moro em Recife.
+history_turns=1
+generated_tokens=13 request_wall_seconds=2.799945
+history=reset
+dialogue_closed=pass guest_free_released=796127664
+Native check failed: Portuguese dialogue failed greeting, recall or role adherence

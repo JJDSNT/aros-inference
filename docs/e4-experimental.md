@@ -29,7 +29,9 @@ is no parameter or file-size limit. Loading performs serial tensor
 validation in the CPU file path. The implementation allows one loaded
 language Model and two Sessions. A Session holds a context of 256
 positions and an FP16 KV cache, retaining the shared weights through its
-Model. [Admission design and evidence](../AI_context/research/2026-12-12-language-admission.md)
+Model. A request reuses the Session's KV entries for the common
+prompt prefix of whole prefill microbatches and recomputes the rest, so
+its tokens equal those of a fresh Session. [Admission design and evidence](../AI_context/research/2026-12-12-language-admission.md)
 
 Qualified artifacts, builds and minimum tested guests on hosted x86_64:
 

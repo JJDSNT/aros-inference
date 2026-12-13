@@ -148,6 +148,20 @@ def language_admission(image, stage, out, cache):
         require_log(guest / "admit.log", "E4 ADMISSION PASS")
         print(f"admission {name}: pass", flush=True)
 
+def language_reuse(image, stage, out, cache):
+    """KV prefix reuse equals a fresh Session, including after cancellation."""
+    if LLAMA_VARIANT and not os.environ.get("AROS_TEST_KERNEL"):
+        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
+    guest = make_guest(image, out)
+    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+    compile_client(image, stage, ROOT / "tests/e4/reuse-client.c", guest / "C/e4reuse")
+    shutil.copy2(fixture(cache, "smollm"), guest / "e4-model.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 320\n")
+    boot(guest, out, ["C:e4reuse SYS:e4-model.gguf >SYS:reuse.log"], timeout=300)
+    print((guest / "reuse.log").read_text(), end="", flush=True)
+    require_log(guest / "reuse.log", "E4 REUSE PASS")
+
 def voice_dialogue(image, stage, out, cache):
     guest = make_guest(image, out)
     language_stage = stage.parent / f"language{LLAMA_VARIANT}"
@@ -632,7 +646,7 @@ ctl.!default {{ type pulse }}
     run(python, reference, "check", out, guest)
 
 
-CHECKS = {"core": core, "language": language, "language-admission": language_admission, "voice-dialogue": voice_dialogue,
+CHECKS = {"core": core, "language": language, "language-admission": language_admission, "language-reuse": language_reuse, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr,
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
@@ -655,7 +669,7 @@ def main():
                 key += "-alloc"
             if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
                 key += "-trace"
-        if key == "language-admission":
+        if key in ("language-admission", "language-reuse"):
             key = "language"
         if key.startswith("language"):
             key += LLAMA_VARIANT
