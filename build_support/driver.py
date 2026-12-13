@@ -96,19 +96,24 @@ def build_ncnn(source, output, prefix, jobs, env):
 
 def build_voice_dialogue():
     _, prefix, sdk_key = validate_pair(Path(os.environ["AROS_SDK"]).expanduser())
-    source = ROOT / "apps/voice-dialogue.c"
+    apps = ROOT / "apps"
     headers = BUILD / "hosted-x86_64/language/Developer/include"
-    inputs = [Path(__file__), source, headers / "proto/inference.h",
-              headers / "libraries/inference.h"]
+    # The Shell client and the worker it starts from the same directory.
+    programs = {"voice-dialogue": ["voice-dialogue.c", "voice-client.c"],
+                "voice-worker": ["voice-worker.c"]}
+    inputs = [Path(__file__), headers / "proto/inference.h", headers / "libraries/inference.h",
+              *(apps / name for name in ("voice-worker.h", "voice-client.h", "voice-dialogue.c",
+                                         "voice-client.c", "voice-worker.c"))]
     key = fingerprint(inputs, [sdk_key])[:20]
     stage = BUILD / "work" / f"voice-dialogue-{key}" / "stage"
-    binary = stage / "C/voice-dialogue"
-    if not binary.exists():
-        binary.parent.mkdir(parents=True, exist_ok=True)
-        temporary = binary.with_suffix(".new")
-        run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-I", headers, source, "-o", temporary)
-        temporary.replace(binary)
+    for name, sources in programs.items():
+        binary = stage / "C" / name
+        if not binary.exists():
+            binary.parent.mkdir(parents=True, exist_ok=True)
+            temporary = binary.with_suffix(".new")
+            run(f"{prefix}-gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+                "-I", headers, "-I", apps, *(apps / source for source in sources), "-o", temporary)
+            temporary.replace(binary)
     stt = ROOT / "tests/voice/jvscribe_library.c"
     stt_key = fingerprint([stt, headers / "proto/inference.h", headers / "libraries/inference.h"],
                           [sdk_key])[:20]

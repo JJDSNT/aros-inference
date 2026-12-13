@@ -1,0 +1,9 @@
+dialogue_task=15
+guest_free_before_load=1045423264 largest=509402352
+model_load_status=0
+session_open_status=0
+guest_free_before=1045423264 guest_free_loaded=437025664 startup_wall_seconds=2.455003
+generation_submitted
+request_status=7
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1065259376

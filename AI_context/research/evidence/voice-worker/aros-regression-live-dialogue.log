@@ -1,0 +1,117 @@
+dialogue_task=14
+guest_free_before_load=1047703344 largest=509818832
+model_load_status=0
+session_open_status=0
+guest_free_before=1047703344 guest_free_loaded=438841792 startup_wall_seconds=3.020001
+capture_attempt=1 guest_free=438667616
+capture_closed=pass
+capture=no_utterance
+turn=no_utterance
+capture_workspace_removed=1
+capture_attempt=2 guest_free=438659168
+vad_endpoint=20.435012 vad_hangover_seconds=0.000000 sample=38080
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4984
+guest_free_before=434082160 guest_free_with_features=433107312
+guest_free_before=432360576
+stt_session_closed=0 guest_free_released=432356480
+stt_wall_seconds=0.940006 guest_free=438265696
+turn=stt_rejected
+capture_workspace_removed=1
+capture_attempt=3 guest_free=438415200
+ahi_capture_rate=16000 start=0
+vad_endpoint=23.865514 vad_hangover_seconds=0.165192 sample=38400
+ahi_stop=0 interrupted=0 blocks=120 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=10052
+guest_free_before=433572512 guest_free_with_features=432597664
+guest_free_before=431850976
+setup_wall_seconds=2.664992 guest_free_loaded=334265824
+inference_wall_seconds=0.249973
+native_transcript=meu nome é helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=430053808
+stt_wall_seconds=4.234897 guest_free=435963024
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+meu nome é helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=436234400
+generation_submitted
+reply=Olá Helena! É um prazer conhecer você. Como posso ajudar você hoje?
+history_turns=0
+generated_tokens=20 request_wall_seconds=38.379963
+binding=RAM:voice-0000000042a74e20/reply-1.in tokens=29
+binding=RAM:voice-0000000042a74e20/reply-2.in tokens=63
+binding=RAM:voice-0000000042a74e20/reply-3.in tokens=67
+sentences=3 unknown_codepoints=0
+phonemize_seconds=0.385008
+guest_free_before=429833712
+setup_wall_seconds=4.529979 guest_free_loaded=355929584
+pcm=RAM:voice-0000000042a74e20/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.180003 rtf=0.2349 guest_free_after_run=355891264
+pcm=RAM:voice-0000000042a74e20/audio tokens=63 scale=1.00 samples=34816 inference_wall_seconds=0.385028 rtf=0.2438 guest_free_after_run=355823680
+pcm=RAM:voice-0000000042a74e20/audio tokens=67 scale=1.00 samples=34304 inference_wall_seconds=0.394974 rtf=0.2539 guest_free_after_run=355756096
+piper_session_closed=pass guest_free_released=429664752
+synthesis_seconds=5.519995
+audio_submit_wall_seconds=44.291787 guest_free=432431088
+ahi_playback=0 bytes=172032
+playback_seconds=3.913239
+ahi_closed=pass
+spoken_workspace_removed=1
+capture_attempt=4 guest_free=433707072
+ahi_capture_rate=16000 start=0
+vad_endpoint=78.305411 vad_hangover_seconds=0.150098 sample=29760
+ahi_stop=0 interrupted=0 blocks=93 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+samples=27840 frames=174 feature_bytes=55680 frontend_us=5005
+guest_free_before=429140304 guest_free_with_features=428222800
+guest_free_before=427439184
+setup_wall_seconds=2.709998 guest_free_loaded=331525200
+inference_wall_seconds=0.225002
+native_transcript=homem o nome onde eu moro
+feature_frames=174 allocated_score_frames=42 valid_score_frames=42 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=427347024
+stt_wall_seconds=4.459944 guest_free=433256256
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+meu nome é helena e mal em recife<|im_end|>
+<|im_start|>assistant
+Olá Helena! É um prazer conhecer você. Como posso ajudar você hoje?<|im_end|>
+<|im_start|>user
+homem o nome onde eu moro<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=433463104
+generation_submitted
+reply=Olá Helena! Você mora em Recife, no estado de Pernambuco, Brasil. Como posso te ajudar hoje?
+history_turns=1
+generated_tokens=29 request_wall_seconds=39.954999
+binding=RAM:voice-0000000042a74e20/reply-1.in tokens=29
+binding=RAM:voice-0000000042a74e20/reply-2.in tokens=137
+binding=RAM:voice-0000000042a74e20/reply-3.in tokens=63
+sentences=3 unknown_codepoints=0
+phonemize_seconds=0.410045
+guest_free_before=429420128
+setup_wall_seconds=4.654954 guest_free_loaded=355516000
+pcm=RAM:voice-0000000042a74e20/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.169987 rtf=0.2218 guest_free_after_run=355477680
+pcm=RAM:voice-0000000042a74e20/audio tokens=137 scale=1.00 samples=64000 inference_wall_seconds=0.625003 rtf=0.2153 guest_free_after_run=355345584
+pcm=RAM:voice-0000000042a74e20/audio tokens=63 scale=1.00 samples=29184 inference_wall_seconds=0.290009 rtf=0.2191 guest_free_after_run=355285168
+piper_session_closed=pass guest_free_released=429193824
+synthesis_seconds=5.764968
+audio_submit_wall_seconds=46.136044 guest_free=431960160
+ahi_playback=0 bytes=220160
+playback_seconds=5.014106
+ahi_closed=pass
+spoken_workspace_removed=1
+history=reset
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1065563552

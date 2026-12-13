@@ -166,7 +166,8 @@ def voice_dialogue(image, stage, out, cache):
     guest = make_guest(image, out)
     language_stage = stage.parent / f"language{LLAMA_VARIANT}"
     shutil.copy2(language_stage / "Libs/inference.library", guest / "Libs")
-    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
     shutil.copy2(fixture(cache, "smollm"), guest)
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 320\n")
@@ -189,7 +190,8 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, a
     guest = make_guest(image, out)
     profile = "dialogue" if spoken else "language"
     shutil.copy2(stage.parent / f"{profile}{LLAMA_VARIANT}" / "Libs/inference.library", guest / "Libs")
-    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
     print(f"Dialogue model: {DIALOGUE_MODEL}", flush=True)
@@ -239,7 +241,8 @@ def stage_ahi(guest):
         print(f"{destination} SHA-256: {digest}", flush=True)
 
 
-def spoken_run(guest, stage, out, cache, commands, *, live):
+def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
+    feed = live if feed is None else feed
     if not os.environ.get("AROS_TEST_KERNEL"):
         raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     stage_ahi(guest)
@@ -278,7 +281,7 @@ def spoken_run(guest, stage, out, cache, commands, *, live):
         recorder = subprocess.Popen(["parec", "--device", f"{sink}.monitor", "--raw",
                                      "--format=s16le", "--rate=22050", "--channels=1"], stdout=recording)
         try:
-            if live:
+            if live and feed:
                 with ThreadPoolExecutor(max_workers=1) as executor:
                     active = executor.submit(boot, guest, out, commands, timeout=650, xvfb=True, extra_env=env)
                     for number in (1, 2):
@@ -302,7 +305,7 @@ def spoken_run(guest, stage, out, cache, commands, *, live):
                 recorder.wait(timeout=5)
     if not live:
         run(python, ROOT / "tests/voice/spoken_monitor.py", out)
-    else:
+    elif feed:
         run(python, ROOT / "tests/voice/dialogue_monitor.py", out)
 
 
@@ -335,10 +338,31 @@ def validate_live_dialogue(trace, *, automatic=False):
     print("live_infrastructure=pass")
 
 
+def worker_control(image, stage, out, cache):
+    """Stop the voice worker in every stage, reset, release and restart it."""
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
+    if DIALOGUE_MODEL not in DIALOGUE_MODELS:
+        raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
+    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
+    # The control client starts PROGDIR:voice-worker, so it lives beside it in C:.
+    compile_client(image, stage.parent / "language", ROOT / "tests/voice/worker_control.c",
+                   guest / "C/worker-control", "-I", ROOT / "apps", ROOT / "apps/voice-client.c")
+    # spoken_run stages the first recorded utterance as SYS:stt-fail.pcm.
+    commands = ["C:worker-control SYS:stt-fail.pcm >SYS:control.log"]
+    spoken_run(guest, stage, out, cache, commands, live=True, feed=False)
+    print((guest / "control.log").read_text(), end="", flush=True)
+    require_log(guest / "control.log", "WORKER CONTROL PASS")
+
 def dialogue_stop(image, stage, out, cache):
     guest = make_guest(image, out)
     shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
-    shutil.copy2(stage / "C/voice-dialogue", guest / "C")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
     shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 1024\n")
@@ -651,7 +675,7 @@ CHECKS = {"core": core, "language": language, "language-admission": language_adm
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
           "automatic-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True, automatic=True),
-          "dialogue-stop": dialogue_stop,
+          "dialogue-stop": dialogue_stop, "worker-control": worker_control,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -663,7 +687,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

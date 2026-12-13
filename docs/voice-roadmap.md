@@ -104,6 +104,9 @@ after the measured turn latency of 73 to 89 seconds:
    Priorities, in order: a predictable lifecycle, controlled interruption
    of every operation, consistent sessions and KV caches after stop or
    reset, release of all resources, and restart after stop or failure.
+   Done on 2026-12-12 for the hosted spoken profile: `C:voice-worker`,
+   with stop qualified in all six stages, reset, release and restart.
+   [Worker](../AI_context/research/2026-12-12-voice-worker.md)
 3. Run a physical microphone smoke test with per-stage latency before
    building the GUI.
 4. Build the Zune client on the worker: explicit start action, visible

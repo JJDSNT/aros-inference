@@ -92,8 +92,9 @@ int main(int argc, char **argv)
         status = argc == 3 ? replay(argv[2], &capture)
                           : ahi_pcm_run(VOICE_VAD_RATE, 12, 0, consume, &capture);
     WebRtcVad_Free(capture.vad);
+    /* 6: stopped by Ctrl-C, reported by the AHI input with a clean stop. */
     if (status)
-        return 20;
+        return status == 6 ? 6 : 20;
     puts("capture_closed=pass");
     if (!capture.complete) {
         puts("capture=no_utterance");
