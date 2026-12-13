@@ -21,6 +21,9 @@ model was loaded; the cause is open. The PR #2620 driver binary from
 earlier evidence is gone; the merged driver from the 37ec9a91d0 image
 was used. Next: the physical microphone smoke test.
 [Worker](research/2026-12-12-voice-worker.md)
+ISSUE-0026 registers, for later evaluation, a more granular build cache
+invalidation: an edit to `build_support/driver.py` rebuilt every stage,
+including ONNX Runtime. [Build caches](issues/ISSUE-0026.md)
 ADR 0002 records the owner's direction: execution infrastructure for any
 model, backend and resource level; ModelHub as an optional sibling; and
 descriptive metadata, resource estimates, admission conditions and observed statistics
