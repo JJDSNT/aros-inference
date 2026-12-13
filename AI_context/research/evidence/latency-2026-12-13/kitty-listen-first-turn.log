@@ -1,0 +1,66 @@
+error_log=RAM:KITTY.log
+guest_free_before_load=2115554304 largest=1313406576
+model_load_status=0
+session_open_status=0
+guest_free_before=2115554304 guest_free_loaded=839200128 startup_wall_seconds=2.484999
+state=Ready
+capture_attempt=1 guest_free=839198720
+state=Listening
+vad_endpoint=50.075012 vad_hangover_seconds=0.000000 sample=38080
+speech_end=50.075012
+capture_closed=pass
+state=Transcribing
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4998
+guest_free_before=834620192 guest_free_with_features=833645344
+guest_free_before=832898656
+setup_wall_seconds=2.565001 guest_free_loaded=735379488
+inference_wall_seconds=0.275005
+native_transcript=meu nome Ã© helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=831027072
+stt_wall_seconds=4.169998 guest_free=836936624
+heard=meu nome Ã© helena e mal em recife
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+meu nome Ã© helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=837207744
+generation_submitted
+
+reply=OlÃ¡ Helena! Como posso ajudar vocÃª hoje em Recife?
+history_turns=0
+generated_tokens=15 request_wall_seconds=9.055017
+reply=OlÃ¡ Helena! Como posso ajudar vocÃª hoje em Recife?
+shown=Olá Helena! Como posso ajudar você hoje em Recife?
+state=Preparing speech
+binding=RAM:voice-0000000041694c80/reply-1.in tokens=29
+binding=RAM:voice-0000000041694c80/reply-2.in tokens=95
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.474989
+state=Preparing speech
+guest_free_before=830718720
+setup_wall_seconds=5.274981 guest_free_loaded=756876864
+pcm=RAM:voice-0000000041694c80/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.200010 rtf=0.2610 guest_free_after_run=756838256
+pcm=RAM:voice-0000000041694c80/audio tokens=95 scale=1.00 samples=43008 inference_wall_seconds=0.489986 rtf=0.2512 guest_free_after_run=756748448
+piper_session_closed=pass guest_free_released=830587488
+synthesis_seconds=5.989985
+envelope=136 windows of 20 ms, peak 39
+audio_submit_wall_seconds=15.531826 guest_free=833353200
+state=Speaking
+ahi_playback=0 bytes=119808
+playback_seconds=2.728207
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=speech_end command=-0.005 capture_closed=0.000 features_done=1.005 transcribed=4.165 llm_submitted=4.185 llm_first_token=10.780 llm_done=13.225 phonemize_start=13.230 synthesis_start=13.705 synthesis_done=19.695 audio_submitted=19.702 playback_done=22.430
+display_frames=62
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (1 turns)

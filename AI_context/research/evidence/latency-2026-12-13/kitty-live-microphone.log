@@ -1,0 +1,468 @@
+guest_free_before_load=2118789280 largest=1580930960
+model_load_status=0
+session_open_status=0
+guest_free_before=2118789280 guest_free_loaded=842405408 startup_wall_seconds=4.069996
+state=Ready
+capture_attempt=1 guest_free=842244160
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=51.465109 vad_hangover_seconds=0.164869 sample=75200
+ahi_stop=0 interrupted=0 blocks=236 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=75200 frames=470 feature_bytes=150400 frontend_us=9998
+guest_free_before=837399168 guest_free_with_features=836092544
+guest_free_before=835421408
+setup_wall_seconds=2.614997 guest_free_loaded=737901952
+inference_wall_seconds=0.489994
+native_transcript=entÃ£o lÃ¡ boa noite
+feature_frames=470 allocated_score_frames=116 valid_score_frames=116 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=833364944
+stt_wall_seconds=4.664921 guest_free=839274240
+heard=entÃ£o lÃ¡ boa noite
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+entÃ£o lÃ¡ boa noite<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=839830064
+generation_submitted
+
+reply=Boa noite!
+history_turns=0
+generated_tokens=5 request_wall_seconds=6.365003
+reply=Boa noite!
+shown=Boa noite!
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=29
+sentences=1 unknown_codepoints=0
+phonemize_seconds=0.394985
+state=Preparing speech
+guest_free_before=833344928
+setup_wall_seconds=4.385005 guest_free_loaded=759573872
+pcm=RAM:voice-0000000041c48620/audio tokens=29 scale=1.00 samples=17408 inference_wall_seconds=0.165005 rtf=0.2090 guest_free_after_run=759535248
+piper_session_closed=pass guest_free_released=833304656
+synthesis_seconds=4.580007
+envelope=40 windows of 20 ms, peak 32
+state=Speakingaudio_submit_wall_seconds=11.350311 guest_free=836070688
+
+ahi_playback=0 bytes=34816
+playback_seconds=0.814710
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=18
+state=Ready
+turn_done=0
+capture_attempt=2 guest_free=837192912
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=81.360086 vad_hangover_seconds=0.139721 sample=71040
+ahi_stop=0 interrupted=0 blocks=223 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=71040 frames=444 feature_bytes=142080 frontend_us=9998
+guest_free_before=832535584 guest_free_with_features=831265824
+guest_free_before=830732080
+setup_wall_seconds=2.485001 guest_free_loaded=734953888
+inference_wall_seconds=0.469998
+native_transcript=vocÃª tÃ¡ me ouvindo bem
+feature_frames=444 allocated_score_frames=109 valid_score_frames=109 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=830497792
+stt_wall_seconds=4.454999 guest_free=836407024
+heard=vocÃª tÃ¡ me ouvindo bem
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+entÃ£o lÃ¡ boa noite<|im_end|>
+<|im_start|>assistant
+Boa noite!<|im_end|>
+<|im_start|>user
+vocÃª tÃ¡ me ouvindo bem<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=836931136
+generation_submitted
+
+reply=Sim, estou ouvindo bem. Como posso ajudar vocÃª hoje?
+history_turns=1
+generated_tokens=17 request_wall_seconds=5.080017
+reply=Sim, estou ouvindo bem. Como posso ajudar vocÃª hoje?
+shown=Sim, estou ouvindo bem. Como posso ajudar você hoje?
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=61
+binding=RAM:voice-0000000041c48620/reply-2.in tokens=67
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.384966
+state=Preparing speech
+guest_free_before=832891072
+setup_wall_seconds=4.429997 guest_free_loaded=759120016
+pcm=RAM:voice-0000000041c48620/audio tokens=61 scale=1.00 samples=28672 inference_wall_seconds=0.274999 rtf=0.2115 guest_free_after_run=759055664
+pcm=RAM:voice-0000000041c48620/audio tokens=67 scale=1.00 samples=34304 inference_wall_seconds=0.335001 rtf=0.2153 guest_free_after_run=758987648
+piper_session_closed=pass guest_free_released=832757040
+synthesis_seconds=5.065001
+envelope=143 windows of 20 ms, peak 42
+audio_submit_wall_seconds=10.545125 guest_free=835521184
+state=Speaking
+ahi_playback=0 bytes=125952
+playback_seconds=2.869903
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=66
+state=Ready
+turn_done=0
+capture_attempt=3 guest_free=836730048
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=114.520441 vad_hangover_seconds=0.155340 sample=101760
+ahi_stop=0 interrupted=0 blocks=318 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=101760 frames=636 feature_bytes=203520 frontend_us=15001
+guest_free_before=832004864 guest_free_with_features=830460672
+guest_free_before=830119552
+setup_wall_seconds=2.224998 guest_free_loaded=734411280
+inference_wall_seconds=0.624999
+native_transcript=dou a aindas te umas
+feature_frames=636 allocated_score_frames=157 valid_score_frames=157 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=829785808
+stt_wall_seconds=4.499923 guest_free=835695072
+heard=dou a aindas te umas
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+entÃ£o lÃ¡ boa noite<|im_end|>
+<|im_start|>assistant
+Boa noite!<|im_end|>
+<|im_start|>user
+vocÃª tÃ¡ me ouvindo bem<|im_end|>
+<|im_start|>assistant
+Sim, estou ouvindo bem. Como posso ajudar vocÃª hoje?<|im_end|>
+<|im_start|>user
+dou a aindas te umas<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=836468016
+generation_submitted
+
+reply=Desculpe, mas nÃ£o posso reproduzir ou enviar mensagens privadas.
+history_turns=2
+generated_tokens=18 request_wall_seconds=7.099974
+reply=Desculpe, mas nÃ£o posso reproduzir ou enviar mensagens privadas.
+shown=Desculpe, mas não posso reproduzir ou enviar mensagens privadas.
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=165
+sentences=1 unknown_codepoints=0
+phonemize_seconds=0.419992
+state=Preparing speech
+guest_free_before=832425312
+setup_wall_seconds=4.424996 guest_free_loaded=758654080
+pcm=RAM:voice-0000000041c48620/audio tokens=165 scale=1.00 samples=80384 inference_wall_seconds=0.740001 rtf=0.2030 guest_free_after_run=758482656
+piper_session_closed=pass guest_free_released=832252048
+synthesis_seconds=5.195001
+envelope=183 windows of 20 ms, peak 42
+audio_submit_wall_seconds=12.724973 guest_free=835016144
+state=Speaking
+ahi_playback=0 bytes=160768
+playback_seconds=3.670033
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=85
+state=Ready
+turn_done=0
+capture_attempt=4 guest_free=836266832
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=142.360021 vad_hangover_seconds=0.144833 sample=72320
+ahi_stop=0 interrupted=0 blocks=226 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=72320 frames=452 feature_bytes=144640 frontend_us=10000
+guest_free_before=831612048 guest_free_with_features=830313616
+guest_free_before=829788112
+setup_wall_seconds=2.349995 guest_free_loaded=733870800
+inference_wall_seconds=0.464994
+native_transcript=como Ã© seu nome
+feature_frames=452 allocated_score_frames=111 valid_score_frames=111 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=829550384
+stt_wall_seconds=4.355000 guest_free=835459648
+heard=como Ã© seu nome
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+entÃ£o lÃ¡ boa noite<|im_end|>
+<|im_start|>assistant
+Boa noite!<|im_end|>
+<|im_start|>user
+vocÃª tÃ¡ me ouvindo bem<|im_end|>
+<|im_start|>assistant
+Sim, estou ouvindo bem. Como posso ajudar vocÃª hoje?<|im_end|>
+<|im_start|>user
+dou a aindas te umas<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso reproduzir ou enviar mensagens privadas.<|im_end|>
+<|im_start|>user
+como Ã© seu nome<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=836007808
+generation_submitted
+
+reply=Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.
+history_turns=3
+generated_tokens=15 request_wall_seconds=6.064969
+reply=Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.
+shown=Meu nome é assistente, não tenho um nome pessoal.
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=121
+sentences=1 unknown_codepoints=0
+phonemize_seconds=0.420005
+state=Preparing speech
+guest_free_before=831966416
+setup_wall_seconds=4.650003 guest_free_loaded=758195072
+pcm=RAM:voice-0000000041c48620/audio tokens=121 scale=1.00 samples=55552 inference_wall_seconds=0.544985 rtf=0.2163 guest_free_after_run=758088448
+piper_session_closed=pass guest_free_released=831857840
+synthesis_seconds=5.214986
+envelope=126 windows of 20 ms, peak 32
+audio_submit_wall_seconds=11.719966 guest_free=834621792
+state=Speaking
+ahi_playback=0 bytes=111104
+playback_seconds=2.550313
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=58
+state=Ready
+turn_done=0
+capture_attempt=5 guest_free=835746752
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=215.890052 vad_hangover_seconds=0.164746 sample=152320
+ahi_stop=0 interrupted=0 blocks=476 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=152320 frames=952 feature_bytes=304640 frontend_us=24998
+guest_free_before=830914752 guest_free_with_features=828887232
+guest_free_before=828906544
+setup_wall_seconds=2.094998 guest_free_loaded=733058864
+inference_wall_seconds=0.849997
+native_transcript=olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars
+feature_frames=952 allocated_score_frames=236 valid_score_frames=236 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=828403408
+stt_wall_seconds=4.749984 guest_free=834312608
+heard=olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+vocÃª tÃ¡ me ouvindo bem<|im_end|>
+<|im_start|>assistant
+Sim, estou ouvindo bem. Como posso ajudar vocÃª hoje?<|im_end|>
+<|im_start|>user
+dou a aindas te umas<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso reproduzir ou enviar mensagens privadas.<|im_end|>
+<|im_start|>user
+como Ã© seu nome<|im_end|>
+<|im_start|>assistant
+Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.<|im_end|>
+<|im_start|>user
+olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=835478704
+generation_submitted
+
+reply=Desculpe, mas nÃ£o posso enviar mensagens privadas para grupos ou pessoas especÃ­ficas. Sugiro que vocÃª entre em contato diretamente com o time
+history_turns=3
+generated_tokens=32 request_wall_seconds=16.914993
+reply=Desculpe, mas nÃ£o posso enviar mensagens privadas para grupos ou pessoas especÃ­ficas. Sugiro que vocÃª entre em contato diretamente com o time
+shown=Desculpe, mas não posso enviar mensagens privadas para grupos ou pessoas específicas. Sugiro que você entre em contato diretamente com o time
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=213
+binding=RAM:voice-0000000041c48620/reply-2.in tokens=145
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.404977
+state=Preparing speech
+guest_free_before=831421888
+setup_wall_seconds=4.525008 guest_free_loaded=757650688
+pcm=RAM:voice-0000000041c48620/audio tokens=213 scale=1.00 samples=100864 inference_wall_seconds=0.989997 rtf=0.2164 guest_free_after_run=757441968
+pcm=RAM:voice-0000000041c48620/audio tokens=145 scale=1.00 samples=59648 inference_wall_seconds=0.604998 rtf=0.2236 guest_free_after_run=757317712
+piper_session_closed=pass guest_free_released=831087104
+synthesis_seconds=6.145002
+envelope=364 windows of 20 ms, peak 42
+state=Speakingaudio_submit_wall_seconds=23.484991 guest_free=833853168
+
+ahi_playback=0 bytes=321024
+playback_seconds=7.310366
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=169
+state=Ready
+turn_done=0
+capture_attempt=6 guest_free=835245520
+state=Listening
+ahi_capture_rate=16000 start=0
+vad_endpoint=262.470060 vad_hangover_seconds=0.159935 sample=107840
+ahi_stop=0 interrupted=0 blocks=337 dropped=0 invalid=0 after_stop=0
+capture_closed=pass
+state=Transcribing
+samples=107840 frames=674 feature_bytes=215680 frontend_us=24992
+guest_free_before=830521104 guest_free_with_features=828931856
+guest_free_before=828615312
+setup_wall_seconds=2.309998 guest_free_loaded=732558848
+inference_wall_seconds=0.674998
+native_transcript=nÃ£o eu nÃ£o quero que vocÃª mande mensagem Ã© sÃ³ pra dar um olÃ¡ eu tÃ´ gravando um vÃ­deo de vocÃª funcionando
+feature_frames=674 allocated_score_frames=167 valid_score_frames=167 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=828247616
+stt_wall_seconds=4.679856 guest_free=834156848
+heard=nÃ£o eu nÃ£o quero que vocÃª mande mensagem Ã© sÃ³ pra dar um olÃ¡ eu tÃ´ gravando um vÃ­deo de vocÃª funcionando
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+dou a aindas te umas<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso reproduzir ou enviar mensagens privadas.<|im_end|>
+<|im_start|>user
+como Ã© seu nome<|im_end|>
+<|im_start|>assistant
+Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.<|im_end|>
+<|im_start|>user
+olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso enviar mensagens privadas para grupos ou pessoas especÃ­ficas. Sugiro que vocÃª entre em contato diretamente com o time<|im_end|>
+<|im_start|>user
+nÃ£o eu nÃ£o quero que vocÃª mande mensagem Ã© sÃ³ pra dar um olÃ¡ eu tÃ´ gravando um vÃ­deo de vocÃª funcionando<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=834983952
+generation_submitted
+
+reply=Entendido, aqui estÃ¡ um "olÃ¡" para vocÃª. Espero que o vÃ­deo seja interessante!
+history_turns=3
+generated_tokens=23 request_wall_seconds=19.134973
+reply=Entendido, aqui estÃ¡ um "olÃ¡" para vocÃª. Espero que o vÃ­deo seja interessante!
+shown=Entendido, aqui está um "olá" para você. Espero que o vídeo seja interessante!
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=101
+binding=RAM:voice-0000000041c48620/reply-2.in tokens=93
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.394995
+state=Preparing speech
+guest_free_before=830924144
+setup_wall_seconds=4.644972 guest_free_loaded=757152784
+pcm=RAM:voice-0000000041c48620/audio tokens=101 scale=1.00 samples=49152 inference_wall_seconds=0.490000 rtf=0.2198 guest_free_after_run=757046160
+pcm=RAM:voice-0000000041c48620/audio tokens=93 scale=1.00 samples=43008 inference_wall_seconds=0.429998 rtf=0.2205 guest_free_after_run=756956496
+piper_session_closed=pass guest_free_released=830725888
+synthesis_seconds=5.595001
+envelope=209 windows of 20 ms, peak 37
+state=Speakingaudio_submit_wall_seconds=25.156149 guest_free=833491856
+
+ahi_playback=0 bytes=184320
+playback_seconds=4.183866
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=96
+state=Ready
+turn_done=0
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+como Ã© seu nome<|im_end|>
+<|im_start|>assistant
+Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.<|im_end|>
+<|im_start|>user
+olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso enviar mensagens privadas para grupos ou pessoas especÃ­ficas. Sugiro que vocÃª entre em contato diretamente com o time<|im_end|>
+<|im_start|>user
+nÃ£o eu nÃ£o quero que vocÃª mande mensagem Ã© sÃ³ pra dar um olÃ¡ eu tÃ´ gravando um vÃ­deo de vocÃª funcionando<|im_end|>
+<|im_start|>assistant
+Entendido, aqui estÃ¡ um "olÃ¡" para vocÃª. Espero que o vÃ­deo seja interessante!<|im_end|>
+<|im_start|>user
+que horas sao?<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=834366912
+state=Thinkinggeneration_submitted
+
+reply=Desculpe, como assistente virtual, nÃ£o tenho a capacidade de fornecer informaÃ§Ãµes sobre a hora atual.
+history_turns=3
+generated_tokens=24 request_wall_seconds=16.544984
+reply=Desculpe, como assistente virtual, nÃ£o tenho a capacidade de fornecer informaÃ§Ãµes sobre a hora atual.
+shown=Desculpe, como assistente virtual, não tenho a capacidade de fornecer informações sobre a hora atual.
+state=Preparing speech
+phonemize_seconds=0.509987
+synthesis_seconds=0.000000
+spoken_workspace_removed=1
+state=Turn failed
+turn_done=5
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+como Ã© seu nome<|im_end|>
+<|im_start|>assistant
+Meu nome Ã© assistente, nÃ£o tenho um nome pessoal.<|im_end|>
+<|im_start|>user
+olÃ¡ Ã© boa noite poderia mandar um o olÃ¡ pra turma do slack do time de desenvolvimento ars<|im_end|>
+<|im_start|>assistant
+Desculpe, mas nÃ£o posso enviar mensagens privadas para grupos ou pessoas especÃ­ficas. Sugiro que vocÃª entre em contato diretamente com o time<|im_end|>
+<|im_start|>user
+nÃ£o eu nÃ£o quero que vocÃª mande mensagem Ã© sÃ³ pra dar um olÃ¡ eu tÃ´ gravando um vÃ­deo de vocÃª funcionando<|im_end|>
+<|im_start|>assistant
+Entendido, aqui estÃ¡ um "olÃ¡" para vocÃª. Espero que o vÃ­deo seja interessante!<|im_end|>
+<|im_start|>user
+oi<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=834068704
+state=Thinkinggeneration_submitted
+
+reply=OlÃ¡! Como posso ajudar vocÃª hoje?
+history_turns=3
+generated_tokens=11 request_wall_seconds=2.569981
+reply=OlÃ¡! Como posso ajudar vocÃª hoje?
+shown=Olá! Como posso ajudar você hoje?
+state=Preparing speech
+binding=RAM:voice-0000000041c48620/reply-1.in tokens=13
+binding=RAM:voice-0000000041c48620/reply-2.in tokens=67
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.374959
+state=Preparing speech
+guest_free_before=830033584
+setup_wall_seconds=4.290005 guest_free_loaded=756262656
+pcm=RAM:voice-0000000041c48620/audio tokens=13 scale=1.00 samples=11264 inference_wall_seconds=0.100008 rtf=0.1958 guest_free_after_run=756234416
+pcm=RAM:voice-0000000041c48620/audio tokens=67 scale=1.00 samples=34304 inference_wall_seconds=0.309997 rtf=0.1993 guest_free_after_run=756166400
+piper_session_closed=pass guest_free_released=829935808
+synthesis_seconds=4.739999
+envelope=104 windows of 20 ms, peak 43
+audio_submit_wall_seconds=7.730012 guest_free=832699824
+state=Speaking
+ahi_playback=-2 bytes=69678
+playback_seconds=1.585005
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=37
+state=Stopped
+turn_done=4
+state=Stopped

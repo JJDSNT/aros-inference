@@ -1,0 +1,153 @@
+error_log=RAM:KITTY.log
+guest_free_before_load=2118678928 largest=1580822880
+model_load_status=0
+session_open_status=0
+guest_free_before=2118678928 guest_free_loaded=842306880 startup_wall_seconds=3.244993
+state=Ready
+generation_submitted
+state=Thinking
+reply=Eu sou um assistente virtual desenvolvido em PortuguÃªs.
+history_turns=0
+generated_tokens=14 request_wall_seconds=6.089961
+reply=Eu sou um assistente virtual desenvolvido em PortuguÃªs.
+shown=Eu sou um assistente virtual desenvolvido em Português.
+state=Preparing speech
+binding=RAM:voice-000000004275cc80/reply-1.in tokens=141
+sentences=1 unknown_codepoints=0
+state=Preparing speech
+guest_free_before=835751184
+setup_wall_seconds=4.780021 guest_free_loaded=760308064
+pcm=RAM:voice-000000004275cc80/audio tokens=141 scale=1.00 samples=59392 inference_wall_seconds=0.600003 rtf=0.2228 guest_free_after_run=760179776
+piper_session_closed=pass guest_free_released=834367296
+envelope=135 windows of 20 ms, peak 32
+audio_submit_wall_seconds=11.965161 guest_free=836865680
+state=Speaking
+ahi_playback=0 bytes=118784
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.010 llm_first_token=3.945 llm_done=6.090 phonemize_start=6.095 synthesis_start=6.505 synthesis_done=11.915 audio_submitted=11.965 playback_done=14.670
+display_frames=61
+state=Ready
+turn_done=0
+generation_submitted
+state=Thinking
+reply=A capital do Brasil Ã© BrasÃ­lia.
+history_turns=1
+generated_tokens=8 request_wall_seconds=4.509938
+reply=A capital do Brasil Ã© BrasÃ­lia.
+shown=A capital do Brasil é Brasília.
+state=Preparing speech
+binding=RAM:voice-000000004275cc80/reply-1.in tokens=75
+sentences=1 unknown_codepoints=0
+state=Preparing speech
+guest_free_before=834115248
+setup_wall_seconds=4.635003 guest_free_loaded=759856480
+pcm=RAM:voice-000000004275cc80/audio tokens=75 scale=1.00 samples=45056 inference_wall_seconds=0.439996 rtf=0.2153 guest_free_after_run=759758176
+piper_session_closed=pass guest_free_released=834014544
+envelope=103 windows of 20 ms, peak 38
+state=Speakingaudio_submit_wall_seconds=10.031254 guest_free=836780896
+
+ahi_playback=0 bytes=90112
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.020 llm_first_token=3.400 llm_done=4.510 phonemize_start=4.520 synthesis_start=4.925 synthesis_done=10.025 audio_submitted=10.031 playback_done=12.105
+display_frames=48
+state=Ready
+turn_done=0
+generation_submitted
+state=Thinking
+reply=A capital do Brasil, BrasÃ­lia, tem aproximadamente 200.000 habitantes.
+history_turns=2
+generated_tokens=22 request_wall_seconds=6.450003
+reply=A capital do Brasil, BrasÃ­lia, tem aproximadamente 200.000 habitantes.
+shown=A capital do Brasil, Brasília, tem aproximadamente 200.000 habitantes.
+state=Preparing speech
+binding=RAM:voice-000000004275cc80/reply-1.in tokens=189
+sentences=1 unknown_codepoints=0
+state=Preparing speech
+guest_free_before=833929920
+setup_wall_seconds=4.780001 guest_free_loaded=759670848
+pcm=RAM:voice-000000004275cc80/audio tokens=189 scale=1.00 samples=94976 inference_wall_seconds=1.005003 rtf=0.2333 guest_free_after_run=759468912
+piper_session_closed=pass guest_free_released=833725280
+envelope=216 windows of 20 ms, peak 36
+state=Speakingaudio_submit_wall_seconds=12.681056 guest_free=836491632
+
+ahi_playback=0 bytes=189952
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.045 llm_first_token=2.950 llm_done=6.450 phonemize_start=6.465 synthesis_start=6.865 synthesis_done=12.675 audio_submitted=12.681 playback_done=17.005
+display_frames=100
+state=Ready
+turn_done=0
+capture_attempt=1 guest_free=837775216
+state=Listening
+vad_endpoint=60.690085 vad_hangover_seconds=0.000000 sample=38080
+speech_end=60.690085
+capture_closed=pass
+state=Transcribing
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4971
+guest_free_before=833196528 guest_free_with_features=832221680
+guest_free_before=831475024
+setup_wall_seconds=2.169986 guest_free_loaded=735070576
+inference_wall_seconds=0.225000
+native_transcript=meu nome Ã© helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=831066752
+stt_wall_seconds=3.599990 guest_free=836975968
+heard=meu nome Ã© helena e mal em recife
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+VocÃª Ã© o assistente. A mensagem do usuÃ¡rio Ã© uma transcriÃ§Ã£o. Responda diretamente em portuguÃªs brasileiro. NÃ£o repita a pergunta. Na dÃºvida, peÃ§a uma confirmaÃ§Ã£o breve.<|im_end|>
+<|im_start|>user
+OlÃ¡, quem Ã© vocÃª?<|im_end|>
+<|im_start|>assistant
+Eu sou um assistente virtual desenvolvido em PortuguÃªs.<|im_end|>
+<|im_start|>user
+Qual Ã© a capital do Brasil?<|im_end|>
+<|im_start|>assistant
+A capital do Brasil Ã© BrasÃ­lia.<|im_end|>
+<|im_start|>user
+E quantos habitantes ela tem?<|im_end|>
+<|im_start|>assistant
+A capital do Brasil, BrasÃ­lia, tem aproximadamente 200.000 habitantes.<|im_end|>
+<|im_start|>user
+meu nome Ã© helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=837247136
+generation_submitted
+
+reply=OlÃ¡ Helena! Como posso ajudar vocÃª hoje?
+history_turns=3
+generated_tokens=12 request_wall_seconds=15.914970
+reply=OlÃ¡ Helena! Como posso ajudar vocÃª hoje?
+shown=Olá Helena! Como posso ajudar você hoje?
+state=Preparing speech
+binding=RAM:voice-000000004275cc80/reply-1.in tokens=29
+binding=RAM:voice-000000004275cc80/reply-2.in tokens=67
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.399994
+state=Preparing speech
+guest_free_before=833191936
+setup_wall_seconds=4.614973 guest_free_loaded=759142064
+pcm=RAM:voice-000000004275cc80/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.175002 rtf=0.2284 guest_free_after_run=759103440
+pcm=RAM:voice-000000004275cc80/audio tokens=67 scale=1.00 samples=34304 inference_wall_seconds=0.339988 rtf=0.2185 guest_free_after_run=759035424
+piper_session_closed=pass guest_free_released=833083360
+synthesis_seconds=5.159997
+envelope=117 windows of 20 ms, peak 43
+audio_submit_wall_seconds=21.494998 guest_free=835847232
+state=Speaking
+ahi_playback=0 bytes=102400
+playback_seconds=2.345029
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=speech_end command=-0.005 capture_closed=0.005 features_done=0.910 transcribed=3.605 llm_submitted=3.630 llm_first_token=17.780 llm_done=19.530 phonemize_start=19.545 synthesis_start=19.945 synthesis_done=25.105 audio_submitted=25.110 playback_done=27.455
+display_frames=54
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (4 turns)

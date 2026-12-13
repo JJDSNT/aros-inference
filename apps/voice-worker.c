@@ -46,6 +46,39 @@ static double wall_seconds(void)
     return now.tv_sec + now.tv_nsec * 1e-9;
 }
 
+/* Latency marks of the current turn, on the monotonic clock shared with the
+ * helpers. The reference is the end of speech for a spoken turn (the last
+ * block the VAD classified as speech) and the command's arrival for a typed
+ * one. Each turn ends with one summary line, relative to the reference;
+ * tests/voice/latency_report.py tabulates them. */
+enum { mark_limit = 24 };
+static struct { const char *name; double at; } marks[mark_limit];
+static unsigned mark_count;
+static double speech_end;
+
+static void mark(const char *name)
+{
+    if (mark_count < mark_limit) {
+        marks[mark_count].name = name;
+        marks[mark_count].at = wall_seconds();
+        ++mark_count;
+    }
+}
+
+static void latency_summary(void)
+{
+    if (!mark_count)
+        return;
+    double reference = speech_end > 0 ? speech_end : marks[0].at;
+    printf("latency reference=%s", speech_end > 0 ? "speech_end" : "command");
+    for (unsigned i = 0; i < mark_count; ++i)
+        printf(" %s=%.3f", marks[i].name, marks[i].at - reference);
+    putchar('\n');
+    fflush(stdout);
+    mark_count = 0;
+    speech_end = 0;
+}
+
 /* A stop is pending when Ctrl-C arrived or a stop or quit command waits in
  * the control port. Helpers may consume Ctrl-C, so the port decides. */
 static int stopping(void)
@@ -156,6 +189,7 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
         return status;
     puts("generation_submitted");
     fflush(stdout);
+    mark("llm_submitted");
 
     ULONG length = 0, sequence = 0, final_sequence = 0;
     int terminal = 0, valid = 1, canceled = 0;
@@ -175,6 +209,8 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
                 valid = 0;
                 InfCancel(context, &id);
             } else if (valid) {
+                if (!length)
+                    mark("llm_first_token");
                 memcpy(reply + length, piece, partial.bytes);
                 length += partial.bytes;
             }
@@ -199,6 +235,7 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
             (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
             stop_requested = 1;
     }
+    mark("llm_done");
     if (InfAckCompletion(context, &id) != INF_OK || InfReleaseRequest(context, &id) != INF_OK)
         return INF_EXECUTION_FAILED;
     *tokens = sequence;
@@ -266,6 +303,7 @@ static int speak(const char *reply, double turn_start, int trace)
         ok = fclose(file) == 0 && ok;
     }
     double stage_start = wall_seconds();
+    mark("phonemize_start");
     if (ok && !stopping()) {
         enter(VOICE_PHONEMIZING);
         snprintf(arguments, sizeof(arguments), "SYS:Voice SYS:Voice/faber.map %s/text %s/reply",
@@ -275,6 +313,7 @@ static int speak(const char *reply, double turn_start, int trace)
     if (trace)
         printf("phonemize_seconds=%.6f\n", wall_seconds() - stage_start);
     stage_start = wall_seconds();
+    mark("synthesis_start");
     if (ok && !stopping()) {
         enter(VOICE_SYNTHESIZING);
         snprintf(arguments, sizeof(arguments), "SYS:Voice/faber.ort --join-shared %s/reply %s/audio",
@@ -283,6 +322,7 @@ static int speak(const char *reply, double turn_start, int trace)
     }
     if (trace)
         printf("synthesis_seconds=%.6f\n", wall_seconds() - stage_start);
+    mark("synthesis_done");
     snprintf(path, sizeof(path), "%s/audio", dir);
     static int16_t pcm[22050 * 20];
     size_t bytes = 0;
@@ -334,6 +374,7 @@ static int speak(const char *reply, double turn_start, int trace)
                 double submitted = wall_seconds();
                 if (!stopping()) {
                     enter(VOICE_PLAYING);
+                    mark("audio_submitted");
                     SendIO(io);
                     printf("audio_submit_wall_seconds=%.6f guest_free=%lu\n",
                            submitted - turn_start, (unsigned long)AvailMem(MEMF_ANY));
@@ -348,6 +389,7 @@ static int speak(const char *reply, double turn_start, int trace)
                         }
                     }
                     LONG status = WaitIO(io);
+                    mark("playback_done");
                     printf("ahi_playback=%ld bytes=%lu\n", (long)status,
                            (unsigned long)request->ahir_Std.io_Actual);
                     fflush(stdout);
@@ -398,7 +440,25 @@ static int listen(char *line, const char *replay, const char *model)
     fflush(stdout);
     enter(VOICE_CAPTURING);
     snprintf(arguments, sizeof(arguments), "%s/input %s", dir, replay);
-    LONG capture = stopping() ? 6 : run_helper("C:dialogue-capture", arguments, BNULL);
+    snprintf(path, sizeof(path), "%s/capture", dir);
+    BPTR capture_log = Open((CONST_STRPTR)path, MODE_NEWFILE);
+    LONG capture = stopping() || !capture_log ? 6 : run_helper("C:dialogue-capture", arguments, capture_log);
+    if (capture_log)
+        Close(capture_log);
+    mark("capture_closed");
+    FILE *capture_rows = fopen(path, "r");
+    if (capture_rows) {
+        char row[160];
+        double endpoint, hangover;
+        while (fgets(row, sizeof(row), capture_rows)) {
+            fputs(row, stdout);
+            if (sscanf(row, "vad_endpoint=%lf vad_hangover_seconds=%lf", &endpoint, &hangover) == 2) {
+                speech_end = endpoint - hangover;
+                printf("speech_end=%.6f\n", speech_end);
+            }
+        }
+        fclose(capture_rows);
+    }
     if (capture == 6 || stopping()) {
         result = 2;
     } else if (capture == 5) {
@@ -409,6 +469,7 @@ static int listen(char *line, const char *replay, const char *model)
         enter(VOICE_TRANSCRIBING);
         snprintf(arguments, sizeof(arguments), "%s/input %s/features", dir, dir);
         LONG status = run_helper("C:stt-fbank", arguments, BNULL);
+        mark("features_done");
         if (!status && !stopping()) {
             snprintf(path, sizeof(path), "%s/stt", dir);
             BPTR output = Open((CONST_STRPTR)path, MODE_NEWFILE);
@@ -418,6 +479,7 @@ static int listen(char *line, const char *replay, const char *model)
                          "%s %s/features %s/scores SYS:Voice/tokens.txt --shared", model, dir, dir);
                 status = run_helper("C:jvscribe-library", arguments, output);
                 Close(output);
+                mark("transcribed");
             }
         }
         snprintf(path, sizeof(path), "%s/stt", dir);
@@ -449,7 +511,7 @@ static int listen(char *line, const char *replay, const char *model)
     }
     if (result == 1)
         emit(VOICE_HEARD, 0, 0, line);
-    const char *files[] = {"input", "features", "scores", "stt"};
+    const char *files[] = {"input", "features", "scores", "stt", "capture"};
     for (unsigned i = 0; i < sizeof(files) / sizeof(*files); ++i) {
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
         remove(path);
@@ -558,9 +620,13 @@ static void serve(struct InfContext *context, struct InfSession *session, int re
             if (stopping()) {
                 command->result = VOICE_COMMAND_DROPPED;
             } else {
+                mark_count = 0;
+                speech_end = 0;
+                mark("command");
                 LONG result = ready ? turn(context, session, command) : VOICE_TURN_FAILED;
                 if (stopping())
                     result = VOICE_TURN_STOPPED;
+                latency_summary();
                 emit(VOICE_TURN_DONE, result, 0, NULL);
             }
             break;

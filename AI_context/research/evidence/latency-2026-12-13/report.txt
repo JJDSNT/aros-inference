@@ -1,0 +1,70 @@
+turn 1 (command)
+  first_token      3.935
+  generation       2.145
+  to_phonemize     0.005
+  phonemize        0.410
+  synthesis        5.410
+  to_audio         0.050
+  TO AUDIO        11.965  from command
+  playback         2.705
+  tokens=14
+  helper setup (model load) seconds: [4.780021]
+  helper inference seconds: [0.600003]
+turn 2 (command)
+  first_token      3.380
+  generation       1.110
+  to_phonemize     0.010
+  phonemize        0.405
+  synthesis        5.100
+  to_audio         0.006
+  TO AUDIO        10.031  from command
+  playback         2.074
+  tokens=8
+  helper setup (model load) seconds: [4.635003]
+  helper inference seconds: [0.439996]
+turn 3 (command)
+  first_token      2.905
+  generation       3.500
+  to_phonemize     0.015
+  phonemize        0.400
+  synthesis        5.810
+  to_audio         0.006
+  TO AUDIO        12.681  from command
+  playback         4.324
+  tokens=22
+  helper setup (model load) seconds: [4.780001]
+  helper inference seconds: [1.005003]
+turn 4 (speech_end)
+  vad_hangover     0.000  (after speech end, inside capture)
+  capture_close    0.005
+  features         0.905
+  stt              2.695
+  to_llm           0.025
+  first_token     14.150
+  generation       1.750
+  to_phonemize     0.015
+  phonemize        0.400
+  synthesis        5.160
+  to_audio         0.005
+  TO AUDIO        25.110  from speech_end
+  playback         2.345
+  tokens=12
+  helper setup (model load) seconds: [2.169986, 4.614973]
+  helper inference seconds: [0.225, 0.175002, 0.339988]
+turn 5 (speech_end)
+  vad_hangover     0.000  (after speech end, inside capture)
+  capture_close    0.000
+  features         1.005
+  stt              3.160
+  to_llm           0.020
+  first_token      6.595
+  generation       2.445
+  to_phonemize     0.005
+  phonemize        0.475
+  synthesis        5.990
+  to_audio         0.007
+  TO AUDIO        19.702  from speech_end
+  playback         2.728
+  tokens=15
+  helper setup (model load) seconds: [2.565001, 5.274981]
+  helper inference seconds: [0.275005, 0.20001, 0.489986]
