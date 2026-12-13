@@ -7,6 +7,7 @@ from functools import partial
 import hashlib
 import math
 import os
+import re
 import runpy
 import shutil
 import struct
@@ -354,6 +355,43 @@ def worker_control(image, stage, out, cache):
     print((guest / "control.log").read_text(), end="", flush=True)
     require_log(guest / "control.log", "WORKER CONTROL PASS")
 
+def kitty(image, stage, out, cache):
+    """Run the KITTY Workbench client (aros-kitt) on the voice worker: a typed
+    turn, then a replayed spoken turn, both spoken back and shown."""
+    binary = os.environ.get("KITTY_BINARY")
+    if not binary:
+        raise ValueError("Set KITTY_BINARY to a KITTY built by aros-kitt (make .kitt-build/kitty)")
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage / "C/voice-worker", guest / "C")
+    # KITTY starts PROGDIR:voice-worker, so it lives beside it in C:.
+    shutil.copy2(binary, guest / "C/kitty")
+    print(f"KITTY SHA-256: {hashlib.sha256(Path(binary).read_bytes()).hexdigest()}", flush=True)
+    if DIALOGUE_MODEL not in DIALOGUE_MODELS:
+        raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
+    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
+    commands = ['C:kitty SYS:dialogue.gguf SPEAK SAY="Olá, quem é você?" QUIT >SYS:kitty-text.log',
+                "C:kitty SYS:dialogue.gguf SPEAK LISTEN REPLAY=SYS:stt-fail.pcm QUIT >SYS:kitty-listen.log"]
+    spoken_run(guest, stage, out, cache, commands, live=True, feed=False)
+    for name, heard in (("kitty-text.log", False), ("kitty-listen.log", True)):
+        log = guest / name
+        text = log.read_text(errors="replace") if log.exists() else ""
+        print(f"--- {name}\n{text}", end="", flush=True)
+        markers = ["state=Ready", "reply=", "envelope=", "state=Speaking", "turn_done=0",
+                   "worker_exit=0 expunged=1 commands_back=1", "kitty=pass (1 turns)"]
+        if heard:
+            markers.insert(1, "heard=")
+        for marker in markers:
+            if marker not in text:
+                raise ValueError(f"Missing {marker!r} in {name}")
+        frames = re.search(r"^display_frames=(\d+)$", text, re.MULTILINE)
+        if not frames or int(frames.group(1)) < 10:
+            raise ValueError(f"{name}: the display did not follow the reply")
+    print("KITTY PASS", flush=True)
+
+
 def dialogue_stop(image, stage, out, cache):
     guest = make_guest(image, out)
     shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
@@ -668,7 +706,7 @@ CHECKS = {"core": core, "language": language, "language-admission": language_adm
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
           "automatic-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True, automatic=True),
-          "dialogue-stop": dialogue_stop, "worker-control": worker_control,
+          "dialogue-stop": dialogue_stop, "worker-control": worker_control, "kitty": kitty,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -680,7 +718,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control", "kitty") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

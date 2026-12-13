@@ -37,6 +37,7 @@ help:
 		"make hosted-x86_64-spoken-dialogue  build Qwen, Piper and AHI dialogue tools" \
 		"make check-hosted-x86_64-spoken-dialogue  check generated replies on the AHI monitor" \
 		"make check-hosted-x86_64-worker-control  stop the voice worker in every stage and restart it" \
+		"make check-hosted-x86_64-kitty  KITTY (aros-kitt, KITTY_BINARY) on the voice worker" \
 		"make check-hosted-x86_64-live-dialogue  check two controlled AHI half-duplex turns" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
@@ -102,6 +103,10 @@ check-hosted-x86_64-automatic-dialogue: hosted-x86_64-spoken-dialogue
 .PHONY: check-hosted-x86_64-dialogue-stop
 check-hosted-x86_64-dialogue-stop: hosted-x86_64-spoken-dialogue
 	$(PYTHON) tests/hosted.py dialogue-stop
+
+.PHONY: check-hosted-x86_64-kitty
+check-hosted-x86_64-kitty: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py kitty
 
 .PHONY: check-hosted-x86_64-worker-control
 check-hosted-x86_64-worker-control: hosted-x86_64-spoken-dialogue
