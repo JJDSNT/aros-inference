@@ -33,7 +33,7 @@ profile (storage, reuse and build time to be evaluated). Scheduled as the
 next aros-inference increment, after the conversational one closes.
 [Build system evolution](issues/ISSUE-0026.md)
 ADR 0002 records the owner's direction: execution infrastructure for any
-model, backend and resource level; ModelHub as an optional sibling; and
+model, backend and resource level; Passarela as an optional sibling; and
 descriptive metadata, resource estimates, admission conditions and observed statistics
 kept distinct for a future feasibility query and statistics interface,
 which is not implemented.

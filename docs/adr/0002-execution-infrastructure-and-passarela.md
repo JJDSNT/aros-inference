@@ -1,8 +1,12 @@
-# ADR 0002 — Execution infrastructure, resource knowledge and ModelHub
+# ADR 0002 — Execution infrastructure, resource knowledge and Passarela
 
 Status: accepted as architectural direction by the owner, 2026-12-12.
 It changes neither the current milestone nor the roadmap, and it
 authorizes no new public interface.
+
+Name note, 2026-12-13: the sibling project called ModelHub when this ADR
+was accepted is now Passarela (`passarela.library`, repository
+aros-passarela). The decision is unchanged; this text uses the current name.
 
 ## Direction
 
@@ -27,9 +31,9 @@ and the running system. Qualified scope is documented as evidence, not
 enforced as a ceiling. Reduced-resource regressions stay in the check
 set when capabilities grow.
 
-## Relation to ModelHub
+## Relation to Passarela
 
-[AROS ModelHub](https://github.com/JJDSNT/aros-modelhub) owns what
+[AROS Passarela](https://github.com/JJDSNT/aros-passarela) owns what
 exists and where: discovery, acquisition, verification, storage,
 versions, aliases and configuration of local and remote models.
 inference.library owns whether and how a model runs here and now:
@@ -37,10 +41,10 @@ parsing, compatibility, resource estimates, admission, placement,
 execution, execution transport and data egress.
 
 - Neither depends on the other for basic operation. The library takes a
-  file path or an endpoint and never opens ModelHub. ModelHub reaches
+  file path or an endpoint and never opens Passarela. Passarela reaches
   the library only through an optional adapter that opens it when it is
-  present, ModelHub's MM7.
-- ModelHub hands the library immutable artifact references. Resolving a
+  present, Passarela's MM7.
+- Passarela hands the library immutable artifact references. Resolving a
   model does not imply it can run.
 - Estimates, statistics and evidence are keyed by an identity of what
   runs and how. A single local file has a content digest such as
@@ -50,7 +54,7 @@ execution, execution transport and data egress.
   identity is combined with the backend version, profile and
   configuration. An identity may be incomplete; results then carry less
   certainty rather than none.
-- ModelHub may present the library's answers and keep their history.
+- Passarela may present the library's answers and keep their history.
   The library stays the source and the final authority. Admission at
   load time decides, because free memory and fragmentation change
   between a query and a load.
@@ -69,7 +73,7 @@ distinct in any future interface:
 
 Qualification results, the checks that passed with an artifact, build,
 guest and kernel, are recorded evidence kept in this repository and
-outside the running library. ModelHub may hold them with the other
+outside the running library. Passarela may hold them with the other
 categories, but they are none of the four.
 
 An estimate states what a configuration requires. Admission compares an
@@ -92,7 +96,7 @@ The library does not keep statistics history and does not write files
 for statistics. Basic counters cost no allocation on the request path
 and stay always on. Detailed tracing stays opt-in, as
 `INFERENCE_TRACE_REQUESTS` and `INFERENCE_TEST_ALLOCATIONS` are now.
-ModelHub or the application keeps history and comparisons.
+Passarela or the application keeps history and comparisons.
 
 ## Interfaces kept possible
 
@@ -116,7 +120,7 @@ These are not implemented and not frozen:
   reuse record and admission would follow a configured value.
 
 Requirements and metrics carry their category, resource and units, and
-allow unknown. ModelHub queries these interfaces instead of duplicating
+allow unknown. Passarela queries these interfaces instead of duplicating
 backend knowledge.
 
 ## Baseline
@@ -125,7 +129,7 @@ backend knowledge.
 keeps the first measurements as a performance and resource baseline,
 one row per value with its category, units, artifact, profile and source
 log. Later changes compare against it, so a gain in capability that
-costs efficiency is visible. Future statistics interfaces and ModelHub
+costs efficiency is visible. Future statistics interfaces and Passarela
 can use the same categories and units.
 
 ## Foundations from the llama.cpp backend

@@ -1,6 +1,6 @@
 # Development instructions
 
-Read README, docs/adr/0001-inference-first.md, docs/adr/0002-execution-infrastructure-and-modelhub.md, docs/architecture.md, docs/roadmap.md and AI_context/current_state.md before work. Inference is the production target; compute is research/reference architecture/PoC only. Do not turn generic compute or physical NPU support into mandatory release gates. Reuse existing AROS infrastructure; do not modify upstream or create separate repos without approval.
+Read README, docs/adr/0001-inference-first.md, docs/adr/0002-execution-infrastructure-and-passarela.md, docs/architecture.md, docs/roadmap.md and AI_context/current_state.md before work. Inference is the production target; compute is research/reference architecture/PoC only. Do not turn generic compute or physical NPU support into mandatory release gates. Reuse existing AROS infrastructure; do not modify upstream or create separate repos without approval.
 
 Prefer C for new native components, including SNN/LIF backends. Keep third-party runtimes in their own languages and use Python/NumPy for independent reference experiments.
 

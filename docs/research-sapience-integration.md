@@ -2,7 +2,7 @@
 
 2026-12-12. Non-normative research reference; not a roadmap change, ABI decision, dependency selection or implementation authorization. Evaluate at the relevant existing milestones against current code and evidence.
 
-Evaluate execution-target identity and optional capabilities against existing M milestones. Preserve engine-native scheduling and allocation; distinguish engine adapters from accelerator plugins. Static profiles remain valid. Investigate native module ABI, manifest validation and quiescence before unloading. Evaluate optional buffer loans, device residency, synchronization and explicit copy fallback under existing memory research. Keep model preparation optional and backend-specific; expose compatibility and resource evidence independently of ModelHub. No changes to active voice work.
+Evaluate execution-target identity and optional capabilities against existing M milestones. Preserve engine-native scheduling and allocation; distinguish engine adapters from accelerator plugins. Static profiles remain valid. Investigate native module ABI, manifest validation and quiescence before unloading. Evaluate optional buffer loans, device residency, synchronization and explicit copy fallback under existing memory research. Keep model preparation optional and backend-specific; expose compatibility and resource evidence independently of Passarela. No changes to active voice work.
 
 ## Cross-project references
 

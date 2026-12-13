@@ -171,9 +171,9 @@ Owner refinement; no new milestone and nothing implemented by it. Modern synthes
 - **Reusable voice embeddings** as artifacts with their own identity, digest, origin, consent record and the model family and version they are compatible with; an embedding is rejected, not silently converted, for an incompatible model.
 - **Expressive control** (emotion, intonation, style, rate, pitch) as negotiated optional parameters, reported only when the selected model supports them; unsupported requests fail explicitly or are reported as ignored by policy, never guessed.
 - **Discovery and negotiation** through the capability descriptors of VO2 and the profiles of VO3: which voices, cloning, embeddings and controls a model offers, and the effective selection reported back.
-- **ModelHub** (ADR 0002, MM7) may later manage voice models, predefined voices, embeddings and reference sets as artifacts with versions and rights; the voice layer receives immutable references and decides compatibility and admission, as inference.library does for models.
+- **Passarela** (ADR 0002, MM7) may later manage voice models, predefined voices, embeddings and reference sets as artifacts with versions and rights; the voice layer receives immutable references and decides compatibility and admission, as inference.library does for models.
 
-These enrich the existing contracts and keep them modular: the voice consumer layer owns voice selection and expressive parameters, inference.library runs whatever model renders them, and ModelHub knows what exists.
+These enrich the existing contracts and keep them modular: the voice consumer layer owns voice selection and expressive parameters, inference.library runs whatever model renders them, and Passarela knows what exists.
 
 ### Streaming speech policy (refinement of TB4 and TB5, 2026-12-13)
 

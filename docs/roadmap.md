@@ -106,7 +106,7 @@ cycle more efficient, while keeping builds correct and reproducible. The
 implementation alternatives will be investigated then, for the build
 system as a whole and not only the ONNX Runtime cases observed so far.
 This work has not started, and it does not change the focus on closing
-the conversational delivery. ModelHub remains a separate sibling
+the conversational delivery. Passarela remains a separate sibling
 direction under ADR 0002.
 
 ## Functional delivery strategy
