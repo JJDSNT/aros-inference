@@ -1,0 +1,17 @@
+memory start free_bytes=2134735712 largest_bytes=1598862320
+metadata arch=llama layers=30 embd=576 heads=9 kv_heads=3 vocab=49152 ctx_train=8192 tensor_bytes=103668480 kv_estimate_bytes=5898240 read_s=0.125
+memory metadata free_bytes=2134714656 largest_bytes=1598862320
+llama load_tensors:   CPU_REPACK model buffer size =     7.59 MiB
+llama load_tensors:          CPU model buffer size =    91.27 MiB
+model size_bytes=103668480 params=134515008 load_s=0.636
+memory model_loaded free_bytes=2009053216 largest_bytes=1473346400
+llama llama_context:        CPU  output buffer size =     0.19 MiB
+llama llama_kv_cache:        CPU KV buffer size =     5.62 MiB
+llama llama_context:        CPU compute buffer size =     1.54 MiB
+context create_s=0.014
+memory context_created free_bytes=1951303712 largest_bytes=1419311888
+memory prefilled free_bytes=1951234080 largest_bytes=1419311888
+timing prompt_tokens=120 prefill_s=1.930 prefill_tps=62.18 first_token_s=1.955 decode_tokens=16 decode_s=0.385 decode_tps=41.56
+memory decoded free_bytes=1951234080 largest_bytes=1419311888
+memory released free_bytes=2132076576 largest_bytes=1580358576
+MEMORY PROBE PASS

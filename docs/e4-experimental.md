@@ -11,19 +11,36 @@ The ncnn backend also accepts an explicitly selected
 ## Open, load and submit
 
 Use `OpenLibrary("inference.library", INF_E4_VERSION)` on an E4-enabled
-build. Discover `INF_CAP_GENERATE` and load a bounded single-file GGUF v3
-with `InfLoadModelFile`. The first accepted artifact is the pinned
-SmolLM2-135M-Instruct Q4_K_M. The experimental larger model scope also
-admits `qwen2` GGUF artifacts within 650 million counted parameters and
-640 MiB on disk. For artifacts larger than 112 MiB the loader checks free
-memory against the file size plus 96 MiB before loading. Loading performs serial tensor validation in
-the CPU file path. The implementation allows one loaded language Model and
-two Sessions, subject to free-memory checks. A Session holds a context of
-256 positions and an FP16 KV cache, retaining the shared weights through
-its Model. This is an experimental Llama profile validated on the pinned
-artifact. The pt-BR dialogue check records the specific Qwen artifact
-and guest memory scope. Other artifacts require qualification.
-[Portuguese dialogue](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
+build. Discover `INF_CAP_GENERATE` and load a single-file GGUF v3 with
+`InfLoadModelFile`. The backend supports the `llama` and `qwen2`
+families. Other architectures return `INF_UNSUPPORTED` before loading.
+
+Admission derives memory requirements from the artifact's header before
+any tensor data is read. A model needs its tensor bytes plus loader
+structures that grow with the vocabulary and the weights. A session
+needs its FP16 KV cache, buffers that grow with the vocabulary, and
+graph metadata. Each admission leaves 16 MiB free for the rest of the
+system, and the largest free block must hold the weights that cannot be
+split: all weights in the scalar build, the largest tensor in the AVX2
+build. Insufficient memory returns `INF_NO_MEMORY` before allocation. A
+llama.cpp allocation failure after admission also returns
+`INF_NO_MEMORY` when the free blocks could not hold the weights. There
+is no parameter or file-size limit. Loading performs serial tensor
+validation in the CPU file path. The implementation allows one loaded
+language Model and two Sessions. A Session holds a context of 256
+positions and an FP16 KV cache, retaining the shared weights through its
+Model. [Admission design and evidence](../AI_context/research/2026-12-12-language-admission.md)
+
+Qualified artifacts, builds and minimum tested guests on hosted x86_64:
+
+| Artifact | Scalar | AVX2 | Evidence |
+|---|---|---|---|
+| SmolLM2-135M-Instruct Q4_K_M | E4 integration, 320 MiB | E4 integration, 320 MiB | Golden tokens from the AROS-libm host reference |
+| Qwen2.5-0.5B-Instruct Q4_K_M | pt-BR dialogue, 768 MiB | Admission, 768 MiB; dialogue role check fails | [Dialogue models](../AI_context/research/2026-12-11-ptbr-dialogue-models.md) |
+| Qwen2.5-1.5B-Instruct Q4_K_M | pt-BR dialogue, 2 GiB | pt-BR dialogue, 1,536 MiB | [Comparison](../AI_context/research/2026-12-12-language-admission.md#dialogue-comparison) |
+
+Supported artifacts outside this table pass admission but need their
+own qualification.
 
 Submit length-delimited prompt bytes with `InfSubmitGenerationA`, with
 a prompt cap of 4096 bytes and 128 generated tokens. Tokenized prompt plus
@@ -43,12 +60,11 @@ request layout continues to treat special marker spellings as ordinary
 text. Applications own chat template selection, history serialization
 and separation of user text from template delimiters.
 
-Session opening checks for at least 64 MiB of available system memory
-before allocating a language context. Insufficient memory at this check
-returns `INF_NO_MEMORY`; the live-session count has a separate
-`INF_BUSY` limit. In the tested hosted Workbench profile the second
-session was refused at 256 MiB and succeeded at 320 MiB. Available
-memory depends on the boot profile and other allocations.
+Session opening applies the session admission above. Insufficient
+memory returns `INF_NO_MEMORY`; the live-session count has a separate
+`INF_BUSY` limit. Available memory depends on the boot profile and other
+allocations. The earlier Workbench profile refused a second SmolLM2
+session at 256 MiB under the previous fixed 64 MiB check.
 [Workbench memory evidence](e5-failure-investigation.md#workbench-second-language-session)
 
 ## Drain, cancel and close

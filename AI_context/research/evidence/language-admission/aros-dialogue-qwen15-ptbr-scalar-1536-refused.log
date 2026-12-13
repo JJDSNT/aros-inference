@@ -1,0 +1,7 @@
+Native test evidence: /home/jaime/aros-inference/.inference-build/work/checks/voice-dialogue-ptbr-k_zez5nt
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Dialogue model: qwen15-ptbr
+guest_free_before_load=1595946752 largest=1059571984
+model_load_status=4
+session_open_status=4
+Native check failed: Missing 'dialogue_closed=pass' in /home/jaime/aros-inference/.inference-build/work/checks/voice-dialogue-ptbr-k_zez5nt/guest/dialogue.log

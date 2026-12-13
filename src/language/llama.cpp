@@ -15,6 +15,7 @@ extern "C" {
 #include <proto/exec.h>
 }
 #include "backend.h"
+#include <gguf.h>
 #include <llama.h>
 
 struct InfLanguageSession {
@@ -24,12 +25,24 @@ struct InfLanguageSession {
 
 namespace {
 constexpr unsigned context_length = 256;
-constexpr IPTR MiB = 1024 * 1024;
-constexpr IPTR artifact_limit = 640 * MiB;
-constexpr IPTR additional_load_headroom = 96 * MiB;
-constexpr IPTR model_budget = 136 * MiB;
-constexpr IPTR session_budget = 64 * MiB;
+constexpr unsigned microbatch = 8;
+constexpr uint64_t MiB = 1024 * 1024;
 constexpr unsigned session_limit = 2;
+
+// Memory admission. Requirements derive from the artifact's own metadata,
+// so they scale with the model instead of capping it. The coefficients
+// bound the hosted x86_64 measurements of SmolLM2 135M and Qwen2.5 0.5B
+// and 1.5B with margin (AI_context/research/2026-12-12-language-admission.md).
+// A model needs its tensor bytes plus loader structures that grow with the
+// vocabulary and the tensor data. A session needs its FP16 KV cache, logits
+// and compute buffers that grow with the vocabulary, and graph metadata.
+constexpr uint64_t model_fixed = 8 * MiB;
+constexpr uint64_t model_per_token = 384;
+constexpr uint64_t model_tensor_divisor = 16;
+constexpr uint64_t session_fixed = 56 * MiB;
+constexpr uint64_t session_per_embedding = 16 * 1024;
+// Free memory left to the rest of the system after an admitted allocation.
+constexpr uint64_t system_reserve = 16 * MiB;
 unsigned models, sessions;
 bool runtime_started;
 
@@ -39,7 +52,29 @@ struct ExitHandler {
 };
 ExitHandler *exit_handlers;
 
-LONG validate_file(CONST_STRPTR path, IPTR &bytes)
+struct Metadata {
+    char architecture[16];
+    uint64_t tensor_bytes;
+    uint64_t largest_tensor;
+    uint64_t vocabulary;
+    uint32_t layers, embedding, heads, kv_heads;
+};
+
+// The gguf getters abort on a type mismatch, so check every stored type.
+bool metadata_u32(const gguf_context *gguf, const char *architecture, const char *suffix,
+                  uint32_t &value)
+{
+    char key[96];
+    std::snprintf(key, sizeof(key), "%s.%s", architecture, suffix);
+    const int64_t id = gguf_find_key(gguf, key);
+    if (id < 0 || gguf_get_kv_type(gguf, id) != GGUF_TYPE_UINT32)
+        return false;
+    value = gguf_get_val_u32(gguf, id);
+    return true;
+}
+
+// Read the header only. No tensor data is allocated.
+LONG read_metadata(CONST_STRPTR path, Metadata &metadata)
 {
     const char *name = reinterpret_cast<const char *>(path);
     if (!name || !*name)
@@ -49,14 +84,62 @@ LONG validate_file(CONST_STRPTR path, IPTR &bytes)
         return INF_INVALID;
     unsigned char header[8];
     const unsigned char magic[] = {'G', 'G', 'U', 'F', 3, 0, 0, 0};
-    bool valid = std::fread(header, 1, sizeof(header), file) == sizeof(header) &&
-        std::memcmp(header, magic, sizeof(header)) == 0 && fseeko(file, 0, SEEK_END) == 0;
-    auto size = valid ? ftello(file) : -1;
+    const bool valid = std::fread(header, 1, sizeof(header), file) == sizeof(header) &&
+        std::memcmp(header, magic, sizeof(header)) == 0;
     std::fclose(file);
-    if (size <= 0 || static_cast<uint64_t>(size) > artifact_limit)
+    if (!valid)
         return INF_MALFORMED;
-    bytes = static_cast<IPTR>(size);
-    return INF_OK;
+    gguf_init_params params = {true, nullptr};
+    gguf_context *gguf = gguf_init_from_file(name, params);
+    if (!gguf)
+        return INF_MALFORMED;
+    LONG status = INF_MALFORMED;
+    const int64_t architecture = gguf_find_key(gguf, "general.architecture");
+    const int64_t tokens = gguf_find_key(gguf, "tokenizer.ggml.tokens");
+    if (architecture >= 0 && gguf_get_kv_type(gguf, architecture) == GGUF_TYPE_STRING &&
+        tokens >= 0 && gguf_get_kv_type(gguf, tokens) == GGUF_TYPE_ARRAY) {
+        const char *value = gguf_get_val_str(gguf, architecture);
+        std::snprintf(metadata.architecture, sizeof(metadata.architecture), "%s", value);
+        metadata.vocabulary = gguf_get_arr_n(gguf, tokens);
+        metadata.tensor_bytes = 0;
+        metadata.largest_tensor = 0;
+        for (int64_t i = 0; i < gguf_get_n_tensors(gguf); ++i) {
+            const uint64_t size = gguf_get_tensor_size(gguf, i);
+            metadata.tensor_bytes += size;
+            if (size > metadata.largest_tensor)
+                metadata.largest_tensor = size;
+        }
+        if (metadata_u32(gguf, value, "block_count", metadata.layers) &&
+            metadata_u32(gguf, value, "embedding_length", metadata.embedding) &&
+            metadata_u32(gguf, value, "attention.head_count", metadata.heads) &&
+            metadata.heads && metadata.layers && metadata.vocabulary && metadata.tensor_bytes) {
+            if (!metadata_u32(gguf, value, "attention.head_count_kv", metadata.kv_heads))
+                metadata.kv_heads = metadata.heads;
+            status = INF_OK;
+        }
+    }
+    gguf_free(gguf);
+    return status;
+}
+
+uint64_t model_requirement(const Metadata &m)
+{
+    return m.tensor_bytes + model_fixed + model_per_token * m.vocabulary +
+           m.tensor_bytes / model_tensor_divisor;
+}
+
+uint64_t session_requirement(uint64_t layers, uint64_t embedding, uint64_t heads,
+                             uint64_t kv_heads, uint64_t vocabulary)
+{
+    const uint64_t kv = uint64_t(context_length) * layers * 2 * (embedding / heads) * kv_heads * 2;
+    const uint64_t logits = vocabulary * sizeof(float) * (microbatch + 1);
+    return kv + logits + session_fixed + session_per_embedding * embedding;
+}
+
+bool admit(uint64_t required, uint64_t contiguous)
+{
+    return AvailMem(MEMF_ANY) >= required + system_reserve &&
+           AvailMem(MEMF_ANY | MEMF_LARGEST) >= contiguous;
 }
 }
 
@@ -116,14 +199,26 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
     if (!vector_support())
         return INF_UNSUPPORTED;
 #endif
-    IPTR bytes = 0;
-    LONG status = validate_file(path, bytes);
+    Metadata metadata = {};
+    LONG status = read_metadata(path, metadata);
     if (status != INF_OK)
         return status;
+    // Qualified families. Other llama.cpp architectures need their own
+    // tokenizer, template and generation checks before admission.
+    if (std::strcmp(metadata.architecture, "llama") && std::strcmp(metadata.architecture, "qwen2"))
+        return INF_UNSUPPORTED;
     if (models)
         return INF_BUSY;
-    const IPTR minimum = bytes > 112 * MiB ? bytes + additional_load_headroom : model_budget;
-    if (AvailMem(0) < minimum)
+    // llama.cpp allocates one buffer per buffer type. Without SIMD repacking
+    // every weight lands in the single CPU buffer. The AVX2 build moves the
+    // repackable weights to a second buffer whose share depends on tensor
+    // types, so only the largest tensor is a certain contiguous need.
+#ifdef INFERENCE_LLAMA_AVX2
+    const uint64_t contiguous = metadata.largest_tensor;
+#else
+    const uint64_t contiguous = metadata.tensor_bytes;
+#endif
+    if (!admit(model_requirement(metadata), contiguous))
         return INF_NO_MEMORY;
     if (!runtime_started) {
         llama_backend_init();
@@ -136,20 +231,11 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
     params.check_tensors = true;
     const char *paths[] = {reinterpret_cast<const char *>(path)};
     auto *result = llama_model_load_from_splits(paths, 1, params);
-    if (!result)
-        return INF_MALFORMED;
-    char architecture[16] = {};
-    if (llama_model_meta_val_str(result, "general.architecture", architecture,
-                                 sizeof(architecture)) < 0) {
-        llama_model_free(result);
-        return INF_UNSUPPORTED;
-    }
-    const uint64_t parameters = llama_model_n_params(result);
-    const bool supported = (!std::strcmp(architecture, "llama") && parameters <= 140000000) ||
-                           (!std::strcmp(architecture, "qwen2") && parameters <= 650000000);
-    if (!supported) {
-        llama_model_free(result);
-        return INF_UNSUPPORTED;
+    if (!result) {
+        // A failed buffer allocation also returns no model. When the free
+        // blocks could not hold the tensors in one piece, report memory.
+        return AvailMem(MEMF_ANY | MEMF_LARGEST) < metadata.tensor_bytes ? INF_NO_MEMORY
+                                                                          : INF_MALFORMED;
     }
     *model = result;
     ++models;
@@ -168,18 +254,21 @@ extern "C" LONG inf_llama_create_session(void *model, InfLanguageSession **sessi
 {
     if (sessions >= session_limit)
         return INF_BUSY;
-    if (AvailMem(0) < session_budget)
+    auto *loaded = static_cast<llama_model *>(model);
+    const uint64_t required = session_requirement(
+        llama_model_n_layer(loaded), llama_model_n_embd(loaded), llama_model_n_head(loaded),
+        llama_model_n_head_kv(loaded), llama_vocab_n_tokens(llama_model_get_vocab(loaded)));
+    if (!admit(required, 0))
         return INF_NO_MEMORY;
     auto params = llama_context_default_params();
     params.n_ctx = context_length;
     params.n_batch = 64;
-    params.n_ubatch = 8;
+    params.n_ubatch = microbatch;
     params.n_seq_max = 1;
     params.n_threads = 1;
     params.n_threads_batch = 1;
     params.type_k = GGML_TYPE_F16;
     params.type_v = GGML_TYPE_F16;
-    auto *loaded = static_cast<llama_model *>(model);
     std::unique_ptr<InfLanguageSession> result(new (std::nothrow) InfLanguageSession{});
     if (!result)
         return INF_NO_MEMORY;

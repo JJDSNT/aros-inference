@@ -1,0 +1,54 @@
+== e4-model.gguf
+memory start rss_bytes=4677632 peak_bytes=4677632
+metadata arch=llama layers=30 embd=576 heads=9 kv_heads=3 vocab=49152 ctx_train=8192 tensor_bytes=103668480 kv_estimate_bytes=5898240 read_s=0.012
+memory metadata rss_bytes=5390336 peak_bytes=10141696
+llama load_tensors:   CPU_REPACK model buffer size =     7.59 MiB
+llama load_tensors:          CPU model buffer size =    91.27 MiB
+model size_bytes=103668480 params=134515008 load_s=0.229
+memory model_loaded rss_bytes=130576384 peak_bytes=132272128
+llama llama_context:        CPU  output buffer size =     0.19 MiB
+llama llama_kv_cache:        CPU KV buffer size =     5.62 MiB
+llama llama_context:        CPU compute buffer size =     1.54 MiB
+context create_s=0.008
+memory context_created rss_bytes=137080832 peak_bytes=137080832
+memory prefilled rss_bytes=137736192 peak_bytes=137736192
+timing prompt_tokens=120 prefill_s=2.008 prefill_tps=59.76 first_token_s=2.032 decode_tokens=16 decode_s=0.380 decode_tps=42.08
+memory decoded rss_bytes=137736192 peak_bytes=137736192
+memory released rss_bytes=25919488 peak_bytes=137252864
+MEMORY PROBE PASS
+== 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+memory start rss_bytes=4743168 peak_bytes=4743168
+metadata arch=qwen2 layers=24 embd=896 heads=14 kv_heads=2 vocab=151936 ctx_train=32768 tensor_bytes=485452288 kv_estimate_bytes=3145728 read_s=0.038
+memory metadata rss_bytes=6737920 peak_bytes=22155264
+llama load_tensors:   CPU_REPACK model buffer size =    28.05 MiB
+llama load_tensors:          CPU model buffer size =   434.91 MiB
+model size_bytes=485452288 params=630167424 load_s=1.009
+memory model_loaded rss_bytes=546840576 peak_bytes=548589568
+llama llama_context:        CPU  output buffer size =     0.58 MiB
+llama llama_kv_cache:        CPU KV buffer size =     3.00 MiB
+llama llama_context:        CPU compute buffer size =     4.69 MiB
+context create_s=0.003
+memory context_created rss_bytes=546967552 peak_bytes=548589568
+memory prefilled rss_bytes=548085760 peak_bytes=548589568
+timing prompt_tokens=120 prefill_s=5.671 prefill_tps=21.16 first_token_s=5.741 decode_tokens=16 decode_s=1.114 decode_tps=14.37
+memory decoded rss_bytes=548085760 peak_bytes=548589568
+memory released rss_bytes=55877632 peak_bytes=548589568
+MEMORY PROBE PASS
+== 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+memory start rss_bytes=4788224 peak_bytes=4788224
+metadata arch=qwen2 layers=28 embd=1536 heads=12 kv_heads=2 vocab=151936 ctx_train=32768 tensor_bytes=1111370240 kv_estimate_bytes=7340032 read_s=0.039
+memory metadata rss_bytes=6725632 peak_bytes=22163456
+llama load_tensors:   CPU_REPACK model buffer size =   596.53 MiB
+llama load_tensors:          CPU model buffer size =   463.35 MiB
+model size_bytes=1111370240 params=1777088000 load_s=2.064
+memory model_loaded rss_bytes=1171718144 peak_bytes=1172754432
+llama llama_context:        CPU  output buffer size =     0.58 MiB
+llama llama_kv_cache:        CPU KV buffer size =     7.00 MiB
+llama llama_context:        CPU compute buffer size =     4.68 MiB
+context create_s=0.010
+memory context_created rss_bytes=1177812992 peak_bytes=1177812992
+memory prefilled rss_bytes=1179148288 peak_bytes=1179148288
+timing prompt_tokens=120 prefill_s=9.658 prefill_tps=12.43 first_token_s=9.797 decode_tokens=16 decode_s=2.247 decode_tps=7.12
+memory decoded rss_bytes=1179148288 peak_bytes=1179148288
+memory released rss_bytes=61689856 peak_bytes=1178648576
+MEMORY PROBE PASS
