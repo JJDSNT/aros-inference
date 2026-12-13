@@ -2,7 +2,9 @@
 
 Status: registered for future evaluation by the owner, 2026-12-13;
 diagnosis and alternatives added the same day at the owner's request.
-Not scheduled and not to be implemented now. It changes neither the
+Scheduled by the owner (2026-12-13) as the next aros-inference increment,
+after the current conversational increment closes; not to be started
+before then. It changes neither the
 roadmap nor the current build, and it does not block the voice worker
 qualification or the conversational increment, which keep priority.
 

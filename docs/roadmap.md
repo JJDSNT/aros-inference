@@ -95,6 +95,20 @@ measurements and a concrete contract need. The remaining E6 modalities stay paus
 
 The owner authorized the [VO0–VO13 voice roadmap](voice-roadmap.md) under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). Voice starts alongside Pestinha with replay and native speech exploration. Other E6 modalities and deferred MCP work remain paused.
 
+## Next increment: build system evolution
+
+Recorded by the owner on 2026-12-13. When the current conversational
+increment (full-duplex KITTY with a Portuguese wake phrase) closes, the
+next aros-inference increment is dedicated to evolving the build system,
+continuing [ISSUE-0026](../AI_context/issues/ISSUE-0026.md). The aim is
+to cut unnecessary rebuilds and make the development and qualification
+cycle more efficient, while keeping builds correct and reproducible. The
+implementation alternatives will be investigated then, for the build
+system as a whole and not only the ONNX Runtime cases observed so far.
+This work has not started, and it does not change the focus on closing
+the conversational delivery. ModelHub remains a separate sibling
+direction under ADR 0002.
+
 ## Functional delivery strategy
 
 The complete inference roadmap remains the governing scope. Functional delivery roadmaps progressively implement and qualify its capabilities through concrete, valuable AROS applications; they do not replace or narrow the overall roadmap. Specialized sub-roadmaps organize complex dependencies. Map each delivery to the parent capabilities and retain reusable results and outstanding scope.

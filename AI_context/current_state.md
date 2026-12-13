@@ -29,7 +29,8 @@ component must not invalidate backends whose effective inputs are
 unchanged. Diagnosed causes: orchestration files in every profile key,
 and one ONNX Runtime tree alternating between operator profiles.
 Alternatives: keys from declared inputs, and ORT trees per operator
-profile (storage, reuse and build time to be evaluated). Not scheduled.
+profile (storage, reuse and build time to be evaluated). Scheduled as the
+next aros-inference increment, after the conversational one closes.
 [Build system evolution](issues/ISSUE-0026.md)
 ADR 0002 records the owner's direction: execution infrastructure for any
 model, backend and resource level; ModelHub as an optional sibling; and
