@@ -50,8 +50,12 @@ enum VoiceEventType {
     VOICE_TURN_DONE,  /* status: a VoiceTurnResult */
     VOICE_STOPPED,    /* generation: the new generation */
     VOICE_RESET_DONE, /* generation: the new generation */
-    VOICE_EXIT        /* status: 0 when every handle was released; stage: 1 when the library
+    VOICE_EXIT,       /* status: 0 when every handle was released; stage: 1 when the library
                          was expunged, 0 when another opener defers it */
+    VOICE_HEARD,      /* text: the transcript of a listen turn, before generation */
+    VOICE_ENVELOPE    /* text: unsigned bytes, the reply's playback envelope, sent before the
+                         PLAYING state; status: number of bytes; stage: window in ms. Each byte
+                         is the mean absolute amplitude of one window, 255 = full scale. */
 };
 
 enum VoiceStage {

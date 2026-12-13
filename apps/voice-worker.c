@@ -71,7 +71,8 @@ static void collect_events(void)
         pool[free_events++] = (struct VoiceEvent *)message;
 }
 
-static void emit(ULONG type, LONG status, ULONG stage, const char *text)
+/* Emit an event whose text is a byte payload of the given length. */
+static void emit_bytes(ULONG type, LONG status, ULONG stage, const char *data, size_t length)
 {
     fflush(stdout);
     collect_events();
@@ -85,10 +86,21 @@ static void emit(ULONG type, LONG status, ULONG stage, const char *text)
     event->status = status;
     event->stage = stage;
     event->control = control;
-    event->text[0] = 0;
-    if (text)
-        snprintf(event->text, sizeof(event->text), "%s", text);
+    if (length > sizeof(event->text))
+        length = sizeof(event->text);
+    memcpy(event->text, data, length);
+    if (length < sizeof(event->text))
+        event->text[length] = 0;
     PutMsg(events, &event->message);
+}
+
+static void emit(ULONG type, LONG status, ULONG stage, const char *text)
+{
+    if (!text)
+        text = "";
+    size_t length = strlen(text);
+    /* Text longer than the event is truncated; emit_bytes adds the terminator. */
+    emit_bytes(type, status, stage, text, length < VOICE_TEXT ? length : VOICE_TEXT - 1);
 }
 
 static void enter(ULONG stage)
@@ -285,6 +297,25 @@ static int speak(const char *reply, double turn_start, int trace)
         }
     }
     if (ok && !stopping()) {
+        /* The playback envelope, for a client that shows the voice: mean
+           absolute amplitude per 20 ms window. The buffer holds at most
+           20 s, which fits the event text. */
+        enum { WINDOW = 22050 / 50 };
+        size_t samples = bytes / 2, windows = (samples + WINDOW - 1) / WINDOW;
+        char levels[VOICE_TEXT];
+        if (windows > sizeof(levels))
+            windows = sizeof(levels);
+        for (size_t w = 0; w < windows; ++w) {
+            size_t first = w * WINDOW, last = first + WINDOW < samples ? first + WINDOW : samples;
+            unsigned long sum = 0;
+            for (size_t s = first; s < last; ++s)
+                sum += (unsigned long)(pcm[s] < 0 ? -(long)pcm[s] : pcm[s]);
+            unsigned long mean = last > first ? sum / (last - first) : 0;
+            levels[w] = (char)(unsigned char)(mean * 255 / 32768);
+        }
+        emit_bytes(VOICE_ENVELOPE, (LONG)windows, 1000 / 50, levels, windows);
+    }
+    if (ok && !stopping()) {
         struct MsgPort *port = CreateMsgPort();
         struct AHIRequest *request = port ?
             (struct AHIRequest *)CreateIORequest(port, sizeof(*request)) : NULL;
@@ -416,6 +447,8 @@ static int listen(char *line, const char *replay, const char *model)
         else if (!result)
             puts("turn=stt_rejected");
     }
+    if (result == 1)
+        emit(VOICE_HEARD, 0, 0, line);
     const char *files[] = {"input", "features", "scores", "stt"};
     for (unsigned i = 0; i < sizeof(files) / sizeof(*files); ++i) {
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
