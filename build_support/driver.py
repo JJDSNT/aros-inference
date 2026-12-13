@@ -38,7 +38,11 @@ def fingerprint(paths, values=()):
 
 def validate_pair(path):
     pair = path.resolve(strict=True)
-    manifest = pair / "qualification/artifacts.sha256"
+    # A pair qualified for images and later for applications keeps the
+    # application manifest apart from the image evidence.
+    manifest = pair / "qualification/applications.sha256"
+    if not manifest.is_file():
+        manifest = pair / "qualification/artifacts.sha256"
     hashes = {}
     for line in manifest.read_text().splitlines():
         expected, filename = line.split(maxsplit=1)
@@ -46,7 +50,10 @@ def validate_pair(path):
         if not item.is_relative_to(pair) or digest(item) != expected:
             raise ValueError(f"Unqualified SDK artifact: {filename}")
         hashes[item] = expected
-    for filename in ("gcc/bin/x86_64-aros-gcc", "gcc/bin/x86_64-aros-g++",
+    # Separate GCC and binutils prefixes, or the single crosstools prefix that
+    # an AROS image build installs.
+    tools = "gcc/bin" if (pair / "gcc/bin").is_dir() else "crosstools"
+    for filename in (f"{tools}/x86_64-aros-gcc", f"{tools}/x86_64-aros-g++",
                      "guest/Developer/lib/libpthread.a", "guest/boot/linux/AROSBootstrap"):
         if (pair / filename).resolve() not in hashes:
             raise ValueError(f"Missing qualification for {filename}")
