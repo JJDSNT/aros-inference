@@ -51,6 +51,15 @@ follow. The Workbench client is planned as
 the seed of KITTY in the sibling `aros-kitt` project.
 [Findings and revised order](research/2026-12-12-dialogue-latency.md)
 
+KITTY v0 (aros-kitt `k3-kitty`) runs in AROS as a Zune client of the
+voice worker: `make check-hosted-x86_64-kitty` with `KITTY_BINARY`,
+AVX2 and `qwen15-ptbr` passes a typed and a replayed spoken turn
+(2026-12-13). The worker now sends `VOICE_HEARD` and a 20 ms playback
+envelope (`VOICE_ENVELOPE`); KITTY converts UTF-8 to the system charset.
+llama.cpp logs only errors unless `SetEnv InferenceLlamaLog debug`.
+The scalar 0.5B profile in a 1 GiB guest is admitted but fails to load:
+[admission margin finding](research/2026-12-12-language-admission.md).
+
 The next Workbench assistant increment is a nonblocking start, stop
 and reset channel. Native tests qualified generation cancellation
 without a stale reply and AHI playback abort with cleanup. A stop

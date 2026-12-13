@@ -386,6 +386,15 @@ def kitty(image, stage, out, cache):
         for marker in markers:
             if marker not in text:
                 raise ValueError(f"Missing {marker!r} in {name}")
+        # KITTY shows the worker's UTF-8 in the system charset (ISO-8859-1 here).
+        raw = log.read_bytes()
+        reply = re.search(rb"^reply=(.*)$", raw, re.MULTILINE)
+        shown = re.search(rb"^shown=(.*)$", raw, re.MULTILINE)
+        if not reply or not shown:
+            raise ValueError(f"{name}: missing reply or shown line")
+        expected = reply.group(1).decode("utf-8").encode("latin-1", "replace")
+        if shown.group(1) != expected:
+            raise ValueError(f"{name}: shown {shown.group(1)!r}, expected {expected!r}")
         frames = re.search(r"^display_frames=(\d+)$", text, re.MULTILINE)
         if not frames or int(frames.group(1)) < 10:
             raise ValueError(f"{name}: the display did not follow the reply")
