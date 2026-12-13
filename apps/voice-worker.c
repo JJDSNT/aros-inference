@@ -1096,8 +1096,9 @@ static LONG capture_utterance(const char *path, const char *replay)
         capture.armed = 0;
     } else {
         memset(&capture, 0, sizeof(capture));
-        struct VoiceAudioCommand command = {.type = VOICE_AUDIO_LISTEN, .value = (LONG)listen_wait,
-                                            .flags = full_duplex ? VOICE_AUDIO_THROUGH : 0};
+        /* A new listen: nothing of a reply plays or is pending, so it is not
+           THROUGH one (only arm_listen's listen runs through a reply). */
+        struct VoiceAudioCommand command = {.type = VOICE_AUDIO_LISTEN, .value = (LONG)listen_wait};
         snprintf(command.path, sizeof(command.path), "%s", path);
         snprintf(command.replay, sizeof(command.replay), "%s", replay);
         if (!voice_audio_command(&audio, &command))

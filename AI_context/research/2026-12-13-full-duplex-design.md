@@ -196,3 +196,56 @@ Diagnosis notes:
   `voice-audio.c` changes (ISSUE-0026). Diagnostic iterations used a
   targeted relink into a separate stage; the evidence above comes from
   the official build.
+
+## Owner session on the headset (step D, first attempt, 2026-12-13)
+
+Interactive session with `tests/voice/kitty_session.py` (KITTY on the
+WSLg desktop, real Windows route, full duplex, echo guard off, Qwen2.5
+1.5B pt-BR AVX2). The session log stays local: it holds transcripts of
+the owner's speech.
+
+Owner verdict: functional but poor; both the algorithm and the
+responsiveness need substantial work. The increment is not qualified by
+this session.
+
+Worked:
+- Capture and recognition of the owner's speech, after the fixes below;
+  context across turns.
+- Barge-in while KITTY speaks, twice: stopped about 0.8–1.0 s into the
+  reply; history kept the heard part ("Não, sou…", "Sim, eu posso…").
+- No self-interruption on the headset: KITTY's own voice reaches the
+  microphone at RMS 300–640, below the barge-in level.
+
+Poor:
+- Responsiveness: 15–25 s from the end of the owner's speech to the first
+  audio, almost all of it the language model's first token (the 1.5B model
+  reprocesses the history every turn). Reusing the processed conversation
+  state between turns is the main candidate.
+- Speech said over KITTY arrived short and quiet (RMS peaks 1700–2700
+  against 20,000+ for the owner's normal speech) and the STT rejected it
+  twice. Not yet diagnosed.
+- "Hey assistant" was hard to say for a Portuguese speaker; the detector
+  reached 0.98 in one window but requires two. The pt-BR "Ei, KITTY!"
+  model replaces it.
+- The model's replies: one short line, self-identification as another
+  assistant, an unprompted refusal in English.
+
+Fixed during the session in voice-audio (configurable; executed on the
+owner's route; the official build and full regression are still pending):
+- Capture ring raised from 16 blocks (0.32 s) to 256 (5.12 s): the RDP
+  route delivers the microphone in bursts, and the ring dropped 2.7 s of
+  one utterance.
+- `VoiceMinSpeech` (default 0.2 s): shorter sounds are noise and the
+  listen goes on; the onset, and therefore an interruption, counts only
+  then. `VoiceEndSilence` (default 0.6 s) replaces the 160 ms end that
+  cut real speech at the first pause.
+- `VoiceSpeechLevel` (RMS, default 400, 0 disables): faint sounds the VAD
+  accepted (breath, rustle, RMS about 200) no longer start utterances.
+- Worker: a new Talk listen is no longer a THROUGH listen (in full duplex
+  it was treated as a pending reply and ignored speech).
+- `VoiceInterruptEarly` (default off): speech while a reply is still
+  generated, before any audio, no longer interrupts it. With an open
+  microphone and a long generation, stray sounds cancelled every reply
+  before it started. This departs from the approved design (merging an
+  interruption before audio with the previous turn), which stays
+  available with the setting on; it is the owner's decision.

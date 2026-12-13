@@ -31,6 +31,7 @@ parser.add_argument("--wake-dir", type=Path, default=hosted.WAKE_DIR,
                     help="directory with hey.ifg (or --wake-model)")
 parser.add_argument("--wake-model", type=Path, help="an IFG1 wake model with its .json descriptor beside it")
 parser.add_argument("--minutes", type=float, default=30)
+parser.add_argument("--no-handsfree", action="store_true", help="start with the Talk button only")
 args = parser.parse_args()
 
 binary = os.environ.get("KITTY_BINARY")
@@ -77,7 +78,7 @@ def interactive_boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False
                     'playback.pcm { type pulse device "RDPSink" } }\nctl.!default { type pulse }\n')
     env = dict(os.environ, ALSA_CONFIG_PATH=str(alsa))
     session = [f"SetEnv VoiceDuplex {args.duplex}", f"SetEnv VoiceEchoGuard {args.echo_guard}",
-               "C:kitty SYS:dialogue.gguf SPEAK HANDSFREE >SYS:kitty.log"]
+               f"C:kitty SYS:dialogue.gguf SPEAK{'' if args.no_handsfree else ' HANDSFREE'} >SYS:kitty.log"]
     subprocess.run([sys.executable, hosted.ROOT / "tests/e3/run_hosted.py", "--timeout", str(args.minutes * 60),
                     guest, out / log, "FailAt 21", f"Stack {stack}", *session], env=env, check=False)
 

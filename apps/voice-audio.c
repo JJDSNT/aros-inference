@@ -30,7 +30,9 @@
 
 struct Library *AHIBase;
 
-enum { ring_slots = 16, event_pool = 24, max_utterance = 12 * VOICE_AUDIO_RATE,
+/* 256 capture blocks (5.12 s): a remote audio route such as WSLg/RDP can
+   deliver the microphone in bursts after short stalls. */
+enum { ring_slots = 256, event_pool = 24, max_utterance = 12 * VOICE_AUDIO_RATE,
        preroll = 5 * VOICE_AUDIO_FRAME, /* as dialogue-capture: the qualified STT input */ default_wait = 12, playback_limit = 8,
        audio_priority = 5 };
 
@@ -98,6 +100,20 @@ static const struct EchoEngine *echo = &echo_engines[0];
  * (experimental settings VoiceBargeBlocks, default 10 = 200 ms, and
  * VoiceBargeLevel, RMS of the cleaned block, default 400). */
 static unsigned barge_blocks = 10;
+/* Live speech (VoiceMinSpeech, VoiceEndSilence, seconds): an utterance needs
+   this much speech before it counts (shorter sounds are noise and the listen
+   goes on), and ends after this much silence, so pauses between words do
+   not cut it. */
+static unsigned min_speech_blocks = 10, end_silence_blocks = 30;
+/* VoiceSpeechLevel (RMS, 0 disables): a block counts as speech only above
+   it, so faint background sounds the VAD accepts (breath, rustle, a fan
+   on an open microphone) neither start an utterance nor interrupt. */
+static double speech_level = 400;
+/* VoiceInterruptEarly (0/1, default 0): whether speech while a reply is
+   still being generated, before any of its audio, interrupts it. Off by
+   default: with an open microphone and a long generation, stray sounds
+   cancelled replies before they started (owner session, 2026-12-13). */
+static int interrupt_early;
 static double barge_level = 400;
 
 /* Listen and watch state. */
@@ -109,6 +125,9 @@ static struct {
     int barged;
     unsigned speech_blocks; /* diagnostics: blocks the VAD called speech */
     double peak_rms;        /* and the loudest block */
+    unsigned voiced;        /* speech blocks since the candidate onset */
+    unsigned quiet;         /* blocks since the last speech after it */
+    int candidate;          /* speech started, not yet long enough to count */
     size_t used;
     int complete, onset;
     double last_speech;
@@ -316,6 +335,8 @@ static int listen_block(const int16_t *samples, uint64_t first, uint32_t generat
         double rms = sqrt(energy / VOICE_AUDIO_FRAME);
         if (rms > listen_state.peak_rms)
             listen_state.peak_rms = rms;
+        if (rms < speech_level)
+            speech = 0;
         listen_state.speech_blocks += speech != 0;
     }
     /* Through playback, speech must pass the barge-in test before it counts;
@@ -360,22 +381,48 @@ static int listen_block(const int16_t *samples, uint64_t first, uint32_t generat
     if (speech)
         listen_state.last_speech = now();
     event = voice_endpoint_decide(&listen_state.endpoint, speech);
-    if (event == ONSET && !listen_state.onset) {
+    /* While the reply is generated and nothing plays yet, a THROUGH listen
+       only starts an utterance when early interruption is enabled. */
+    if (reply_pending && !playback_active && !interrupt_early && !listen_state.onset) {
+        listen_state.candidate = 0;
+        listen_state.voiced = 0;
+        listen_state.quiet = 0;
+        if (listen_state.used > preroll) {
+            memmove(utterance, utterance + listen_state.used - preroll, preroll * sizeof(int16_t));
+            listen_state.used = preroll;
+        }
+        return 0;
+    }
+    if (event == ONSET && !listen_state.onset)
+        listen_state.candidate = 1;
+    if (listen_state.candidate || listen_state.onset) {
+        listen_state.voiced += speech != 0;
+        listen_state.quiet = speech ? 0 : listen_state.quiet + 1;
+    }
+    /* Enough speech: the onset counts (and only now interrupts a reply). */
+    if (listen_state.candidate && listen_state.voiced >= min_speech_blocks) {
+        listen_state.candidate = 0;
         listen_state.onset = 1;
         notify(VOICE_AUDIO_ONSET, 0);
     }
-    if (listen_state.used + VOICE_AUDIO_FRAME > max_utterance)
-        event = listen_state.onset ? END : NO_EVENT;
-    else {
+    int full = listen_state.used + VOICE_AUDIO_FRAME > max_utterance;
+    if (!full) {
         memcpy(utterance + listen_state.used, samples, sizeof(int16_t) * VOICE_AUDIO_FRAME);
         listen_state.used += VOICE_AUDIO_FRAME;
     }
-    if (event == END) {
+    if ((full && listen_state.onset) ||
+        (listen_state.onset && listen_state.quiet >= end_silence_blocks)) {
         listen_finish(VOICE_AUDIO_UTTERANCE, 0);
         return 1;
     }
-    /* Before the onset keep only the pre-roll. */
-    if (!listen_state.endpoint.active && !listen_state.onset && listen_state.used > preroll) {
+    /* A short sound that never became speech: noise; keep listening. */
+    if (listen_state.candidate && listen_state.quiet >= end_silence_blocks) {
+        listen_state.candidate = 0;
+        listen_state.voiced = 0;
+        listen_state.quiet = 0;
+    }
+    /* Before the onset keep only the pre-roll (and any candidate speech). */
+    if (!listen_state.candidate && !listen_state.onset && listen_state.used > preroll) {
         memmove(utterance, utterance + listen_state.used - preroll, preroll * sizeof(int16_t));
         listen_state.used = preroll;
     }
@@ -600,6 +647,16 @@ int main(int argc, char **argv)
         barge_blocks = (unsigned)atoi(blocks);
     if (level && atof(level) >= 0 && atof(level) <= 30000)
         barge_level = atof(level);
+    const char *min_speech = getenv("VoiceMinSpeech"), *end_silence = getenv("VoiceEndSilence"),
+               *level_floor = getenv("VoiceSpeechLevel");
+    const char *early = getenv("VoiceInterruptEarly");
+    interrupt_early = early && atoi(early) != 0;
+    if (level_floor && atof(level_floor) >= 0)
+        speech_level = atof(level_floor);
+    if (min_speech && atof(min_speech) >= 0)
+        min_speech_blocks = (unsigned)(atof(min_speech) * 50);
+    if (end_silence && atof(end_silence) > 0)
+        end_silence_blocks = (unsigned)(atof(end_silence) * 50);
     const char *guard = getenv("VoiceEchoGuard");
     if (guard) {
         char *end;
