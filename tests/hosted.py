@@ -43,6 +43,14 @@ def fixture(cache, name):
 # Stages built with INFERENCE_LLAMA_SIMD=avx2 are published with this suffix.
 LLAMA_VARIANT = "-avx2" if os.environ.get("INFERENCE_LLAMA_SIMD") == "avx2" else ""
 
+# Dialogue model fixture and guest memory in MiB for the text and spoken
+# checks. The guests are near the measured minimum for each model. The
+# scalar build keeps all weights in one buffer and needs a larger
+# contiguous block for the 1.5B model.
+DIALOGUE_MODELS = {"qwen-ptbr": (768, 1024),
+                   "qwen15-ptbr": (1536, 2048) if LLAMA_VARIANT else (2048, 2048)}
+DIALOGUE_MODEL = os.environ.get("INFERENCE_DIALOGUE_MODEL") or "qwen-ptbr"
+
 def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.log", extra_env=None):
     environment = dict(os.environ if extra_env is None else extra_env)
     environment.pop("DISPLAY", None)
@@ -109,6 +117,37 @@ def language(image, stage, out, cache):
     require_log(guest / "e4.log", "E4 INTEGRATION PASS")
 
 
+def language_admission(image, stage, out, cache):
+    """Memory admission through the library vectors, near each boundary."""
+    if LLAMA_VARIANT and not os.environ.get("AROS_TEST_KERNEL"):
+        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
+    small, medium, large = (fixture(cache, name) for name in ("smollm", "qwen-ptbr", "qwen15-ptbr"))
+    # (name, model, guest MiB, model result, session result, fragment MiB)
+    cases = [("session-refused", small, 192, "ok", "nomem", None),
+             ("model-refused", large, 768, "nomem", "ok", None),
+             ("fragmented-then-admitted", medium, 2048, "ok", "ok", 200),
+             ("large-admitted", large, 2048, "ok", "ok", None)]
+    if LLAMA_VARIANT:
+        # Split weight buffers fit where the free blocks are smaller than the weights.
+        cases.append(("split-buffers-session-refused", large, 1250, "ok", "nomem", None))
+    else:
+        # The single scalar weight buffer needs one block for all tensors.
+        cases.append(("contiguous-model-refused", large, 1536, "nomem", "ok", None))
+    for name, model, memory, model_result, session_result, hole in cases:
+        case = out / name
+        case.mkdir()
+        guest = make_guest(image, case)
+        shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+        compile_client(image, stage, ROOT / "tests/e4/admission-client.c", guest / "C/e4admit")
+        run(sys.executable, ROOT / "tests/e4/make-incompatible-gguf.py", guest / "e4-q4-2.gguf")
+        shutil.copy2(model, guest / "model.gguf")
+        config = guest / "boot/linux/AROSBootstrap.conf"
+        config.write_text(config.read_text() + f"\nmemory {memory}\n")
+        arguments = f"SYS:model.gguf {model_result} {session_result}" + (f" {hole}" if hole else "")
+        boot(guest, case, [f"C:e4admit {arguments} >SYS:admit.log"], timeout=600)
+        require_log(guest / "admit.log", "E4 ADMISSION PASS")
+        print(f"admission {name}: pass", flush=True)
+
 def voice_dialogue(image, stage, out, cache):
     guest = make_guest(image, out)
     language_stage = stage.parent / f"language{LLAMA_VARIANT}"
@@ -137,13 +176,12 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, a
     profile = "dialogue" if spoken else "language"
     shutil.copy2(stage.parent / f"{profile}{LLAMA_VARIANT}" / "Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/voice-dialogue", guest / "C")
-    shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
+    if DIALOGUE_MODEL not in DIALOGUE_MODELS:
+        raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
+    print(f"Dialogue model: {DIALOGUE_MODEL}", flush=True)
+    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
-    config.write_text(config.read_text() + f"\nmemory {1024 if spoken else 768}\n")
-    if kernel := os.environ.get("AROS_TEST_KERNEL"):
-        shutil.copy2(kernel, guest / "boot/linux/kernel")
-        print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
-              flush=True)
+    config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][spoken]}\n")
     (guest / "dialogue.txt").write_text(
         "Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.\n"
         "Qual é o meu nome e em que cidade moro?\n/reset\n/quit\n", encoding="utf-8")
@@ -154,7 +192,7 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, a
     if spoken:
         spoken_run(guest, stage, out, cache, commands, live=live)
     else:
-        boot(guest, out, commands, timeout=350, xvfb=True)
+        boot(guest, out, commands, timeout=350 if DIALOGUE_MODEL == "qwen-ptbr" else 900, xvfb=True)
     trace = guest / "dialogue.log"
     require_log(trace, "dialogue_closed=pass")
     lines = trace.read_text().splitlines()
@@ -594,7 +632,7 @@ ctl.!default {{ type pulse }}
     run(python, reference, "check", out, guest)
 
 
-CHECKS = {"core": core, "language": language, "voice-dialogue": voice_dialogue,
+CHECKS = {"core": core, "language": language, "language-admission": language_admission, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr,
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
@@ -617,6 +655,8 @@ def main():
                 key += "-alloc"
             if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
                 key += "-trace"
+        if key == "language-admission":
+            key = "language"
         if key.startswith("language"):
             key += LLAMA_VARIANT
         stage = BUILD / "hosted-x86_64" / ("stt" if key in ("half-duplex", "full-duplex") else key)

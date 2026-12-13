@@ -79,3 +79,13 @@ Build the E4 library with `INFERENCE_TEST_ALLOCATIONS=1`, compile
 `rejection-client.c` against that SDK, and run it as `C:e4reject`
 with the pinned GGUF staged. Expect `E4 REMOVED Q4_2 REJECTED` and
 `E4 GENERATION ALLOCATION ROLLBACK AND RETRY PASS`.
+
+## Memory and admission
+
+`memory-probe.c` loads an artifact with the backend session parameters
+and reports memory by stage, load time, prefill and decode rates and
+first-token latency, on Linux or AROS. Link it like `runtime-probe.c`.
+`admission-client.c` exercises admission through the library vectors;
+`make check-hosted-x86_64-language-admission` runs it near each memory
+boundary for the selected build.
+[Design and results](../../AI_context/research/2026-12-12-language-admission.md)

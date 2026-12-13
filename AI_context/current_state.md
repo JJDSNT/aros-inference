@@ -1,5 +1,16 @@
 # Current state — 2026-12-12
 
+Language admission now derives memory requirements from the GGUF header
+instead of the 650M parameter and 640 MiB scope limits, which the owner
+classified as the initially qualified scope. Weights, KV cache, buffers
+and contiguity are checked before loading, and llama.cpp allocation
+failures return `INF_NO_MEMORY`. Six boundary cases pass for scalar and
+AVX2, and both E4 integration checks still pass. Qwen2.5 1.5B passed the
+pt-BR dialogue criteria with both builds, at 7.3 and 9.9 s per reply with
+AVX2 in a 1,536 MiB guest; Qwen 0.5B fails the role check with AVX2.
+Next: KV prefix reuse, then the worker control port.
+[Admission and comparison](research/2026-12-12-language-admission.md)
+
 Generation latency now precedes the Workbench GUI. The live turns took
 73 to 89 seconds, mostly Qwen prefill. The llama.cpp port is built
 without SIMD and clears the KV cache on every request, so each turn

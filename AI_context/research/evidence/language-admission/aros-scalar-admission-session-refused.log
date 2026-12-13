@@ -1,0 +1,8 @@
+memory start free_bytes=198168960 largest_bytes=181344304
+E4 RETIRED Q4_2 REJECTED
+model_status=0
+memory model_loaded free_bytes=63316320 largest_bytes=42453664
+session_status=4
+memory released free_bytes=186546528 largest_bytes=149603024
+memory closed free_bytes=186546528 largest_bytes=149603024
+E4 ADMISSION PASS
