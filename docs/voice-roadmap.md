@@ -101,6 +101,9 @@ after the measured turn latency of 73 to 89 seconds:
    stop and reset control port and session-generation events. Qualify
    stop in capture, STT, generation, synthesis and playback on that
    channel, and discard results from sessions that have ended or reset.
+   Priorities, in order: a predictable lifecycle, controlled interruption
+   of every operation, consistent sessions and KV caches after stop or
+   reset, release of all resources, and restart after stop or failure.
 3. Run a physical microphone smoke test with per-stage latency before
    building the GUI.
 4. Build the Zune client on the worker: explicit start action, visible

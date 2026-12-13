@@ -12,6 +12,11 @@ KV prefix reuse now keeps aligned prefill microbatches and matches a
 fresh Session token for token, also after cancellation, in both builds;
 the second pt-BR reply takes 5.4 s instead of 9.9 s on Qwen 1.5B AVX2.
 Next: the application-owned worker with its control port.
+ADR 0002 records the owner's direction: execution infrastructure for any
+model, backend and resource level; ModelHub as an optional sibling; and
+descriptive metadata, resource estimates, admission conditions and observed statistics
+kept distinct for a future feasibility query and statistics interface,
+which is not implemented.
 [Admission and comparison](research/2026-12-12-language-admission.md)
 
 Generation latency now precedes the Workbench GUI. The live turns took

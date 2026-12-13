@@ -1,0 +1,45 @@
+# Hosted x86_64 baseline, 2026-12-12. Guest: aros-sdk GCC 10.5 pair, image cf305037; AVX2 rows with the PR #2659 kernel.
+# category (ADR 0002): metadata (artifact header), estimate (admission formula), statistic (observed in one AROS run). Admission conditions are not baselined. Units in the metric name.
+# Context 256 positions, microbatch 8, one thread. Qualification results are the checks in tests/hosted.py, not rows here.
+category	artifact	profile	guest_mib	metric	value	source
+metadata	smollm2-135m-q4_k_m	any	-	tensor_mb	103.67	language-admission/host-avx2-memory-probe.log
+metadata	qwen2.5-0.5b-q4_k_m	any	-	tensor_mb	485.45	language-admission/host-avx2-memory-probe.log
+metadata	qwen2.5-1.5b-q4_k_m	any	-	tensor_mb	1111.37	language-admission/host-avx2-memory-probe.log
+estimate	smollm2-135m-q4_k_m	llama.cpp	-	model_mb	137.4	2026-12-12-language-admission.md
+estimate	qwen2.5-0.5b-q4_k_m	llama.cpp	-	model_mb	582.5	2026-12-12-language-admission.md
+estimate	qwen2.5-1.5b-q4_k_m	llama.cpp	-	model_mb	1247.6	2026-12-12-language-admission.md
+estimate	smollm2-135m-q4_k_m	llama.cpp	-	session_mb	75.8	2026-12-12-language-admission.md
+estimate	qwen2.5-0.5b-q4_k_m	llama.cpp	-	session_mb	82.0	2026-12-12-language-admission.md
+estimate	qwen2.5-1.5b-q4_k_m	llama.cpp	-	session_mb	96.7	2026-12-12-language-admission.md
+statistic	smollm2-135m-q4_k_m	avx2	2048	model_mb	125.66	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	model_mb	551.34	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	model_mb	1200.46	language-admission/aros-avx2-memory-probe-q15.log
+statistic	smollm2-135m-q4_k_m	avx2	2048	session_mb	57.75	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	session_mb	62.16	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	session_mb	75.62	language-admission/aros-avx2-memory-probe-q15.log
+statistic	smollm2-135m-q4_k_m	avx2	2048	load_s	0.64	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	load_s	2.01	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	load_s	3.17	language-admission/aros-avx2-memory-probe-q15.log
+statistic	smollm2-135m-q4_k_m	avx2	2048	prefill_tok_s	62.2	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	prefill_tok_s	22.2	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	prefill_tok_s	12.1	language-admission/aros-avx2-memory-probe-q15.log
+statistic	smollm2-135m-q4_k_m	avx2	2048	decode_tok_s	41.6	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	decode_tok_s	14.2	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	decode_tok_s	6.7	language-admission/aros-avx2-memory-probe-q15.log
+statistic	smollm2-135m-q4_k_m	avx2	2048	ttft_120tok_s	1.96	language-admission/aros-avx2-memory-probe-smol.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	2048	ttft_120tok_s	5.47	language-admission/aros-avx2-memory-probe-q05.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	2048	ttft_120tok_s	10.07	language-admission/aros-avx2-memory-probe-q15.log
+statistic	qwen2.5-0.5b-q4_k_m	scalar	768	dialogue_turn1_s	29.75	kv-reuse/aros-dialogue-qwen-ptbr-scalar.log
+statistic	qwen2.5-0.5b-q4_k_m	scalar	768	dialogue_turn2_reuse_s	20.85	kv-reuse/aros-dialogue-qwen-ptbr-scalar.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	768	dialogue_turn1_s	3.98	kv-reuse/aros-dialogue-qwen-ptbr-avx2.log
+statistic	qwen2.5-0.5b-q4_k_m	avx2	768	dialogue_turn2_reuse_s	2.80	kv-reuse/aros-dialogue-qwen-ptbr-avx2.log
+statistic	qwen2.5-1.5b-q4_k_m	scalar	2048	dialogue_turn1_s	84.32	language-admission/aros-dialogue-qwen15-ptbr-scalar.log
+statistic	qwen2.5-1.5b-q4_k_m	scalar	2048	dialogue_turn2_noreuse_s	125.66	language-admission/aros-dialogue-qwen15-ptbr-scalar.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	1536	dialogue_turn1_s	7.08	kv-reuse/aros-dialogue-qwen15-ptbr-avx2.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	1536	dialogue_turn2_reuse_s	5.42	kv-reuse/aros-dialogue-qwen15-ptbr-avx2.log
+statistic	smollm2-135m-q4_k_m	scalar	320	reuse_extension_fresh_s	12.49	kv-reuse/aros-scalar-reuse.log
+statistic	smollm2-135m-q4_k_m	scalar	320	reuse_extension_reused_s	5.24	kv-reuse/aros-scalar-reuse.log
+statistic	smollm2-135m-q4_k_m	avx2	320	reuse_extension_fresh_s	1.71	kv-reuse/aros-avx2-reuse.log
+statistic	smollm2-135m-q4_k_m	avx2	320	reuse_extension_reused_s	0.75	kv-reuse/aros-avx2-reuse.log
+statistic	qwen2.5-0.5b-q4_k_m	scalar	768	guest_minimum_tested_mib	768	kv-reuse/aros-dialogue-qwen-ptbr-scalar.log
+statistic	qwen2.5-1.5b-q4_k_m	avx2	1536	guest_minimum_tested_mib	1536	kv-reuse/aros-dialogue-qwen15-ptbr-avx2.log

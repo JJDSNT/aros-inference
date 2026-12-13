@@ -144,6 +144,31 @@ uint64_t session_requirement(uint64_t layers, uint64_t embedding, uint64_t heads
     return kv + logits + session_fixed + session_per_embedding * embedding;
 }
 
+// Resources this backend and build profile need for an artifact, from its
+// header alone. A pure function of the metadata and the profile: it reads no
+// system state, so a future query can answer without loading the model.
+// Admission compares it with the memory available at the time.
+struct Requirements {
+    uint64_t model;
+    uint64_t model_contiguous;
+    uint64_t session;
+};
+
+Requirements estimate(const Metadata &m)
+{
+    // llama.cpp allocates one buffer per buffer type. Without SIMD repacking
+    // every weight lands in the single CPU buffer. The AVX2 build moves the
+    // repackable weights to a second buffer whose share depends on tensor
+    // types, so only the largest tensor is a certain contiguous need.
+#ifdef INFERENCE_LLAMA_AVX2
+    const uint64_t contiguous = m.largest_tensor;
+#else
+    const uint64_t contiguous = m.tensor_bytes;
+#endif
+    return {model_requirement(m), contiguous,
+            session_requirement(m.layers, m.embedding, m.heads, m.kv_heads, m.vocabulary)};
+}
+
 bool admit(uint64_t required, uint64_t contiguous)
 {
     return AvailMem(MEMF_ANY) >= required + system_reserve &&
@@ -217,16 +242,8 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
         return INF_UNSUPPORTED;
     if (models)
         return INF_BUSY;
-    // llama.cpp allocates one buffer per buffer type. Without SIMD repacking
-    // every weight lands in the single CPU buffer. The AVX2 build moves the
-    // repackable weights to a second buffer whose share depends on tensor
-    // types, so only the largest tensor is a certain contiguous need.
-#ifdef INFERENCE_LLAMA_AVX2
-    const uint64_t contiguous = metadata.largest_tensor;
-#else
-    const uint64_t contiguous = metadata.tensor_bytes;
-#endif
-    if (!admit(model_requirement(metadata), contiguous))
+    const Requirements required = estimate(metadata);
+    if (!admit(required.model, required.model_contiguous))
         return INF_NO_MEMORY;
     if (!runtime_started) {
         llama_backend_init();

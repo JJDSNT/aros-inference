@@ -15,8 +15,9 @@ build. Discover `INF_CAP_GENERATE` and load a single-file GGUF v3 with
 `InfLoadModelFile`. The backend supports the `llama` and `qwen2`
 families. Other architectures return `INF_UNSUPPORTED` before loading.
 
-Admission derives memory requirements from the artifact's header before
-any tensor data is read. A model needs its tensor bytes plus loader
+The llama.cpp backend derives its memory requirements from the
+artifact's header before any tensor data is read. They are specific to
+this backend and build profile. A model needs its tensor bytes plus loader
 structures that grow with the vocabulary and the weights. A session
 needs its FP16 KV cache, buffers that grow with the vocabulary, and
 graph metadata. Each admission leaves 16 MiB free for the rest of the
