@@ -98,6 +98,52 @@ that belongs to the library and lives until expunge, so that no client
 program's start or end touches it. No change in clients, no change to the
 library's open/expunge semantics.
 
+## Residual base after the first command (verified 2026-12-13)
+
+[`pbase.c`](../research/evidence/issue-0029/pbase.c) prints its C runtime bases
+through dos.library and the `umask` found in its posixc base, then marks the
+base with `umask(0123)`; a fresh base reports the default `022` (0x12):
+
+| Boot | Sequence (Shell unless `Run`) | Found |
+|---|---|---|
+| [b5](../research/evidence/issue-0029/pbase-b5.log) | P0, P1 (no library) | 022: each program a fresh posixc base |
+| b5 | A queries a GGUF through inference.library, ends | 022 |
+| b5 | B1, B2 in the same Shell | **0123**: A's posixc base, the same address, handed to B1 and B2 |
+| b5 | R in a `Run` process, then B3 | 022 (`Run` copies the slots to a new task; B3 also 022: not explained yet) |
+| [b6](../research/evidence/issue-0029/pbase-b6.log) | A in a `Run` process (library init there), then B1, B2 in the Shell | 022 |
+
+Source of the pair, for the chain:
+- `rom/dos/runcommand.c` saves and restores only `pr_ReturnAddr` around a
+  command; it does not save or restore task storage (no `SaveTaskStorage` /
+  `RestoreTaskStorage`). A slot written during a command stays in the Shell
+  task afterwards; consecutive commands also get the same `pr_ReturnAddr`.
+- genmodule `CloseLib` of a `pertaskbase` library decrements the per-task
+  open count and returns early while it is not zero; only at zero does it
+  rewind the slot to `oldpertaskbase`. The library's own open (made in A's
+  task during library init) keeps the count above zero, so A's slot keeps
+  naming A's posixc base after A ends.
+- genmodule `OpenLib` accepts the slot's base when its task and
+  `pr_ReturnAddr` match the caller: B gets A's base (taskopencount++).
+- `posixc_startup.c` (absolute linklib) rebinds `PosixCBase->StdCBase` /
+  `StdCIOBase` to the starting program's stdc/stdcio bases and restores the
+  previous values at program end; its own comment notes that the task base
+  may outlive the program when a library retains it. With the base shared by
+  the library and successive programs, the dependent fields name the stdc
+  base of whichever program started or ended last, which can be a base that
+  program has already closed. posixc reaches stdc through that field (its
+  relwrappers): this matches the trap in `__strtoll_StdCBase_relwrapper`.
+  In b5, B1 got A's posixc base with a different stdc base than A's.
+
+Ownership is therefore shared between the two sides, and neither is
+assumed yet:
+- inference.library obtains its C runtime by opening per-task libraries in
+  a client's context at init and holding them (the pattern the historical
+  AROS documentation warns about).
+- The platform identifies a program by task and return address, and
+  RunCommand keeps task storage across commands, so a per-task base that
+  someone retains is reused by the next program, with dependent bases
+  rebound per program.
+
 ## Evaluation of the AROS relbase/rellib mechanisms (2026-12-13)
 
 Read in the source of the pair (genmodule `writestart.c`, `compiler/autoinit/functions.c`,

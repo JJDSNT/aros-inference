@@ -1,0 +1,13 @@
+> pbase P0
+P0 posixc=0000000041969540 stdc=0000000041a22b90 posixc.stdc=0000000041a22b90 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> Run <NIL: pbase A SYS:Models/e4-model.gguf
+A posixc=0000000041a61e70 stdc=0000000041ac3510 posixc.stdc=0000000041ac3510 umask-found=12 (0x53 = 0123 left by a previous program)
+A query=0
+rc=0
+> pbase B1
+B1 posixc=0000000041ac27e0 stdc=0000000041a67120 posixc.stdc=0000000041a67120 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> pbase B2
+B2 posixc=0000000041ac27e0 stdc=0000000041a67120 posixc.stdc=0000000041a67120 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
