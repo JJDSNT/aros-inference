@@ -9,10 +9,11 @@ per second with AVX2, against 2.3 and 2.1 for the current scalar
 flags. AROS PRs #2659 and #2620 are merged and the central reference
 image contains both. An opt-in AVX2 build (`INFERENCE_LLAMA_SIMD=avx2`)
 cut the native pt-BR replies from 29.0 and 43.7 s to 4.1 and 5.6 s.
-Its numerics repeat across boots but are not bit-identical to the
-host, so the scalar E4 golden tokens and the Qwen role check do not
-pass unchanged. The parity criterion for vector builds and the model
-choice await the owner. KV prefix reuse and the worker control port
+Host differences came from glibc, not the build: a Linux reference
+linked with the AROS msun `expf`, `sinf` and `cosf` matches AROS bit
+for bit for scalar and AVX2, and both E4 integration checks pass. The
+Qwen 0.5B second reply became a first-person echo under AVX2, so the
+model choice awaits the owner. KV prefix reuse and the worker control port
 follow. The Workbench client is planned as
 the seed of KITTY in the sibling `aros-kitt` project.
 [Findings and revised order](research/2026-12-12-dialogue-latency.md)

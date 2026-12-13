@@ -90,9 +90,9 @@ def core(image, stage, out, cache):
     require_log(guest / "e3-async.log", "E3 ASYNC BACKENDS PASS")
 
 
-def compile_client(image, stage, source, output):
+def compile_client(image, stage, source, output, *flags):
     compiler = image.parent / "bin/x86_64-aros-gcc"
-    run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+    run(compiler, "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", *flags,
         "-I", stage / "Developer/include", source, "-o", output)
 
 
@@ -103,7 +103,8 @@ def language(image, stage, out, cache):
     (guest / "e4-bad.gguf").write_text("garbage")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 320\n")
-    compile_client(image, stage, ROOT / "tests/e4/integration-client.c", guest / "C/e4integration")
+    compile_client(image, stage, ROOT / "tests/e4/integration-client.c", guest / "C/e4integration",
+                   *(["-DE4_LLAMA_AVX2"] if LLAMA_VARIANT else []))
     boot(guest, out, ["C:e4integration >SYS:e4.log"], timeout=90)
     require_log(guest / "e4.log", "E4 INTEGRATION PASS")
 
