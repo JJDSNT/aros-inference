@@ -1,0 +1,189 @@
+guest_free_before_load=1047706496 largest=511834288
+model_load_status=0
+session_open_status=0
+guest_free_before=1047706496 guest_free_loaded=438840896 startup_wall_seconds=3.125011
+worker_ready=pass
+capture_attempt=1 guest_free=438666736
+ahi_capture_rate=16000 start=0
+ahi_stop=0 interrupted=1 blocks=46 dropped=0 invalid=0 after_stop=0
+capture_workspace_removed=1
+worker_stop stage=1 latency_seconds=0.099946 generation=1 free=438393328
+capture_attempt=2 guest_free=438392672
+vad_endpoint=16.800088 vad_hangover_seconds=0.000000 sample=38080
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=5015
+guest_free_before=433814944 guest_free_with_features=432840096
+stt_wall_seconds=0.879955 guest_free=438004688
+capture_workspace_removed=1
+worker_stop stage=2 latency_seconds=0.879955 generation=2 free=438155504
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=438154192
+generation_submitted
+request_status=7
+worker_stop stage=3 latency_seconds=0.045011 generation=3 free=435724720
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=435724064
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=38.469955
+binding=RAM:voice-0000000043975230/reply-1.in tokens=29
+binding=RAM:voice-0000000043975230/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.370002
+synthesis_seconds=0.000000
+spoken_workspace_removed=1
+worker_stop stage=4 latency_seconds=0.370002 generation=4 free=435565088
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=435564432
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=8.875002
+binding=RAM:voice-0000000043975230/reply-1.in tokens=29
+binding=RAM:voice-0000000043975230/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.369996
+guest_free_before=431527184
+setup_wall_seconds=5.119988 guest_free_loaded=356021520
+pcm=RAM:voice-0000000043975230/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.185003 rtf=0.2414 guest_free_after_run=355983200
+pcm=RAM:voice-0000000043975230/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.415012 rtf=0.2448 guest_free_after_run=355915616
+piper_session_closed=pass guest_free_released=430033168
+synthesis_seconds=5.750008
+spoken_workspace_removed=1
+worker_stop stage=5 latency_seconds=5.750008 generation=5 free=434009232
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=434008576
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=10.360071
+binding=RAM:voice-0000000043975230/reply-1.in tokens=29
+binding=RAM:voice-0000000043975230/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.409935
+guest_free_before=429972000
+setup_wall_seconds=4.744978 guest_free_loaded=355858976
+pcm=RAM:voice-0000000043975230/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.170000 rtf=0.2219 guest_free_after_run=355820624
+pcm=RAM:voice-0000000043975230/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.379999 rtf=0.2242 guest_free_after_run=355753040
+piper_session_closed=pass guest_free_released=429870624
+synthesis_seconds=5.330000
+audio_submit_wall_seconds=16.107778 guest_free=432636912
+ahi_playback=-2 bytes=21168
+playback_seconds=0.507525
+ahi_closed=pass
+spoken_workspace_removed=1
+worker_stop stage=6 latency_seconds=0.019709 generation=6 free=433846000
+worker_stage_stops=pass
+worker_idle_stop=pass
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Cumprimente-me pelo nome.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=433845344
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=9.364982
+binding=RAM:voice-0000000043975230/reply-1.in tokens=29
+binding=RAM:voice-0000000043975230/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.395000
+guest_free_before=429808768
+setup_wall_seconds=4.565005 guest_free_loaded=355695744
+pcm=RAM:voice-0000000043975230/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.184998 rtf=0.2414 guest_free_after_run=355657424
+pcm=RAM:voice-0000000043975230/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.360001 rtf=0.2124 guest_free_after_run=355589840
+piper_session_closed=pass guest_free_released=429707392
+synthesis_seconds=5.135001
+audio_submit_wall_seconds=14.900979 guest_free=432473664
+ahi_playback=0 bytes=108544
+playback_seconds=2.479133
+ahi_closed=pass
+spoken_workspace_removed=1
+history=reset
+worker_reset=pass
+dialogue_handles_released
+worker_released free_before=1070184384 free_after=1043590336
+guest_free_before_load=1041438640 largest=495862992
+model_load_status=0
+session_open_status=0
+guest_free_before=1041438640 guest_free_loaded=434116128 startup_wall_seconds=2.880109
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=30.845024
+binding=RAM:voice-0000000061259970/reply-1.in tokens=29
+binding=RAM:voice-0000000061259970/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+guest_free_before=430088448
+setup_wall_seconds=4.704972 guest_free_loaded=355418368
+pcm=RAM:voice-0000000061259970/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.169981 rtf=0.2218 guest_free_after_run=355380048
+pcm=RAM:voice-0000000061259970/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.390020 rtf=0.2301 guest_free_after_run=355312464
+piper_session_closed=pass guest_free_released=429987072
+audio_submit_wall_seconds=36.544970 guest_free=432753424
+ahi_playback=0 bytes=108544
+ahi_closed=pass
+spoken_workspace_removed=1
+worker_reply_after_stops=Olá Helena! É um prazer cumprimentar você.
+worker_reply_restarted=Olá Helena! É um prazer cumprimentar você.
+dialogue_handles_released
+worker_restart lifetime=2 free_after=1043312944 delta=-277392
+guest_free_before_load=1041161264 largest=495862992
+model_load_status=0
+session_open_status=0
+guest_free_before=1041161264 guest_free_loaded=433930256 startup_wall_seconds=2.635024
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=30.320013
+binding=RAM:voice-0000000061259970/reply-1.in tokens=29
+binding=RAM:voice-0000000061259970/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+guest_free_before=429904448
+setup_wall_seconds=4.550004 guest_free_loaded=355234368
+pcm=RAM:voice-0000000061259970/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.164996 rtf=0.2153 guest_free_after_run=355196048
+pcm=RAM:voice-0000000061259970/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.345003 rtf=0.2035 guest_free_after_run=355128464
+piper_session_closed=pass guest_free_released=429803072
+audio_submit_wall_seconds=35.810945 guest_free=432569424
+ahi_playback=0 bytes=108544
+ahi_closed=pass
+spoken_workspace_removed=1
+worker_reply_after_stops=Olá Helena! É um prazer cumprimentar você.
+worker_reply_restarted=Olá Helena! É um prazer cumprimentar você.
+dialogue_handles_released
+worker_restart lifetime=3 free_after=1043128928 delta=-184016
+worker_restart=pass
+worker_library_expunged=1 free=1060624800
+WORKER CONTROL PASS

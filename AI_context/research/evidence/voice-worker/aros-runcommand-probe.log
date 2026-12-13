@@ -1,0 +1,8 @@
+host_start
+waiter_start argc=2 arg=first buffer=1
+waiter_interrupted after=44
+first_rc=6
+waiter_start argc=2 arg=second buffer=1
+waiter_timeout
+second_rc=0 leak=4096
+rc_probe=done

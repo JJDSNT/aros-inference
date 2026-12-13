@@ -36,6 +36,7 @@ help:
 		"make check-hosted-x86_64-voice-dialogue-ptbr  check Qwen local Portuguese dialogue" \
 		"make hosted-x86_64-spoken-dialogue  build Qwen, Piper and AHI dialogue tools" \
 		"make check-hosted-x86_64-spoken-dialogue  check generated replies on the AHI monitor" \
+		"make check-hosted-x86_64-worker-control  stop the voice worker in every stage and restart it" \
 		"make check-hosted-x86_64-live-dialogue  check two controlled AHI half-duplex turns" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
@@ -101,6 +102,10 @@ check-hosted-x86_64-automatic-dialogue: hosted-x86_64-spoken-dialogue
 .PHONY: check-hosted-x86_64-dialogue-stop
 check-hosted-x86_64-dialogue-stop: hosted-x86_64-spoken-dialogue
 	$(PYTHON) tests/hosted.py dialogue-stop
+
+.PHONY: check-hosted-x86_64-worker-control
+check-hosted-x86_64-worker-control: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py worker-control
 
 .PHONY: check-hosted-x86_64-language-admission
 check-hosted-x86_64-language-admission: hosted-x86_64-language

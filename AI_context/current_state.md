@@ -11,7 +11,16 @@ AVX2 in a 1,536 MiB guest; Qwen 0.5B fails the role check with AVX2.
 KV prefix reuse now keeps aligned prefill microbatches and matches a
 fresh Session token for token, also after cancellation, in both builds;
 the second pt-BR reply takes 5.4 s instead of 9.9 s on Qwen 1.5B AVX2.
-Next: the application-owned worker with its control port.
+The application-owned voice worker now holds the model, history and
+helpers behind a control port with session generations. Stops in all six
+stages pass, synthesis taking longest at 5.75 s, and the reply after
+the stops equals a restarted worker's. All six earlier dialogue checks
+pass through it. A load and expunge of inference.library loses 1.4 to
+5.4 MB per cycle on hosted AROS, depending on the profile and whether a
+model was loaded; the cause is open. The PR #2620 driver binary from
+earlier evidence is gone; the merged driver from the 37ec9a91d0 image
+was used. Next: the physical microphone smoke test.
+[Worker](research/2026-12-12-voice-worker.md)
 ADR 0002 records the owner's direction: execution infrastructure for any
 model, backend and resource level; ModelHub as an optional sibling; and
 descriptive metadata, resource estimates, admission conditions and observed statistics

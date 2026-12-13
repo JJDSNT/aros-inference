@@ -1,0 +1,7 @@
+leak direct-library run=1 ok=1 delta=-3781920
+leak direct-library run=2 ok=1 delta=-3041872
+leak direct-library run=3 ok=1 delta=-2981760
+guest_free_before_load=1037906976 largest=509421408
+model_load_status=0
+session_open_status=0
+guest_free_before=1037906976 guest_free_loaded=429509488 startup_wall_seconds=2.605013

@@ -1,0 +1,9 @@
+cycle load=1 run=1 status=0 delta=-5419872
+survived_delay
+cycle load=1 run=2 status=0 delta=-5263360
+survived_delay
+cycle load=1 run=3 status=0 delta=-5259264
+survived_delay
+cycle load=1 run=4 status=0 delta=-5189632
+survived_delay
+cycle_done

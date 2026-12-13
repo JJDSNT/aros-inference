@@ -112,8 +112,10 @@ compare native text-to-PCM against the pinned Linux reference. See the
 
 Run `make hosted-x86_64-spoken-dialogue` to build the combined llama.cpp
 and Piper ORT profile and its Shell tools. Install the `dialogue` profile's
-`Libs/inference.library`, `C/voice-dialogue`, and the Piper text tools
-from their respective stages. Put the prepared Faber ORT model and map in
+`Libs/inference.library`, `C/voice-dialogue`, `C/voice-worker` and the
+Piper text tools from their respective stages. `voice-dialogue` starts
+`voice-worker` from its own directory; the worker holds the model and
+history and runs the capture, STT and synthesis tools in its process. Put the prepared Faber ORT model and map in
 `SYS:Voice/faber.ort` and `SYS:Voice/faber.map` alongside the eSpeak data.
 Start the application with `C:voice-dialogue model.gguf --speak`.
 Use a ChatML model and enter one UTF-8 turn per line. The application

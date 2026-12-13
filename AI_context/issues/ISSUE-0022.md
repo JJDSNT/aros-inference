@@ -119,3 +119,15 @@ replays the full history on every request. A host control measured
 about ten times faster prefill with AVX2. The reference image now
 carries the merged XSAVE and AHI capture fixes.
 [Latency findings and revised order](../research/2026-12-12-dialogue-latency.md)
+
+2026-12-12: VO step 2 of the revised Workbench order is done for the
+hosted spoken profile. `C:voice-worker` owns the model, history and
+helpers. Clients drive it through a control port, and its events carry
+session generations. Stops passed in capture, transcription, generation,
+phonemization, synthesis and playback, and so did an idle stop, reset,
+release over three lifetimes and restart with an identical reply. The
+existing dialogue checks pass through it. Open: inference.library loses
+memory per load and expunge on hosted AROS; a crash was seen once in a
+client that mixed direct library use with the worker; Piper synthesis
+does not check Ctrl-C.
+[Worker](../research/2026-12-12-voice-worker.md)

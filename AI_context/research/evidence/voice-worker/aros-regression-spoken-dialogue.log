@@ -1,0 +1,38 @@
+dialogue_task=14
+guest_free_before_load=1047703344 largest=509818832
+model_load_status=0
+session_open_status=0
+guest_free_before=1047703344 guest_free_loaded=438841792 startup_wall_seconds=3.065008
+generation_submitted
+reply=Olá Helena! É um prazer cumprimentar você.
+history_turns=0
+generated_tokens=14 request_wall_seconds=30.330029
+binding=RAM:voice-00000000423ebe20/reply-1.in tokens=29
+binding=RAM:voice-00000000423ebe20/reply-2.in tokens=77
+sentences=2 unknown_codepoints=0
+guest_free_before=432199600
+setup_wall_seconds=4.630003 guest_free_loaded=356693904
+pcm=RAM:voice-00000000423ebe20/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.165001 rtf=0.2153 guest_free_after_run=356655584
+pcm=RAM:voice-00000000423ebe20/audio tokens=77 scale=1.00 samples=37376 inference_wall_seconds=0.365001 rtf=0.2153 guest_free_after_run=356588000
+piper_session_closed=pass guest_free_released=430775216
+audio_submit_wall_seconds=35.964991 guest_free=433275856
+ahi_playback=0 bytes=108544
+ahi_closed=pass
+spoken_workspace_removed=1
+generation_submitted
+reply=Seu nome é Helena e você mora em Recife.
+history_turns=1
+generated_tokens=13 request_wall_seconds=22.314892
+binding=RAM:voice-00000000423ebe20/reply-1.in tokens=99
+sentences=1 unknown_codepoints=0
+guest_free_before=430446640
+setup_wall_seconds=4.705006 guest_free_loaded=356263984
+pcm=RAM:voice-00000000423ebe20/audio tokens=99 scale=1.00 samples=47872 inference_wall_seconds=0.469998 rtf=0.2165 guest_free_after_run=356160640
+piper_session_closed=pass guest_free_released=430347824
+audio_submit_wall_seconds=27.915131 guest_free=433114192
+ahi_playback=0 bytes=95744
+ahi_closed=pass
+spoken_workspace_removed=1
+history=reset
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1066311520

@@ -1,0 +1,3 @@
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Devs/ahi.device SHA-256: 325494f1b15f9057d8baf38e2596c3d5f1ddefbcd7eba211a9b9b29da97084a4
+Devs/AHI/alsa.audio SHA-256: d5dc2af82f2cd5894f486cdcbeebcf31743d4a2b794a5a28176a2799464c9e19

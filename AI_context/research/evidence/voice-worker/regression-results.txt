@@ -1,0 +1,6 @@
+voice-dialogue rc=0 PASS hosted-x86_64 voice-dialogue
+voice-dialogue-ptbr rc=0 PASS hosted-x86_64 voice-dialogue-ptbr
+spoken-dialogue rc=0 PASS hosted-x86_64 spoken-dialogue
+dialogue-stop rc=0 PASS hosted-x86_64 dialogue-stop
+live-dialogue rc=0 PASS hosted-x86_64 live-dialogue
+automatic-dialogue rc=0 PASS hosted-x86_64 automatic-dialogue
