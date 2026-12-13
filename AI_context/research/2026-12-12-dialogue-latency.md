@@ -71,30 +71,54 @@ scalar build answered "Seu nome é Helena e você mora em Recife." The
 earlier model comparison already recorded such echoes for this model.
 Startup took 3.28 s, and free memory after release matched the scalar run.
 
-Numerics are deterministic but not bit-identical across compilers.
-Three AROS boots of the standalone E4 probe produced identical tokens
-and logits. Compared with the host AVX2 build (GCC 13.3), tokens agreed
-for 12 of 16 steps with a maximum logit difference of 0.89, then diverged
-at a near tie. The host AVX2 and scalar builds agreed on all 16 tokens,
-with a maximum difference of 0.66. The scalar host and AROS builds
-remain bit-identical. The E4 integration client therefore stops at its
-scalar golden token check (line 117) with the AVX2 library. Disabling
-FP contraction changed host logits from step 2 and AROS logits from
-step 11. The compile
-flags and defines of ggml-cpu are identical in both builds. No older
-host GCC was available to isolate the compiler version.
-[Dialogue logs](evidence/dialogue-latency/aros-qwen-ptbr-avx2.log) ·
-[Scalar control](evidence/dialogue-latency/aros-qwen-ptbr-scalar.log) ·
-[AROS probe boots](evidence/dialogue-latency/aros-e4probe-avx2-boot1.log) ·
-[Host AVX2 steps](evidence/dialogue-latency/host-e4probe-avx2-steps.log) ·
-[Host scalar steps](evidence/dialogue-latency/host-e4probe-scalar-steps.log) ·
-[E4 integration](evidence/dialogue-latency/aros-e4integration-avx2.log)
+### Host parity and the AROS libm
 
-Open decisions: the parity criterion for vector builds (tolerance and
-variant-specific golden tokens instead of bit identity), and the model.
-The speedup leaves room for a larger Qwen2.5 model, which needs the
-library's 650M parameter limit raised and a larger guest. KV prefix
-reuse is not implemented yet.
+Three AROS boots of the standalone E4 probe produced identical AVX2
+tokens and logits. The plain host AVX2 build agreed for 12 of 16 tokens,
+with a maximum logit difference of 0.89, then diverged at a near tie.
+The compiler was not the cause: the host probe built with Ubuntu GCC
+10.5.0, the AROS compiler version, matched host GCC 13.3 exactly, and
+the ggml-cpu flags and defines were identical. FTZ/DAZ modes, glibc
+malloc perturbation and the probe microbatch size changed nothing.
+
+A per-node hash trace of the first forward pass located the source.
+The first differing node in both builds is ROPE, followed by flash
+attention. Its inputs were identical. The AROS image takes `expf`,
+`sinf` and `cosf` from its FreeBSD msun sources in stdc.library, and
+the Linux target folds `sinf` and `cosf` into glibc `sincosf`. On a
+grid of 9,600 ROPE angles the AROS results were correctly rounded
+except for 2 of 19,200 values; glibc missed correct rounding in 184.
+AROS `expf` was not correctly rounded for 3,887 of 40,001 values in
+[-40, 0]. In the scalar build these differences stayed inside
+attention, and the following quantized matrix product absorbed them.
+In the AVX2 build one of them crossed a rounding boundary in a later
+layer and propagated. The earlier scalar bit identity was therefore
+input dependent.
+
+`tests/e4/host-reference.sh` builds the Linux reference with the AROS
+math sources from the pinned `aros` archive (`cf305037`, the revision of
+the qualified guest image) and routes the folded `sincosf` back to them.
+With it, both the scalar and the AVX2 host traces match hosted AROS bit
+for bit on all 16 steps with the default host GCC 13.3. The E4
+integration client now takes its AVX2 golden tokens from this reference.
+Both E4 integration checks pass on AROS: AVX2 with the PR #2659 kernel,
+scalar on the unmodified guest.
+[AROS probe boots](evidence/dialogue-latency/aros-e4probe-avx2-boot1.log) ·
+[AVX2 reference](evidence/dialogue-latency/host-aros-libm-e4probe-avx2.log) ·
+[Scalar reference](evidence/dialogue-latency/host-aros-libm-e4probe-scalar.log) ·
+[AROS scalar probe](evidence/dialogue-latency/aros-e4probe-scalar.log) ·
+[glibc AVX2 steps](evidence/dialogue-latency/host-e4probe-avx2-steps.log) ·
+[glibc scalar steps](evidence/dialogue-latency/host-e4probe-scalar-steps.log) ·
+[sinf/cosf grid](evidence/dialogue-latency/aros-sinf-cosf-grid.log) ([source](evidence/dialogue-latency/trig.c)) ·
+[expf grid](evidence/dialogue-latency/aros-expf-grid.log) ([source](evidence/dialogue-latency/expt.c)) ·
+[Earlier E4 failure](evidence/dialogue-latency/aros-e4integration-avx2.log)
+
+The Qwen role failure remains. The greedy trajectory of a 0.5B model
+changes with any numeric difference, so the dialogue check depends on
+the model and the build. Open decision: the model. The speedup leaves
+room for a larger Qwen2.5 model, which needs the library's 650M
+parameter limit raised and a larger guest. KV prefix reuse is not
+implemented yet.
 
 ## Revised sequence
 

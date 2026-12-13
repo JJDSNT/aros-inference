@@ -12,6 +12,14 @@ while a second context processes a different prompt against the same
 model pointer. Successful replay requires exact token and sampled-logit
 equality inside the same run.
 
+The AROS image takes `expf`, `sinf` and `cosf` from its FreeBSD msun
+sources, which round some values differently from glibc. For a bit-exact
+comparison with hosted AROS, build the Linux reference with
+`INFERENCE_LLAMA_SIMD=off|avx2 sh tests/e4/host-reference.sh LLAMA_SOURCE
+AROS_TARBALL OUTPUT`, using the patched llama.cpp tree from the project
+build and the pinned `aros` archive. It links those AROS sources into the
+probe. [Findings](../../AI_context/research/2026-12-12-dialogue-latency.md#host-parity-and-the-aros-libm)
+
 Compare a second platform with `python3 tests/e4/compare.py` and the two
 trace files. Token IDs and pieces must match exactly. The default absolute
 tolerance for sampled logits is 0.001. Host memory reporting uses process
