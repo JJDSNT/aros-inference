@@ -40,6 +40,9 @@ def fixture(cache, name):
     return acquire(cache, name, FIXTURE_LOCK)
 
 
+# Stages built with INFERENCE_LLAMA_SIMD=avx2 are published with this suffix.
+LLAMA_VARIANT = "-avx2" if os.environ.get("INFERENCE_LLAMA_SIMD") == "avx2" else ""
+
 def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.log", extra_env=None):
     environment = dict(os.environ if extra_env is None else extra_env)
     environment.pop("DISPLAY", None)
@@ -51,6 +54,11 @@ def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.
 def make_guest(image, out):
     guest = out / "guest"
     run("cp", "-a", "--reflink=auto", image, guest)
+    # Vector backends need the hosted XSAVE task state from AROS PR #2659.
+    if kernel := os.environ.get("AROS_TEST_KERNEL"):
+        shutil.copy2(kernel, guest / "boot/linux/kernel")
+        print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
+              flush=True)
     return guest
 
 
@@ -102,7 +110,7 @@ def language(image, stage, out, cache):
 
 def voice_dialogue(image, stage, out, cache):
     guest = make_guest(image, out)
-    language_stage = stage.parent / "language"
+    language_stage = stage.parent / f"language{LLAMA_VARIANT}"
     shutil.copy2(language_stage / "Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/voice-dialogue", guest / "C")
     shutil.copy2(fixture(cache, "smollm"), guest)
@@ -126,7 +134,7 @@ def voice_dialogue(image, stage, out, cache):
 def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, automatic=False):
     guest = make_guest(image, out)
     profile = "dialogue" if spoken else "language"
-    shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage.parent / f"{profile}{LLAMA_VARIANT}" / "Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/voice-dialogue", guest / "C")
     shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
@@ -276,7 +284,7 @@ def validate_live_dialogue(trace, *, automatic=False):
 
 def dialogue_stop(image, stage, out, cache):
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / "dialogue/Libs/inference.library", guest / "Libs")
+    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
     shutil.copy2(stage / "C/voice-dialogue", guest / "C")
     shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
@@ -608,6 +616,8 @@ def main():
                 key += "-alloc"
             if os.environ.get("INFERENCE_TRACE_REQUESTS") == "1":
                 key += "-trace"
+        if key.startswith("language"):
+            key += LLAMA_VARIANT
         stage = BUILD / "hosted-x86_64" / ("stt" if key in ("half-duplex", "full-duplex") else key)
         parent = BUILD / "work/checks"
         parent.mkdir(parents=True, exist_ok=True)

@@ -61,6 +61,9 @@ fi
 if [ -n "${INFERENCE_LLAMA_BUILD:-}" ]; then
     : "${INFERENCE_LLAMA_SOURCE:?Set INFERENCE_LLAMA_SOURCE to the pinned runtime source tree}"
     set -- "$@" -DINFERENCE_ENABLE_LLAMA
+    if [ "${INFERENCE_LLAMA_SIMD:-off}" = avx2 ]; then
+        set -- "$@" -DINFERENCE_LLAMA_AVX2
+    fi
     "$compiler-g++" -std=gnu++17 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
         -I"$INFERENCE_LLAMA_SOURCE/include" -I"$INFERENCE_LLAMA_SOURCE/ggml/include" \
         -c "$root/src/language/llama.cpp" -o "$output/language.o"

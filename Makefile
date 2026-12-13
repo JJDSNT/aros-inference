@@ -2,7 +2,7 @@
 PYTHON ?= python3
 AROS_SDK ?= $(HOME)/aros-sdk/hosted-x86_64/current
 BUILD_JOBS ?= 6
-export AROS_SDK BUILD_JOBS INFERENCE_TEST_ALLOCATIONS INFERENCE_TRACE_REQUESTS
+export AROS_SDK BUILD_JOBS INFERENCE_TEST_ALLOCATIONS INFERENCE_TRACE_REQUESTS INFERENCE_LLAMA_SIMD
 
 HOSTED_COMPONENTS := piper-phonemizer onnxruntime webrtc speexdsp jvscribe-frontend
 HOSTED_TARGETS := $(addprefix hosted-x86_64-,core language $(HOSTED_COMPONENTS))

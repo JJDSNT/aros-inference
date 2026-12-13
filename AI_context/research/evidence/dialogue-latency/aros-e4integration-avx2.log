@@ -1,0 +1,5 @@
+E4 INTEGRATION MODEL LOADED
+E4 CONTEXT LIMIT PASS
+E4 INTEGRATION FIRST TOKEN
+E4 FAIL line 117
+*** 'C:e4integration' returned with unfreed signal 0x10000

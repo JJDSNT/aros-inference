@@ -89,8 +89,33 @@ static int release_runtime(struct Library *)
 ADD2EXPUNGELIB(release_runtime, 0);
 }
 
+#ifdef INFERENCE_LLAMA_AVX2
+#include <cpuid.h>
+
+// The AVX2 build runs vector code on every kernel. Reject a host without
+// the instructions or without OS-enabled YMM state instead of trapping.
+static bool vector_support()
+{
+    unsigned a, b, c, d;
+    if (!__get_cpuid(1, &a, &b, &c, &d))
+        return false;
+    const unsigned needed = bit_FMA | bit_OSXSAVE | bit_AVX | bit_F16C;
+    if ((c & needed) != needed)
+        return false;
+    unsigned low, high;
+    __asm__ volatile("xgetbv" : "=a"(low), "=d"(high) : "c"(0));
+    if ((low & 6) != 6)
+        return false;
+    return __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b & bit_AVX2);
+}
+#endif
+
 extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
 {
+#ifdef INFERENCE_LLAMA_AVX2
+    if (!vector_support())
+        return INF_UNSUPPORTED;
+#endif
     IPTR bytes = 0;
     LONG status = validate_file(path, bytes);
     if (status != INF_OK)

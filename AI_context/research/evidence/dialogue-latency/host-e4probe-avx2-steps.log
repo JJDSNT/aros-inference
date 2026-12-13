@@ -1,0 +1,16 @@
+step 0 token=7042 chosen=18.2744579 control=3.15226054 piece_hex=205061726973
+step 1 token=30 chosen=28.3118668 control=14.0005264 piece_hex=2e
+step 2 token=7042 chosen=19.7059956 control=7.239604 piece_hex=205061726973
+step 3 token=314 chosen=30.642828 control=14.6493216 piece_hex=206973
+step 4 token=260 chosen=23.0864906 control=5.81447792 piece_hex=20746865
+step 5 token=3995 chosen=18.222353 control=3.18337226 piece_hex=206c617267657374
+step 6 token=2240 chosen=20.6945114 control=4.42176628 piece_hex=2063697479
+step 7 token=281 chosen=32.5120087 control=14.3594398 piece_hex=20696e
+step 8 token=4649 chosen=24.1091747 control=6.50934553 piece_hex=204672616e6365
+step 9 token=284 chosen=32.6850014 control=15.660368 piece_hex=20616e64
+step 10 token=260 chosen=22.6973228 control=4.10138464 piece_hex=20746865
+step 11 token=1796 chosen=17.2377796 control=3.61246157 piece_hex=207365636f6e64
+step 12 token=29 chosen=25.870285 control=8.37607098 piece_hex=2d
+step 13 token=30489 chosen=22.9365234 control=9.82723904 piece_hex=6c617267657374
+step 14 token=2240 chosen=21.5727577 control=7.00878906 piece_hex=2063697479
+step 15 token=281 chosen=32.0619965 control=16.2876701 piece_hex=20696e

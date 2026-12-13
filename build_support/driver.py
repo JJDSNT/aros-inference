@@ -165,6 +165,11 @@ def build(profile):
                      ("INFERENCE_TEST_ALLOCATIONS", "INFERENCE_TRACE_REQUESTS"))
     if any(setting not in {"0", "1"} for setting in settings):
         raise ValueError("Instrumentation flags must be 0 or 1")
+    simd = os.environ.get("INFERENCE_LLAMA_SIMD") or "off"
+    if simd not in {"off", "avx2"}:
+        raise ValueError("INFERENCE_LLAMA_SIMD must be off or avx2")
+    # The scalar default keeps the existing cache keys.
+    variant = [] if simd == "off" or profile not in ("language", "dialogue") else [simd]
     if profile in INPUTS:
         key = fingerprint([Path(__file__), SUPPORT / "experiments.py", ROOT / "ports/sources.tsv",
                            ROOT / "ports/acquire.py", ROOT / "ports/prepare.py", *INPUTS[profile]],
@@ -189,7 +194,7 @@ def build(profile):
         return
     inputs = sorted((ROOT / "ports").glob("*.py")) + [ROOT / "ports/sources.tsv",
               ROOT / "tests/e4/aros-static.patch", Path(__file__), SUPPORT / "build-llama.sh"]
-    ports = BUILD / "work" / fingerprint(inputs, [sdk_key])[:20]
+    ports = BUILD / "work" / fingerprint(inputs, [sdk_key, *variant])[:20]
     cache = BUILD / "downloads"
 
     def source(name):
@@ -231,7 +236,7 @@ def build(profile):
     project = [p for folder in ("src", "include", "examples")
                for p in (ROOT / folder).rglob("*") if p.is_file()]
     key = fingerprint(project + archives + [SUPPORT / "link-hosted.sh", generator],
-                      [profile, sdk_key, *settings])[:20]
+                      [profile, sdk_key, *settings, *variant])[:20]
     target = ports / f"{profile}-{key}"
     complete = target / ".complete"
     stage = target / "stage"
@@ -255,7 +260,7 @@ def build(profile):
     else:
         print(f"Up to date: hosted-x86_64 {profile}", flush=True)
     publish(stage, profile + ("-alloc" if settings[0] == "1" else "") +
-            ("-trace" if settings[1] == "1" else ""))
+            ("-trace" if settings[1] == "1" else "") + "".join(f"-{v}" for v in variant))
 
 
 def publish(stage, name):

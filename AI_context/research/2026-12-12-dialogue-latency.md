@@ -44,6 +44,58 @@ library. The voice checks still boot the older application-pair guest
 with `AROS_TEST_KERNEL` and AHI overrides. Moving them to the reference
 image needs its own SDK and image compatibility check.
 
+## Native AVX2 increment
+
+`INFERENCE_LLAMA_SIMD=avx2` builds the language and dialogue profiles
+with AVX, AVX2, FMA, F16C and SSE4.2 and without compiler FP
+contraction. The default remains the scalar build and adds no variant
+to the cache keys; editing the build scripts still rebuilt it. The library rejects a host without these instructions
+or without OS-enabled YMM state with `INF_UNSUPPORTED` at model load.
+Builds are published as `language-avx2` and `dialogue-avx2`. The
+checks select them with the same variable and boot the qualified
+PR #2659 kernel through `AROS_TEST_KERNEL`, which now applies to every
+check guest.
+
+The pt-BR dialogue check ran back to back on the same host with the
+768 MiB guest and the PR #2659 kernel:
+
+| Build | Turn 1 | Turn 2 | Result |
+|---|---:|---:|---|
+| Scalar | 28.97 s, 14 tokens | 43.71 s, 13 tokens | Pass |
+| AVX2 | 4.10 s, 14 tokens | 5.58 s, 13 tokens | Role adherence failed |
+
+The AVX2 greeting was identical. Its second reply was "Olá, eu sou
+Helena e moro em Recife.", a first-person echo of the user. It recalls
+both facts but takes the user's role, so the check rejected it. The
+scalar build answered "Seu nome é Helena e você mora em Recife." The
+earlier model comparison already recorded such echoes for this model.
+Startup took 3.28 s, and free memory after release matched the scalar run.
+
+Numerics are deterministic but not bit-identical across compilers.
+Three AROS boots of the standalone E4 probe produced identical tokens
+and logits. Compared with the host AVX2 build (GCC 13.3), tokens agreed
+for 12 of 16 steps with a maximum logit difference of 0.89, then diverged
+at a near tie. The host AVX2 and scalar builds agreed on all 16 tokens,
+with a maximum difference of 0.66. The scalar host and AROS builds
+remain bit-identical. The E4 integration client therefore stops at its
+scalar golden token check (line 117) with the AVX2 library. Disabling
+FP contraction changed host logits from step 2 and AROS logits from
+step 11. The compile
+flags and defines of ggml-cpu are identical in both builds. No older
+host GCC was available to isolate the compiler version.
+[Dialogue logs](evidence/dialogue-latency/aros-qwen-ptbr-avx2.log) ·
+[Scalar control](evidence/dialogue-latency/aros-qwen-ptbr-scalar.log) ·
+[AROS probe boots](evidence/dialogue-latency/aros-e4probe-avx2-boot1.log) ·
+[Host AVX2 steps](evidence/dialogue-latency/host-e4probe-avx2-steps.log) ·
+[Host scalar steps](evidence/dialogue-latency/host-e4probe-scalar-steps.log) ·
+[E4 integration](evidence/dialogue-latency/aros-e4integration-avx2.log)
+
+Open decisions: the parity criterion for vector builds (tolerance and
+variant-specific golden tokens instead of bit identity), and the model.
+The speedup leaves room for a larger Qwen2.5 model, which needs the
+library's 650M parameter limit raised and a larger guest. KV prefix
+reuse is not implemented yet.
+
 ## Revised sequence
 
 The owner delegated the sequencing on 2026-12-12. The assistant is one
