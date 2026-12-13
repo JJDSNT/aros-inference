@@ -67,9 +67,12 @@ static int load_text(FILE *input)
     return size > 0;
 }
 
+/* Room for IDs before the end marker that write_binding appends. */
+static unsigned capacity = MAX_TOKENS;
+
 static int append_ids(const struct symbol *symbol)
 {
-    if (symbol->count > MAX_TOKENS - token_count)
+    if (symbol->count > capacity - token_count)
         return 0;
     for (unsigned i = 0; i < symbol->count; ++i)
         tokens[token_count++] = symbol->ids[i];
@@ -121,7 +124,11 @@ static int write_binding(const char *stem, unsigned sentence)
 {
     char path[256];
     int length = snprintf(path, sizeof(path), "%s-%u.in", stem, sentence);
-    if (length < 0 || length >= (int)sizeof(path) || !append_ids(lookup(36)))
+    unsigned room = capacity;
+    capacity = MAX_TOKENS;
+    int ended = length >= 0 && length < (int)sizeof(path) && append_ids(lookup(36));
+    capacity = room;
+    if (!ended)
         return 0;
     FILE *file = fopen(path, "wb");
     if (!file)
@@ -151,12 +158,73 @@ static unsigned punctuation(int terminator)
     }
 }
 
+/* The model takes at most MAX_TOKENS IDs per binding. A sentence that does
+   not fit is cut at its last clause boundary (comma, colon, semicolon) that
+   fits; a clause that does not fit alone is cut between words. Each piece
+   becomes its own binding, so the speech keeps every word, with a short
+   pause at the cut. */
+static unsigned sentences;
+static unsigned prefix;
+
+static int flush(const char *stem)
+{
+    if (!write_binding(stem, ++sentences))
+        return 0;
+    token_count = prefix;
+    return 1;
+}
+
+/* Append a unit, cutting before it when it does not fit after the current
+   content. Returns 1 when appended, 0 on error, -1 when it does not fit even
+   alone. */
+static int append_unit(const char *stem, const char *ipa, unsigned mark)
+{
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        unsigned start = token_count, unknown_before = unknown;
+        if ((!ipa || append_ipa(ipa)) && (!mark || append_codepoint(mark)) &&
+            !((mark == 44 || mark == 58 || mark == 59) && !append_codepoint(32)))
+            return 1;
+        token_count = start;
+        unknown = unknown_before;
+        if (start == prefix)
+            return -1;
+        if (!flush(stem))
+            return 0;
+    }
+    return -1;
+}
+
+static int append_clause(const char *stem, const char *ipa, unsigned mark)
+{
+    int fitted = append_unit(stem, ipa, mark);
+    if (fitted >= 0)
+        return fitted;
+    /* Too long alone: append it word by word. */
+    char *copy = strdup(ipa);
+    if (!copy)
+        return 0;
+    int ok = 1;
+    for (char *word = copy; ok && word;) {
+        char *space = strchr(word, ' ');
+        if (space)
+            *space = 0;
+        char piece[512];
+        int length = snprintf(piece, sizeof(piece), space ? "%s " : "%s", word);
+        ok = length >= 0 && length < (int)sizeof(piece) &&
+             (!*word || append_unit(stem, piece, 0) == 1);
+        word = space ? space + 1 : NULL;
+    }
+    free(copy);
+    return ok && append_unit(stem, NULL, mark) == 1;
+}
+
 static int phonemize(const char *stem)
 {
-    unsigned sentences = 0;
     const void *cursor = text;
     const struct symbol *bos = lookup(94), *pad = lookup(95);
-    unsigned prefix = bos->count + pad->count;
+    sentences = 0;
+    capacity = MAX_TOKENS - lookup(36)->count;
+    prefix = bos->count + pad->count;
     if (!append_ids(bos) || !append_ids(pad))
         return 0;
     while (cursor) {
@@ -165,16 +233,12 @@ static int phonemize(const char *stem)
             &cursor, espeakCHARS_UTF8, espeakPHONEMES_IPA, &terminator);
         terminator &= 0xfffff;
         unsigned mark = punctuation(terminator);
-        if (!ipa || !append_ipa(ipa) || (mark && !append_codepoint(mark)) ||
-            ((mark == 44 || mark == 58 || mark == 59) && !append_codepoint(32)))
+        if (!ipa || !append_clause(stem, ipa, mark))
             return 0;
-        if ((terminator & 0x80000) && token_count > prefix) {
-            if (!write_binding(stem, ++sentences))
-                return 0;
-            token_count = prefix;
-        }
+        if ((terminator & 0x80000) && token_count > prefix && !flush(stem))
+            return 0;
     }
-    if (token_count > prefix && !write_binding(stem, ++sentences))
+    if (token_count > prefix && !flush(stem))
         return 0;
     if (!sentences)
         return 0;

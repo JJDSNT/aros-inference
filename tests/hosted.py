@@ -583,6 +583,19 @@ def piper_text(image, stage, out, cache):
             f"C:piper-phonemize >SYS:phoneme-{n}.log SYS:Voice SYS:faber.map SYS:text-{n} SYS:voice-{n}")
         jobs.extend((f"SYS:voice-{n}", f"SYS:voice-{n}.pcm"))
     commands.append("C:piper-pcm >SYS:render.log SYS:faber.ort --join " + " ".join(jobs))
+    # Sentences over the model's 256 IDs: one cut at a comma (a real KITTY
+    # reply), one without punctuation that must be cut between words.
+    long_texts = {
+        "long-comma": "Desculpe, como assistente virtual, não tenho a capacidade de fornecer "
+                      "informações sobre a hora atual, nem sobre o calendário, nem sobre a "
+                      "previsão do tempo para a sua cidade.",
+        "long-words": " ".join(["palavra"] * 60) + ".",
+    }
+    for name, text in long_texts.items():
+        (guest / name).write_text(text, encoding="utf-8")
+        commands.append(f"C:piper-phonemize >SYS:{name}.log SYS:Voice SYS:faber.map SYS:{name} SYS:{name}")
+    commands.append("C:piper-pcm >SYS:long-render.log SYS:faber.ort --join " +
+                    " ".join(f"SYS:{name} SYS:{name}.pcm" for name in long_texts))
     (guest / "invalid-utf8").write_bytes(bytes((0xc3, 0x28)))
     commands += [
         "C:piper-phonemize >SYS:invalid.log SYS:Voice SYS:faber.map SYS:invalid-utf8 SYS:invalid",
@@ -595,6 +608,15 @@ def piper_text(image, stage, out, cache):
     for n, count in enumerate(counts, 1):
         require_log(guest / f"phoneme-{n}.log", f"sentences={count} ")
     require_log(guest / "render.log", "library_expunged=pass")
+    for name in long_texts:
+        log = (guest / f"{name}.log").read_text()
+        pieces = [int(n) for n in re.findall(r"^binding=\S+ tokens=(\d+)$", log, re.MULTILINE)]
+        if len(pieces) < 2 or max(pieces) > 256:
+            raise ValueError(f"{name}: expected two or more bindings of at most 256 IDs, got {pieces}")
+        if not (guest / f"{name}.pcm").is_file() or not (guest / f"{name}.pcm").stat().st_size:
+            raise ValueError(f"{name}: no audio rendered")
+        print(f"{name} bindings={pieces}", flush=True)
+    require_log(guest / "long-render.log", "library_expunged=pass")
     run(python, reference, "compare", out, guest)
 
 
