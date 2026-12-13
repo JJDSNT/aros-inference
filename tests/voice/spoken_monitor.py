@@ -7,7 +7,7 @@ import numpy as np
 
 out = Path(sys.argv[1])
 log = (out / "guest/dialogue.log").read_text()
-writes = re.findall(r"^ahi_playback=0 bytes=([1-9][0-9]*)$", log, re.M)
+writes = re.findall(r"^ahi_playback=0 bytes=([1-9][0-9]*)\b", log, re.M)
 if len(writes) != 2:
     raise ValueError("Expected two completed AHI writes")
 audio = np.fromfile(out / "monitor.pcm", dtype="<i2").astype(float)

@@ -10,6 +10,8 @@
  */
 #include "voice-worker.h"
 #include "voice-sessions.h"
+#include "voice-playback.h"
+#include "voice-segmenter.h"
 
 #include <devices/ahi.h>
 #include <dos/dos.h>
@@ -25,7 +27,11 @@
 #include <string.h>
 #include <time.h>
 
-enum { turn_limit = 4, token_limit = 32, event_pool = 8 };
+/* Replies of up to 64 tokens: 32 cut longer answers mid-word. */
+/* History holds up to 8 turns; the context size decides how many fit (the
+ * oldest are dropped when the prompt does not). 4 dropped a name given five
+ * turns earlier while the 512-position context still had room. */
+enum { turn_limit = 8, token_limit = 64, event_pool = 8 };
 struct Library *InferenceBase;
 
 static struct MsgPort *events, *control, *returns;
@@ -74,6 +80,18 @@ enum { mark_limit = 24 };
 static struct { const char *name; double at; } marks[mark_limit];
 static unsigned mark_count;
 static double speech_end;
+
+static void mark(const char *name);
+
+/* Record a mark only the first time in a turn: with streaming, the first
+ * segment is the one on the path to the first audio. */
+static void mark_once(const char *name)
+{
+    for (unsigned i = 0; i < mark_count; ++i)
+        if (!strcmp(marks[i].name, name))
+            return;
+    mark(name);
+}
 
 static void mark(const char *name)
 {
@@ -201,8 +219,15 @@ static int same_request(struct InfRequestID a, struct InfRequestID b)
     return a.slot == b.slot && a.generation == b.generation;
 }
 
+struct Speaker;
+static void speaker_text(struct Speaker *speaker, const char *reply, size_t length, int final);
+static ULONG speaker_signal(const struct Speaker *speaker);
+static void speaker_poll(struct Speaker *speaker);
+
+/* With a speaker, each piece of text is offered to it as it arrives, and its
+ * playback completions are served while generation continues. */
 static LONG generate(struct InfContext *context, struct InfSession *session,
-                     const char *prompt, char *reply, ULONG *tokens)
+                     const char *prompt, char *reply, ULONG *tokens, struct Speaker *speaker)
 {
     struct InfRequestID id;
     struct InfGenerationOptions options = {
@@ -238,6 +263,8 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
                     mark("llm_first_token");
                 memcpy(reply + length, piece, partial.bytes);
                 length += partial.bytes;
+                if (speaker)
+                    speaker_text(speaker, reply, length, 0);
             }
             if (InfAckPartial(context, &id, partial.sequence) != INF_OK)
                 return INF_EXECUTION_FAILED;
@@ -257,8 +284,9 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
             }
         }
         if (next == INF_EMPTY && (!terminal || sequence < final_sequence) &&
-            (Wait(signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
+            (Wait(signal | SIGBREAKF_CTRL_C | speaker_signal(speaker)) & SIGBREAKF_CTRL_C))
             stop_requested = 1;
+        speaker_poll(speaker);
     }
     mark("llm_done");
     if (InfAckCompletion(context, &id) != INF_OK || InfReleaseRequest(context, &id) != INF_OK)
@@ -468,6 +496,267 @@ static int speak(const char *reply, double turn_start, int trace)
     return removed && (ok || stopping());
 }
 
+/* Streaming speech (TB4). Generated text is cut into segments as tokens
+ * arrive: at a sentence end followed by a space, or at a clause mark once the
+ * segment is long. Each segment is phonemized, rendered with the TTS slot and
+ * queued to AHI while generation continues in the library's task; the
+ * chunks play back to back. The envelope runs over the whole timeline with a
+ * carry between chunks, so the display stays in step. */
+/* Playback starts once generation has ended or a lead of audio is queued,
+ * so each later segment is ready before the earlier ones end: with 6-7
+ * tokens/s and 0.6 s to phonemize and render, starting a 12-character first
+ * sentence (0.8 s of speech) at once left a 1 s gap mid-reply. */
+enum { envelope_window = 22050 / 50, playback_queue = 8 };
+
+/* Experimental parameters, not architectural limits (docs/voice-roadmap.md,
+ * streaming speech policy). Each can be set from ENV: for measurement:
+ * VoiceFirstSegment and VoiceClauseAfter in bytes, VoicePlaybackLead in
+ * seconds of queued audio. A future adaptive policy replaces the constants
+ * with values derived from the measured producer speeds and underruns. */
+static double setting(const char *name, double fallback, double low, double high)
+{
+    const char *value = getenv(name);
+    char *end;
+    double number = value ? strtod(value, &end) : fallback;
+    if (!value || end == value || number < low || number > high)
+        return fallback;
+    return number;
+}
+
+struct Speaker {
+    char dir[64];
+    const char *phonemizer;
+    int ok, acquired, playing, trace;
+    unsigned segments;
+    struct VoiceSegmenter segmenter;
+    double lead;                /* seconds of audio queued before playback starts */
+    struct VoicePlayback playback;
+    int playback_open;
+    unsigned long carry_sum;    /* envelope window straddling two chunks */
+    unsigned carry_count;
+    size_t samples;
+    double started;
+};
+
+static void chunk_started(void *context, int restart, const unsigned char *envelope, size_t windows)
+{
+    struct Speaker *speaker = context;
+    emit_bytes(restart ? VOICE_ENVELOPE : VOICE_ENVELOPE_MORE, (LONG)windows, 1000 / 50,
+               (const char *)envelope, windows);
+    if (restart) {
+        mark_once("audio_submitted");
+        if (!speaker->playing)
+            speaker->started = wall_seconds();
+        speaker->playing = 1;
+        enter(VOICE_PLAYING);
+        printf("audio_timeline=%s\n", speaker->playback.chunks > 1 ? "restart" : "start");
+        fflush(stdout);
+    }
+}
+
+static const char *phonemizer_path(void)
+{
+    const char *phonemizer = getenv("VOICE_PHONEMIZER");
+    if (!phonemizer)
+        phonemizer = "C:piper-phonemize";
+    if (!*phonemizer || strlen(phonemizer) > 100 ||
+        phonemizer[strspn(phonemizer,
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:/")])
+        return NULL;
+    return phonemizer;
+}
+
+static int speaker_begin(struct Speaker *speaker, int trace)
+{
+    memset(speaker, 0, sizeof(*speaker));
+    speaker->trace = trace;
+    speaker->phonemizer = phonemizer_path();
+    size_t first_min = (size_t)setting("VoiceFirstSegment", 40, 0, 400);
+    size_t clause_after = (size_t)setting("VoiceClauseAfter", 80, 1, 400);
+    speaker->lead = setting("VoicePlaybackLead", 1.5, 0, 30);
+    voice_segmenter_init(&speaker->segmenter, first_min, clause_after);
+    printf("stream_policy first_segment=%lu clause_after=%lu lead=%.2f\n",
+           (unsigned long)first_min, (unsigned long)clause_after, speaker->lead);
+    snprintf(speaker->dir, sizeof(speaker->dir), "RAM:voice-%p", (void *)FindTask(NULL));
+    BPTR lock = speaker->phonemizer ? CreateDir((CONST_STRPTR)speaker->dir) : 0;
+    if (!lock)
+        return 0;
+    UnLock(lock);
+    speaker->ok = 1;
+    return 1;
+}
+
+/* Envelope windows for samples, continuing the window left open by the
+ * previous chunk; the last chunk closes its partial window. */
+static size_t envelope(struct Speaker *speaker, const int16_t *pcm, size_t samples, int last,
+                       unsigned char *levels, size_t capacity)
+{
+    size_t windows = 0;
+    for (size_t i = 0; i < samples; ++i) {
+        speaker->carry_sum += (unsigned long)(pcm[i] < 0 ? -(long)pcm[i] : pcm[i]);
+        if (++speaker->carry_count == envelope_window) {
+            if (windows < capacity)
+                levels[windows++] = (unsigned char)(speaker->carry_sum / envelope_window * 255 / 32768);
+            speaker->carry_sum = 0;
+            speaker->carry_count = 0;
+        }
+    }
+    if (last && speaker->carry_count && windows < capacity) {
+        levels[windows++] = (unsigned char)(speaker->carry_sum / speaker->carry_count * 255 / 32768);
+        speaker->carry_sum = 0;
+        speaker->carry_count = 0;
+    }
+    return windows;
+}
+
+/* Phonemize, render and queue one segment. */
+static void speak_segment(struct Speaker *speaker, const char *text, size_t length, int last)
+{
+    char path[160], stem[96], arguments[384];
+    if (!speaker->ok || stopping())
+        return;
+    while (length && (*text == ' ' || *text == '\t'))
+        ++text, --length;
+    if (!length)
+        return;
+    unsigned index = ++speaker->segments;
+    snprintf(path, sizeof(path), "%s/text-%u", speaker->dir, index);
+    snprintf(stem, sizeof(stem), "%s/s%u", speaker->dir, index);
+    FILE *file = fopen(path, "wb");
+    int ok = file && fwrite(text, 1, length, file) == length;
+    if (file)
+        ok = fclose(file) == 0 && ok;
+    mark_once("phonemize_start");
+    if (ok && !speaker->playing)
+        enter(VOICE_PHONEMIZING);
+    if (ok) {
+        snprintf(arguments, sizeof(arguments), "SYS:Voice SYS:Voice/faber.map %s %s", path, stem);
+        ok = run_helper(speaker->phonemizer, arguments, BNULL) == 0;
+    }
+    remove(path);
+    unsigned long pieces = 0;
+    snprintf(path, sizeof(path), "%s.count", stem);
+    file = ok ? fopen(path, "r") : NULL;
+    ok = file && fscanf(file, "%lu", &pieces) == 1 && pieces && pieces <= 64;
+    if (file)
+        fclose(file);
+    remove(path);
+    mark_once("synthesis_start");
+    if (ok && !speaker->playing)
+        enter(VOICE_SYNTHESIZING);
+    if (ok && !speaker->acquired) {
+        ok = use_slot(&tts) == INF_OK;
+        speaker->acquired = ok;
+    }
+    static int16_t pcm[22050 * 20];
+    size_t samples = 0;
+    for (unsigned long i = 1; i <= pieces; ++i) {
+        snprintf(path, sizeof(path), "%s-%lu.in", stem, i);
+        if (ok && !stopping()) {
+            size_t added = voice_tts_render(&tts, path, pcm + samples,
+                                            sizeof(pcm) / sizeof(*pcm) - samples);
+            ok = added != 0;
+            samples += added;
+        }
+        remove(path);
+    }
+    mark_once("synthesis_done");
+    if (ok && !stopping() && !speaker->playback_open) {
+        speaker->playback_open = voice_playback_open(&speaker->playback, VOICE_TTS_RATE,
+                                                     playback_queue, chunk_started, speaker);
+        ok = speaker->playback_open;
+        if (ok)
+            voice_playback_hold(&speaker->playback, 1);
+    }
+    if (ok && !stopping()) {
+        static unsigned char levels[VOICE_TEXT];
+        size_t windows = envelope(speaker, pcm, samples, last, levels, sizeof(levels));
+        while (!voice_playback_queue(&speaker->playback, pcm, samples, levels, windows)) {
+            if (speaker->playback.failed || stopping()) {
+                ok = 0;
+                break;
+            }
+            /* A full queue is lead enough; held, it would never drain. */
+            voice_playback_hold(&speaker->playback, 0);
+            Wait(voice_playback_signal(&speaker->playback) | SIGBREAKF_CTRL_C);
+        }
+        speaker->samples += samples;
+        if (last || voice_playback_waiting(&speaker->playback) >= speaker->lead)
+            voice_playback_hold(&speaker->playback, 0);
+    }
+    if (speaker->trace)
+        printf("segment=%u bytes=%lu samples=%lu ok=%d\n", index, (unsigned long)length,
+               (unsigned long)samples, ok);
+    speaker->ok = ok;
+}
+
+/* Called with the reply generated so far: speak every segment that closed. */
+static void speaker_text(struct Speaker *speaker, const char *reply, size_t length, int final)
+{
+    const char *segment;
+    size_t size;
+    int last;
+    while (speaker->ok &&
+           voice_segmenter_next(&speaker->segmenter, reply, length, final, &segment, &size, &last))
+        speak_segment(speaker, segment, size, last);
+    /* Generation has ended: whatever is queued plays now. */
+    if (final && speaker->playback_open)
+        voice_playback_hold(&speaker->playback, 0);
+    /* The three ends are distinct: text (llm_done), synthesis (here, the last
+       segment queued) and playback (playback_done). */
+    if (final && speaker->segments)
+        mark("synthesis_end");
+}
+
+static ULONG speaker_signal(const struct Speaker *speaker)
+{
+    return speaker && speaker->playback_open ? voice_playback_signal(&speaker->playback) : 0;
+}
+
+static void speaker_poll(struct Speaker *speaker)
+{
+    if (speaker && speaker->playback_open)
+        voice_playback_poll(&speaker->playback);
+}
+
+/* Wait for the queued audio, or abort it on stop or failure; release
+ * everything. Returns 1 when the reply was spoken (or stopped) cleanly. */
+static int speaker_finish(struct Speaker *speaker, int abandon)
+{
+    int ok = speaker->ok && !abandon;
+    if (speaker->playback_open) {
+        while (ok && voice_playback_poll(&speaker->playback)) {
+            if ((Wait(voice_playback_signal(&speaker->playback) | SIGBREAKF_CTRL_C) &
+                 SIGBREAKF_CTRL_C) || stopping()) {
+                stop_requested = 1;
+                break;
+            }
+        }
+        if (stopping() || !ok)
+            voice_playback_abort(&speaker->playback);
+        ok = ok && !speaker->playback.failed;
+        mark("playback_done");
+        double audio = speaker->playback.played_bytes / 2.0 / VOICE_TTS_RATE;
+        double wall = speaker->playing ? wall_seconds() - speaker->started : 0;
+        printf("ahi_playback=%d bytes=%lu chunks=%u underruns=%u audio_seconds=%.3f "
+               "playback_wall=%.3f gap_seconds=%.3f\n",
+               stopping() ? 7 : ok ? 0 : 1, (unsigned long)speaker->playback.played_bytes,
+               speaker->playback.chunks, speaker->playback.underruns, audio, wall,
+               wall > audio ? wall - audio : 0);
+        if (speaker->trace)
+            printf("playback_seconds=%.6f\n", wall_seconds() - speaker->started);
+        voice_playback_close(&speaker->playback);
+        puts("ahi_closed=pass");
+        fflush(stdout);
+    }
+    if (speaker->acquired)
+        voice_slot_done(&tts);
+    int removed = speaker->dir[0] && DeleteFile((CONST_STRPTR)speaker->dir);
+    printf("spoken_workspace_removed=%d\n", removed != 0);
+    fflush(stdout);
+    return removed && (ok || stopping());
+}
+
 /* Returns 1 with a transcript, 0 for no utterance or a rejected transcript,
  * 2 when stopped and -1 on failure. The capture return code distinguishes
  * silence (5) and stop (6) from failure. */
@@ -587,6 +876,14 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
     LONG status;
     ULONG tokens = 0;
     double start = wall_seconds();
+    /* Streaming speech when the TTS slot serves this worker; the helper path
+       (speak) remains for a guest without it. */
+    struct Speaker speaker;
+    int streaming = spoken && tts_slot && chatml && setting("VoiceStreaming", 1, 0, 1) != 0;
+    if (streaming && !speaker_begin(&speaker, attempt != 0)) {
+        fputs("Spoken reply failed\n", stderr);
+        return VOICE_TURN_FAILED;
+    }
     enter(VOICE_GENERATING);
     for (;;) {
         status = INF_INVALID;
@@ -596,24 +893,34 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
                 printf("generation_guest_free=%lu\n", (unsigned long)AvailMem(MEMF_ANY));
                 fflush(stdout);
             }
-            status = generate(context, session, prompt, generated, &tokens);
+            status = generate(context, session, prompt, generated, &tokens,
+                              streaming ? &speaker : NULL);
         }
         if (status != INF_INVALID || first == count)
             break;
         ++first;
+        printf("history_trimmed=%lu\n", (unsigned long)first);
     }
     if (status == INF_CANCELED || status == INF_INVALID) {
         printf("request_status=%ld\n", (long)status);
+        if (streaming)
+            speaker_finish(&speaker, 1);
         return stopping() ? VOICE_TURN_STOPPED : VOICE_TURN_IGNORED;
     }
     if (status != INF_OK) {
         fprintf(stderr, "Generation failed: %ld\n", (long)status);
+        if (streaming)
+            speaker_finish(&speaker, 1);
         return VOICE_TURN_FAILED;
     }
+    if (streaming)
+        speaker_text(&speaker, generated, strlen(generated), 1);
     char *reply = generated + strspn(generated, " \t\r\n");
     reply[strcspn(reply, "\r\n")] = 0;
     if (!*reply || (chatml && strstr(reply, "<|"))) {
         puts("reply=empty");
+        if (streaming)
+            speaker_finish(&speaker, 1);
         return VOICE_TURN_IGNORED;
     }
     printf("reply=%s\n", reply);
@@ -621,7 +928,11 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
     printf("generated_tokens=%lu request_wall_seconds=%.6f\n",
            (unsigned long)tokens, wall_seconds() - start);
     emit(VOICE_REPLY, 0, 0, reply);
-    if (spoken && !speak(reply, start, attempt != 0)) {
+    if (streaming && !speaker_finish(&speaker, 0)) {
+        fputs("Spoken reply failed\n", stderr);
+        return VOICE_TURN_FAILED;
+    }
+    if (!streaming && spoken && !speak(reply, start, attempt != 0)) {
         fputs("Spoken reply failed\n", stderr);
         return VOICE_TURN_FAILED;
     }

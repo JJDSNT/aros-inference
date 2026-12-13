@@ -1,0 +1,16 @@
+turn class  chars policy         first audio generation     end  audio    gap chunks under
+   1 short     55 off                   6.97       5.87    9.68   2.69   0.02      1     0
+   1 short     55 immediate             7.20       6.08    9.91   2.69   0.02      1     0
+   1 short     55 lead25                7.71       6.47   10.42   2.69   0.01      1     0
+   1 short     55 first40               7.67       6.58   10.38   2.69   0.02      1     0
+   1 short     55 first40lead15         6.72       5.67    9.45   2.69   0.04      1     0
+   2 long     126 off                  10.19       8.31   17.50   7.29   0.02      1     0
+   2 long     126 immediate             6.03      10.02   17.46   7.29   4.14      2     1
+   2 long     126 lead25               14.20      11.89   21.50   7.29   0.01      2     0
+   2 long     126 first40              15.85      16.88   23.06   7.19   0.02      2     0
+   2 long     126 first40lead15         9.66      10.59   16.88   7.19   0.03      2     0
+   3 medium    86 off                  10.73       9.21   15.24   4.49   0.01      1     0
+   3 medium    86 immediate            11.50       9.94   16.02   4.49   0.03      1     0
+   3 medium    86 lead25               11.69       9.97   16.22   4.49   0.04      1     0
+   3 medium    86 first40              10.52       8.92   15.04   4.49   0.03      1     0
+   3 medium    86 first40lead15         9.65       8.28   14.18   4.49   0.04      1     0

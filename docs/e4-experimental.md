@@ -28,8 +28,11 @@ llama.cpp allocation failure after admission also returns
 `INF_NO_MEMORY` when the free blocks could not hold the weights. There
 is no parameter or file-size limit. Loading performs serial tensor
 validation in the CPU file path. The implementation allows one loaded
-language Model and two Sessions. A Session holds a context of 256
-positions and an FP16 KV cache, retaining the shared weights through its
+language Model and two Sessions. A Session holds a context of 512
+positions (256 before 2026-12-13; an experimental setting under
+qualification, not an architectural limit: context and generation limits
+are meant to become configurable per model, application and available
+resources, with admission estimating the KV cache from the requested size) and an FP16 KV cache, retaining the shared weights through its
 Model. A request reuses the Session's KV entries for the common
 prompt prefix of whole prefill microbatches and recomputes the rest, so
 its tokens equal those of a fresh Session. [Admission design and evidence](../AI_context/research/2026-12-12-language-admission.md)

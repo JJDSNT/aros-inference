@@ -1,0 +1,148 @@
+error_log=RAM:KITTY.log
+guest_free_before_load=2111205424 largest=1581545536
+model_load_status=0
+session_open_status=0
+voice_slot=tts load_status=0 seconds=4.545 bytes=75512016 guest_free=751719024
+voice_slot=tts resident
+voice_slot=stt load_status=0 seconds=2.235 bytes=97166448 guest_free=654552576
+voice_slot=stt resident
+voice_slots stt=1 tts=1 residency=1 seconds=6.780 guest_free=654552576
+guest_free_before=2111205424 guest_free_loaded=654552576 startup_wall_seconds=9.900009
+state=Ready
+stream_policy first_segment=40 clause_after=80 lead=1.50
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-00000000425abc80/s1-1.in tokens=55
+binding=RAM:voice-00000000425abc80/s1-2.in tokens=67
+sentences=2 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.360
+state=Preparing speech
+audio_timeline=start
+envelope=151 windows of 20 ms, peak 42reply=Olá Helena, um prazer! Como posso ajudar você hoje?
+
+state=Speaking
+history_turns=0
+generated_tokens=16 request_wall_seconds=7.065303
+reply=Olá Helena, um prazer! Como posso ajudar você hoje?
+shown=Ol� Helena, um prazer! Como posso ajudar voc� hoje?
+ahi_playback=0 bytes=133120 chunks=1 underruns=0 audio_seconds=3.019 playback_wall=3.025 gap_seconds=0.006
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.025 llm_first_token=3.795 llm_done=5.925 phonemize_start=5.925 synthesis_start=6.290 synthesis_done=6.975 audio_submitted=7.045 synthesis_end=7.045 playback_done=10.070
+display_frames=69
+envelope_total=151 windows in 1 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=40 clause_after=80 lead=1.50
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-00000000425abc80/s1-1.in tokens=75
+binding=RAM:voice-00000000425abc80/s1-2.in tokens=165
+sentences=2 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.410
+state=Preparing speech
+audio_timeline=start
+envelope=296 windows of 20 ms, peak 38
+state=Speaking
+binding=RAM:voice-00000000425abc80/s2-1.in tokens=165
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.430
+reply=A capital do Brasil é Brasília. Ela foi construída para substituir São Paulo como capital do país, pois São Paulo estava se tornando muito grande e desorganizada.
+history_turns=1
+generated_tokens=38 request_wall_seconds=12.749051
+reply=A capital do Brasil é Brasília. Ela foi construída para substituir São Paulo como capital do país, pois São Paulo estava se tornando muito grande e desorganizada.
+shown=A capital do Brasil � Bras�lia. Ela foi constru�da para substituir S�o Paulo como capital do pa�s, pois S�o Paulo estava se tornando muito grande e desorganizada.
+ahi_playback=0 bytes=401408 chunks=2 underruns=0 audio_seconds=9.102 playback_wall=9.135 gap_seconds=0.033
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.019 llm_first_token=3.794 phonemize_start=7.469 synthesis_start=7.884 synthesis_done=9.279 audio_submitted=9.284 llm_done=11.474 synthesis_end=12.744 playback_done=18.419
+display_frames=201
+envelope_total=456 windows in 2 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=40 clause_after=80 lead=1.50
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-00000000425abc80/s1-1.in tokens=223
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.385
+state=Preparing speech
+audio_timeline=start
+envelope=216 windows of 20 ms, peak 34
+state=Speaking
+binding=RAM:voice-00000000425abc80/s2-1.in tokens=243
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.000 run_seconds=0.428
+audio_timeline=restart
+envelope=270 windows of 20 ms, peak 41reply=Um sistema operacional é um software que controla e organiza a operação de um computador. Ele é responsável por gerenciar a memória, a CPU, a rede e outras funcionalidades do sistema.
+history_turns=2
+generated_tokens=45 request_wall_seconds=16.749996
+
+state=Speaking
+display_frames=90
+reply=Um sistema operacional é um software que controla e organiza a operação de um computador. Ele é responsável por gerenciar a memória, a CPU, a rede e outras funcionalidades do sistema.
+shown=Um sistema operacional � um software que controla e organiza a opera��o de um computador. Ele � respons�vel por gerenciar a mem�ria, a CPU, a rede e outras funcionalidades do sistema.
+ahi_playback=0 bytes=428544 chunks=2 underruns=1 audio_seconds=9.718 playback_wall=10.915 gap_seconds=1.197
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.020 llm_first_token=6.485 phonemize_start=9.880 synthesis_start=10.270 synthesis_done=11.220 audio_submitted=11.225 llm_done=15.070 synthesis_end=16.750 playback_done=22.140
+display_frames=126
+envelope_total=270 windows in 1 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=40 clause_after=80 lead=1.50
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-00000000425abc80/s1-1.in tokens=99
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.390
+state=Preparing speech
+audio_timeline=start
+envelope=118 windows of 20 ms, peak 36reply=A capital da Argentina é Buenos Aires.
+history_turns=3
+generated_tokens=8 request_wall_seconds=8.730310
+
+state=Speaking
+reply=A capital da Argentina é Buenos Aires.
+shown=A capital da Argentina � Buenos Aires.
+ahi_playback=0 bytes=103936 chunks=1 underruns=0 audio_seconds=2.357 playback_wall=2.370 gap_seconds=0.013
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.040 llm_first_token=6.670 llm_done=7.795 phonemize_start=7.795 synthesis_start=8.190 synthesis_done=8.725 audio_submitted=8.730 synthesis_end=8.730 playback_done=11.100
+display_frames=54
+envelope_total=118 windows in 1 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=40 clause_after=80 lead=1.50
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-00000000425abc80/s1-1.in tokens=39
+binding=RAM:voice-00000000425abc80/s1-2.in tokens=35
+sentences=2 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.370
+state=Preparing speech
+audio_timeline=start
+envelope=94 windows of 20 ms, peak 35reply=Sim, eu lembro. Você é Helena.
+history_turns=4
+generated_tokens=11 request_wall_seconds=5.485042
+
+state=Speaking
+reply=Sim, eu lembro. Você é Helena.
+shown=Sim, eu lembro. Voc� � Helena.
+ahi_playback=0 bytes=82432 chunks=1 underruns=0 audio_seconds=1.869 playback_wall=1.895 gap_seconds=0.026
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.040 llm_first_token=3.070 llm_done=4.685 phonemize_start=4.685 synthesis_start=5.060 synthesis_done=5.480 audio_submitted=5.485 synthesis_end=5.485 playback_done=7.380
+display_frames=43
+envelope_total=94 windows in 1 pieces
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (5 turns)

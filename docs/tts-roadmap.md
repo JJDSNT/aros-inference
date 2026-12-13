@@ -15,7 +15,7 @@ VO7 qualifies the prephonemized neural replay of Piper Faber pt-BR through the o
 | TB1 | Host conventional baseline (Flite or eSpeak NG subject to rights) and independent Piper reference; pt-BR corpus, phoneme and waveform fixtures, dynamic shape/operator audit |
 | TB2 | Native conventional PCM/WAV CLI, independent of speech.device and inference.library; native lifecycle and resource evidence |
 | TB3 | Native neural PCM/WAV CLI through existing inference.library if feasible; fixed seed where supported, token/shape/PCM parity and bounded output; stop for approval if new ABI/backend needed |
-| TB4 | Bounded chunk delivery and AHI playback; cancel, slow sink, underrun, device loss and repeated close; no claim of true model streaming |
+| TB4 | Bounded chunk delivery and AHI playback; cancel, slow sink, underrun, device loss and repeated close; no claim of true model streaming; segmentation and buffering kept separate, thresholds experimental, adaptive policy recorded ([streaming policy](voice-roadmap.md#streaming-speech-policy-refinement-of-tb4-and-tb5-2026-12-13)) |
 | TB5 | Voice manifests, language and capability query, multi-voice, pt-BR normalization, long text segmentation; vocal identity separate from the model, speaker IDs, consented cloning, compatible embeddings and expressive controls as negotiated capabilities ([refinement](voice-roadmap.md#vocal-identity-and-expressive-synthesis-refinement-of-vo2-vo3-and-tb5-2026-12-13)) |
 | TB6 | Experimental consumer API, optional Pestinha/agents, file export, timing/visemes where supported |
 | TB7 | Coexistence with KWS/SNN/generation, playback gating, optional barge-in research; measure contention early in TB3 |

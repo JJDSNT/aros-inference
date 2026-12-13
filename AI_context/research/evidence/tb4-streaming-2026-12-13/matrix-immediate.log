@@ -1,0 +1,94 @@
+error_log=RAM:KITTY.log
+guest_free_before_load=2107676864 largest=1235581888
+model_load_status=0
+session_open_status=0
+voice_slot=tts load_status=0 seconds=5.635 bytes=75513456 guest_free=755808416
+voice_slot=tts resident
+voice_slot=stt load_status=0 seconds=2.650 bytes=97236848 guest_free=658571424
+voice_slot=stt resident
+voice_slots stt=1 tts=1 residency=1 seconds=8.285 guest_free=658571744
+guest_free_before=2107676864 guest_free_loaded=658571744 startup_wall_seconds=11.195007
+state=Ready
+stream_policy first_segment=0 clause_after=80 lead=0.00
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-0000000042165c80/s1-1.in tokens=141
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.455
+state=Preparing speech
+audio_timeline=start
+envelope=135 windows of 20 ms, peak 32reply=Eu sou um assistente virtual desenvolvido em Português.
+history_turns=0
+generated_tokens=14 request_wall_seconds=7.195031
+
+state=Speaking
+reply=Eu sou um assistente virtual desenvolvido em Português.
+shown=Eu sou um assistente virtual desenvolvido em Portugu�s.
+ahi_playback=0 bytes=118784 chunks=1 underruns=0 audio_seconds=2.694 playback_wall=2.715 gap_seconds=0.021
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.030 llm_first_token=3.935 llm_done=6.075 phonemize_start=6.075 synthesis_start=6.540 synthesis_done=7.190 audio_submitted=7.195 playback_done=9.910
+display_frames=62
+envelope_total=135 windows in 1 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=0 clause_after=80 lead=0.00
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-0000000042165c80/s1-1.in tokens=75
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.375
+state=Preparing speech
+audio_timeline=start
+envelope=102 windows of 20 ms, peak 38
+state=Speaking
+binding=RAM:voice-0000000042165c80/s2-1.in tokens=237
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.010 run_seconds=0.635
+audio_timeline=restart
+envelope=263 windows of 20 ms, peak 37reply=A capital do Brasil é Brasília. Ela foi construída para ser uma cidade moderna e sustentável, com o objetivo de substituir São
+history_turns=1
+generated_tokens=32 request_wall_seconds=12.209978
+
+state=Speaking
+display_frames=41
+reply=A capital do Brasil é Brasília. Ela foi construída para ser uma cidade moderna e sustentável, com o objetivo de substituir São
+shown=A capital do Brasil � Bras�lia. Ela foi constru�da para ser uma cidade moderna e sustent�vel, com o objetivo de substituir S�o
+ahi_playback=0 bytes=321536 chunks=2 underruns=1 audio_seconds=7.291 playback_wall=11.435 gap_seconds=4.144
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.040 llm_first_token=3.990 phonemize_start=5.200 synthesis_start=5.580 synthesis_done=6.020 audio_submitted=6.025 llm_done=10.015 playback_done=17.460
+display_frames=121
+envelope_total=263 windows in 1 pieces
+state=Ready
+turn_done=0
+stream_policy first_segment=0 clause_after=80 lead=0.00
+generation_submitted
+state=Thinking
+state=Preparing speech
+binding=RAM:voice-0000000042165c80/s1-1.in tokens=213
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.430
+state=Preparing speech
+audio_timeline=start
+envelope=225 windows of 20 ms, peak 34reply=Um sistema operacional é um software que controla e organiza a operação do computador.
+history_turns=2
+generated_tokens=20 request_wall_seconds=11.504964
+
+state=Speaking
+reply=Um sistema operacional é um software que controla e organiza a operação do computador.
+shown=Um sistema operacional � um software que controla e organiza a opera��o do computador.
+ahi_playback=0 bytes=198144 chunks=1 underruns=0 audio_seconds=4.493 playback_wall=4.520 gap_seconds=0.027
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=command command=0.000 llm_submitted=0.060 llm_first_token=6.475 llm_done=9.935 phonemize_start=9.935 synthesis_start=10.370 synthesis_done=11.495 audio_submitted=11.500 playback_done=16.020
+display_frames=104
+envelope_total=225 windows in 1 pieces
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (3 turns)

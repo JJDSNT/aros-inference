@@ -53,9 +53,13 @@ enum VoiceEventType {
     VOICE_EXIT,       /* status: 0 when every handle was released; stage: 1 when the library
                          was expunged, 0 when another opener defers it */
     VOICE_HEARD,      /* text: the transcript of a listen turn, before generation */
-    VOICE_ENVELOPE    /* text: unsigned bytes, the reply's playback envelope, sent before the
-                         PLAYING state; status: number of bytes; stage: window in ms. Each byte
-                         is the mean absolute amplitude of one window, 255 = full scale. */
+    VOICE_ENVELOPE,   /* text: unsigned bytes, the playback envelope from the start of the
+                         audio, sent before the PLAYING state; status: number of bytes; stage:
+                         window in ms. Each byte is the mean absolute amplitude of one window,
+                         255 = full scale. Sent again with PLAYING when playback restarts after
+                         an underrun: the timeline starts over at that audio. */
+    VOICE_ENVELOPE_MORE /* text, status, stage: as VOICE_ENVELOPE, for audio that continues the
+                         current timeline without a gap; append it. */
 };
 
 enum VoiceStage {

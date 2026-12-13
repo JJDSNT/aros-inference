@@ -1,0 +1,24 @@
+== first40.log
+  first_token= 4.33 gen= 2.20 audio-after-gen=+1.09 end-after-gen= 3.81
+  first_token= 9.81 gen= 7.00 audio-after-gen=-1.03 end-after-gen= 6.18
+  first_token= 5.65 gen= 3.23 audio-after-gen=+1.60 end-after-gen= 6.12
+== first40lead15.log
+  first_token= 3.75 gen= 1.89 audio-after-gen=+1.04 end-after-gen= 3.77
+  first_token= 4.19 gen= 6.36 audio-after-gen=-0.93 end-after-gen= 6.29
+  first_token= 5.27 gen= 2.97 audio-after-gen=+1.37 end-after-gen= 5.90
+== immediate.log
+  first_token= 3.91 gen= 2.14 audio-after-gen=+1.12 end-after-gen= 3.83
+  first_token= 3.95 gen= 6.03 audio-after-gen=-3.99 end-after-gen= 7.45
+  first_token= 6.42 gen= 3.46 audio-after-gen=+1.56 end-after-gen= 6.08
+== kitty-listen.log
+  first_token= 3.93 gen= 2.13 audio-after-gen=+0.69 end-after-gen= 2.52
+== kitty-text.log
+  first_token= 4.08 gen= 2.00 audio-after-gen=+1.12 end-after-gen= 3.85
+== lead25.log
+  first_token= 4.19 gen= 2.25 audio-after-gen=+1.24 end-after-gen= 3.95
+  first_token= 4.71 gen= 7.14 audio-after-gen=+2.30 end-after-gen= 9.61
+  first_token= 6.41 gen= 3.50 audio-after-gen=+1.71 end-after-gen= 6.24
+== off.log
+  first_token= 3.84 gen= 2.00 audio-after-gen=+1.10 end-after-gen= 3.81
+  first_token= 3.73 gen= 4.55 audio-after-gen=+1.87 end-after-gen= 9.19
+  first_token= 5.89 gen= 3.29 audio-after-gen=+1.52 end-after-gen= 6.03

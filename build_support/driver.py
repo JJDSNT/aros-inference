@@ -107,11 +107,11 @@ def build_voice_dialogue():
     headers = BUILD / "hosted-x86_64/language/Developer/include"
     # The Shell client and the worker it starts from the same directory.
     programs = {"voice-dialogue": ["voice-dialogue.c", "voice-client.c"],
-                "voice-worker": ["voice-worker.c", "voice-sessions.c"]}
+                "voice-worker": ["voice-worker.c", "voice-sessions.c", "voice-playback.c", "voice-segmenter.c"]}
     inputs = [Path(__file__), headers / "proto/inference.h", headers / "libraries/inference.h",
               *(apps / name for name in ("voice-worker.h", "voice-client.h", "voice-dialogue.c",
                                          "voice-client.c", "voice-worker.c", "voice-sessions.h",
-                                         "voice-sessions.c"))]
+                                         "voice-sessions.c", "voice-playback.h", "voice-playback.c", "voice-segmenter.h", "voice-segmenter.c"))]
     key = fingerprint(inputs, [sdk_key])[:20]
     stage = BUILD / "work" / f"voice-dialogue-{key}" / "stage"
     for name, sources in programs.items():

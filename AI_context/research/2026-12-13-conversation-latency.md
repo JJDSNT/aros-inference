@@ -108,3 +108,24 @@ Checks passed after these changes: `voice-dialogue-ptbr`,
 `kitty` (AVX2, Qwen 1.5B). Remaining on the path: first token 3–5 s
 (prefill, 8-token microbatches kept), generation 1–3.5 s, phonemization
 0.4 s, then TB4 streaming.
+
+## TB4: streamed speech (2026-12-13)
+
+Third intervention: generated text is segmented as it arrives (`apps/voice-segmenter.c`), each segment is phonemized and rendered with the resident TTS slot while generation continues in the library task, and the chunks play back to back through AHI double buffering (`apps/voice-playback.c`). KITTY appends the envelope of each chunk (`VOICE_ENVELOPE_MORE`) and restarts its timeline after an underrun (`VOICE_ENVELOPE` with `PLAYING`). Segmentation and buffering are separate components; their thresholds are experimental settings (`VoiceStreaming`, `VoiceFirstSegment`, `VoiceClauseAfter`, `VoicePlaybackLead` in ENV:), policy in [the roadmap](../../docs/voice-roadmap.md#streaming-speech-policy-refinement-of-tb4-and-tb5-2026-12-13), external references in [the references note](2026-12-13-streaming-speech-references.md).
+
+**Policy matrix** (AVX2, Qwen2.5 1.5B, one boot, identical replies under every policy). Times relative to the end of generation, because generation time varied between runs of the same reply (host noise). [Evidence](evidence/tb4-streaming-2026-12-13/)
+
+| Reply | Off | Immediate | Lead 2.5 s | First 40 chars | First 40 + lead 1.5 s |
+|---|---:|---:|---:|---:|---:|
+| Short (55 chars, 1 segment): audio after generation | +1.10 | +1.12 | +1.24 | +1.09 | +1.04 |
+| Medium (86 chars, 1 segment) | +1.52 | +1.56 | +1.71 | +1.60 | +1.37 |
+| Long (126 chars, 2 segments): audio after generation | +1.87 | −3.99 | +2.30 | −1.03 | −0.93 |
+| Long: gap in playback | 0.02 | **4.14 (underrun)** | 0.01 | 0.02 | 0.03 |
+| Long: end of playback after generation | 9.19 | 7.45 | 9.61 | 6.18 | 6.29 |
+
+- Short and medium replies: no regression (one segment either way).
+- Long replies: audio starts about 1 s before generation ends instead of 1.9 s after, and the reply finishes about 3 s sooner, without gaps, with the first segment at least 40 characters and a 1.5 s lead (the defaults now).
+- Starting each segment at once gave a 4.1 s pause mid-reply: the first segment was 0.8 s of speech.
+- **Contention:** synthesizing during generation slowed generation by 1.5–2.5 s through the library's backend lock; this bounds the net gain and is the measurement the deadline-scheduling research asked for before any scheduling change.
+
+**Context and reply length.** The 32-token reply cap cut a long reply mid-word ("…substituir São"). The cap is now 64 tokens and the Session context 512 positions (experimental settings, [E4 contract](../../docs/e4-experimental.md)); history holds up to 8 turns, the context deciding how many fit. In a five-turn conversation the reply to "Você lembra qual é o meu nome?" was "Seu nome é João" with a 4-turn history (the turn with the name had been dropped) and "Sim, eu lembro. Você é Helena." with 8. Underruns seen: one 1.2–1.6 s pause in a 9.7 s reply (AVX2) and one 0.24–0.32 s pause at a sentence boundary on the slower scalar 0.5B profile; the adaptive lead recorded in the roadmap addresses them, outside this increment's scope.

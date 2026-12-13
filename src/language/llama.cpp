@@ -26,12 +26,12 @@ struct InfLanguageSession {
     // microbatches aligned to position 0 qualify: the vector kernels round
     // full and partial batches differently, and single-token decoding uses
     // another path. Reusing other entries would change later logits.
-    llama_token cached[256];
+    llama_token cached[INF_LANGUAGE_CONTEXT];
     unsigned reusable;
 };
 
 namespace {
-constexpr unsigned context_length = 256;
+constexpr unsigned context_length = INF_LANGUAGE_CONTEXT;
 constexpr unsigned microbatch = 8;
 constexpr uint64_t MiB = 1024 * 1024;
 constexpr unsigned session_limit = 2;

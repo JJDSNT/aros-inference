@@ -93,7 +93,8 @@ int main(void)
     ULONG sequence;
     struct InfAsyncStatus status;
     char bytes[256];
-    char long_prompt[300];
+    /* About 600 tokens: beyond the Session's context (512 positions). */
+    char long_prompt[1200];
     for (unsigned i = 0; i < sizeof(long_prompt); ++i)
         long_prompt[i] = i % 2 ? 'a' : ' ';
     struct InfGeneration too_long = {

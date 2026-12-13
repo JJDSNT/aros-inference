@@ -286,6 +286,9 @@ def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
                         trace = guest / "dialogue.log"
                         while not active.done() and time.monotonic() < deadline:
                             if trace.exists() and trace.read_text().count("ahi_capture_rate=16000 start=0") >= number:
+                                # A person answers a moment after the reply ends; the
+                                # capture re-arms at once since streamed playback.
+                                time.sleep(3.0)
                                 run("paplay", "--device", sink, out / f"input-{number}.wav")
                                 break
                             time.sleep(.02)

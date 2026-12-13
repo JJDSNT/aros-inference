@@ -66,6 +66,10 @@ def main():
                 continue
             if start in marks and end in marks:
                 print(f"  {name:<14} {marks[end] - marks[start]:7.3f}")
+        if marks.get("phonemize_start", 0) < marks.get("llm_done", 0):
+            # Streaming: speech of the first segment overlaps generation.
+            order = sorted((v, k) for k, v in marks.items() if k != "command" or reference == "command")
+            print("  timeline: " + "  ".join(f"{k}={v:.3f}" for v, k in order))
         if "audio_submitted" in marks:
             print(f"  {'TO AUDIO':<14} {marks['audio_submitted']:7.3f}  from {reference}")
         if "playback_done" in marks and "audio_submitted" in marks:

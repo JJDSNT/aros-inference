@@ -175,6 +175,28 @@ Owner refinement; no new milestone and nothing implemented by it. Modern synthes
 
 These enrich the existing contracts and keep them modular: the voice consumer layer owns voice selection and expressive parameters, inference.library runs whatever model renders them, and ModelHub knows what exists.
 
+### Streaming speech policy (refinement of TB4 and TB5, 2026-12-13)
+
+Owner direction during the first TB4 increment. TB4 delivers generated text to speech as it arrives. Two components stay separate and reusable:
+
+- **Linguistic segmentation** (TB5 boundary, `apps/voice-segmenter.c`) decides only where text may be cut without hurting prosody or intelligibility: sentence ends first, then clause marks once a segment is long, never inside a template marker or past the reply's first line. It knows nothing of the language model, the synthesizer or the audio device.
+- **Buffering and playback** (TB4, `apps/voice-playback.c`) decides only when queued audio starts. It holds the first audio until a lead, measured in seconds of audio, is queued or the producer has finished. Chunks play back to back with AHI double buffering. An underrun restarts the display timeline. Stop aborts the active write and drops the queue.
+
+The streaming policy stays configurable (including off, `VoiceStreaming 0`): its benefit depends on the models, backends and resources. The first matrix (2026-12-13) measured that synthesis during generation slows generation by 1.5–2.5 s through the shared backend lock, which bounds the net gain on hosted x86_64. Every threshold is an experimental parameter, not an architectural limit: the minimum length of the first segment, the length after which a clause mark may cut, and the playback lead. All three can be set from the environment for measurement. Nothing in the policy depends on a particular model or backend.
+
+Not implemented in this increment and kept as possibilities, to be qualified with measurements before adoption:
+
+- **Adaptive lead:** derive it from the measured speeds. If the producer makes audio of duration D in time P, and text arrives at rate R, a lead L avoids underruns while L ≥ P − D for the next segment. Estimate P per backend and per guest from recent segments instead of using a constant.
+- **Adaptive segmentation:** choose the first-segment length from the same speeds, so that the first chunk is long enough to cover the production of the second.
+- **Duration estimates before synthesis:** estimate segment duration from phoneme counts or speaking rate to decide earlier, and correct the estimate with the measured duration.
+- **Progressive adjustment from underruns:** increase the lead after an observed underrun and decay it slowly over gap-free turns, bounded so that the first audio never waits for the whole reply unless the producer is slower than real time.
+- **Queue occupancy in time:** expose the queued duration (already used for the lead) as the input of the adaptive policy and as a trace for evaluation.
+- **Model-side streaming:** synthesizers that stream audio within a segment, and streaming STT (S4), fit the same queue; the segmenter then becomes a prosody hint rather than a hard cut.
+
+External references (NeMo, LiveKit `SentenceStreamPacer`, Pipecat, Hugging Face speech-to-speech, NetEq, VoxServe, LocalAI, Qwen3-TTS, vLLM-Omni), as verified, and their applicability are in [the streaming speech references](../AI_context/research/2026-12-13-streaming-speech-references.md). The most transferable is pacing the synthesizer's text feed by the audio remaining in the queue. Deadline-aware scheduling in the library is cross-project research (aros-sapience pipeline coordination), to be preceded by measuring contention.
+
+Qualification compares short, medium and long replies, measuring separately the time to first audio, the continuity of playback (chunks, underruns, gap time) and the total reply duration. Gains are not required on every short reply. The rule is no unnecessary regression on short replies and a benefit on long ones, with natural speech.
+
 ## Milestones
 
 | ID | Scope and acceptance evidence | Detailed references |
