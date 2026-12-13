@@ -1,5 +1,15 @@
 # Current state — 2026-12-12
 
+**2026-12-13: model query and a priority defect (Passarela Express E2).**
+ISSUE-0028 adds `InfQueryModelFileA` (library version 7), the feasibility
+query of ADR 0002: support, metadata, estimate and an advisory verdict
+without loading; `make check-hosted-x86_64-model-query` passes.
+[Model query](issues/ISSUE-0028.md). The E2 checks found ISSUE-0029,
+**priority pending**, present on `main`: a second process that reads a
+model through a resident inference.library (not expunged after the first
+process) traps in posixc or hangs. Fix not started.
+[Resident library defect](issues/ISSUE-0029.md)
+
 **2026-12-13: reference SDK pair changed.** `~/aros-sdk/hosted-x86_64/current` is now `2026-12-12-37ec9a91d0-image` (AROS `37ec9a91d0`, GCC 10.5.0, binutils 2.32), promoted after an integrated qualification in which this project's full matrix passed without overrides (evidence in the pair's `qualification/consumers.txt`). Its kernel carries the XSAVE fix of AROS PR #2659 and its image the ALSA driver of PR #2620 (the same `ahi.device` `325494f1…` and `alsa.audio` `d5dc2af8…` used before as overlays), so `AROS_TEST_KERNEL` and the AHI settings are now optional, for testing other builds only. Build caches are keyed on the pair and rebuild once. `build_support/driver.py` accepts the pair's single `crosstools/` prefix.
 
 Language admission now derives memory requirements from the GGUF header

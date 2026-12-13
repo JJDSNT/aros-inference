@@ -151,6 +151,25 @@ def language_admission(image, stage, out, cache):
         require_log(guest / "admit.log", "E4 ADMISSION PASS")
         print(f"admission {name}: pass", flush=True)
 
+def model_query(image, stage, out, cache):
+    """Model query (ADR 0002 feasibility query) on the llama.cpp and ORT backends."""
+    model, config = (fixture(cache, name) for name in ("piper-faber-model", "piper-faber-config"))
+    python = voice_reference(out, cache)
+    run(python, ROOT / "tests/voice/piper_fixture.py", "prepare", model, config, out)
+    guest = make_guest(image, out)
+    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+    compile_client(image, stage, ROOT / "tests/e4/query-client.c", guest / "C/e4query")
+    shutil.copy2(fixture(cache, "smollm"), guest / "e4-model.gguf")
+    run(sys.executable, ROOT / "tests/e4/make-architecture-gguf.py", "gpt2", guest / "e4-gpt2.gguf")
+    (guest / "e4-garbage").write_bytes(b"garbage, neither GGUF nor ORT")
+    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + "\nmemory 512\n")
+    boot(guest, out, ["C:e4query SYS:e4-model.gguf SYS:e4-gpt2.gguf SYS:e4-garbage SYS:faber.ort "
+                      ">SYS:query.log"], timeout=180)
+    require_log(guest / "query.log", "E4 QUERY PASS")
+
+
 def language_reuse(image, stage, out, cache):
     """KV prefix reuse equals a fresh Session, including after cancellation."""
     guest = make_guest(image, out)
@@ -901,7 +920,7 @@ ctl.!default {{ type pulse }}
     run(python, reference, "check", out, guest)
 
 
-CHECKS = {"core": core, "language": language, "language-admission": language_admission, "language-reuse": language_reuse, "voice-dialogue": voice_dialogue,
+CHECKS = {"core": core, "language": language, "language-admission": language_admission, "language-reuse": language_reuse, "model-query": model_query, "voice-dialogue": voice_dialogue,
           "voice-dialogue-ptbr": voice_dialogue_ptbr,
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
@@ -926,6 +945,8 @@ def main():
                 key += "-trace"
         if key in ("language-admission", "language-reuse"):
             key = "language"
+        if key == "model-query":
+            key = "dialogue" + LLAMA_VARIANT
         if key.startswith("language"):
             key += LLAMA_VARIANT
         stage = BUILD / "hosted-x86_64" / ("stt" if key in ("half-duplex", "full-duplex") else key)

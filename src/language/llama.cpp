@@ -255,6 +255,70 @@ static void read_log_threshold()
         log_threshold = GGML_LOG_LEVEL_DEBUG;
 }
 
+// The family check shared by the query and the load.
+static bool qualified_family(const Metadata &metadata)
+{
+    // Qualified families. Other llama.cpp architectures need their own
+    // tokenizer, template and generation checks before admission.
+    return !std::strcmp(metadata.architecture, "llama") ||
+           !std::strcmp(metadata.architecture, "qwen2");
+}
+
+// Feasibility query (ADR 0002): the same header read, family check and
+// estimate as a load, without loading. The caller holds the backend lock
+// and has cleared the report.
+extern "C" LONG inf_llama_query(CONST_STRPTR path, InfModelReport *report)
+{
+#ifdef INFERENCE_LLAMA_AVX2
+    report->flags |= INF_REPORT_PROFILE_AVX2;
+#endif
+    Metadata metadata = {};
+    LONG status = read_metadata(path, metadata);
+    if (status == INF_INVALID)
+        return status;
+    report->support = INF_SUPPORT_NO;
+    report->reason = status;
+    if (status != INF_OK)
+        return INF_OK;
+    std::snprintf(report->architecture, sizeof(report->architecture), "%s", metadata.architecture);
+    report->tensor_bytes = metadata.tensor_bytes;
+    report->largest_tensor_bytes = metadata.largest_tensor;
+    report->vocabulary = metadata.vocabulary;
+    report->layers = metadata.layers;
+    report->embedding = metadata.embedding;
+    report->heads = metadata.heads;
+    report->kv_heads = metadata.kv_heads;
+    report->flags |= INF_REPORT_METADATA;
+#ifdef INFERENCE_LLAMA_AVX2
+    if (!vector_support()) {
+        report->reason = INF_UNSUPPORTED;
+        return INF_OK;
+    }
+#endif
+    if (!qualified_family(metadata)) {
+        report->reason = INF_UNSUPPORTED;
+        return INF_OK;
+    }
+    report->support = INF_SUPPORT_YES;
+    const Requirements required = estimate(metadata);
+    report->resource = INF_RESOURCE_SYSTEM_MEMORY;
+    report->context_length = context_length;
+    report->model_bytes = required.model;
+    report->model_contiguous_bytes = required.model_contiguous;
+    report->session_bytes = required.session;
+    report->flags |= INF_REPORT_ESTIMATE;
+    report->available_bytes = AvailMem(MEMF_ANY);
+    report->largest_free_bytes = AvailMem(MEMF_ANY | MEMF_LARGEST);
+    report->reserve_bytes = INF_SYSTEM_RESERVE;
+    report->flags |= INF_REPORT_CONDITION;
+    if (models)
+        report->verdict = INF_VERDICT_BUSY;
+    else
+        report->verdict = admit(required.model + required.session, required.model_contiguous)
+                              ? INF_VERDICT_ADMIT : INF_VERDICT_INSUFFICIENT;
+    return INF_OK;
+}
+
 extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
 {
 #ifdef INFERENCE_LLAMA_AVX2
@@ -265,9 +329,7 @@ extern "C" LONG inf_llama_load(CONST_STRPTR path, void **model)
     LONG status = read_metadata(path, metadata);
     if (status != INF_OK)
         return status;
-    // Qualified families. Other llama.cpp architectures need their own
-    // tokenizer, template and generation checks before admission.
-    if (std::strcmp(metadata.architecture, "llama") && std::strcmp(metadata.architecture, "qwen2"))
+    if (!qualified_family(metadata))
         return INF_UNSUPPORTED;
     if (models)
         return INF_BUSY;

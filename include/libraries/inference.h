@@ -23,6 +23,52 @@
 #define INF_GENERATION_OPTIONS_VERSION 6
 #define INF_GENERATION_PARSE_SPECIAL 1
 
+/* Model query (ADR 0002 feasibility query), library version 7. It reads the
+ * artifact's header and never loads a model. The report keeps the four
+ * categories of ADR 0002 apart: descriptive metadata (the artifact only),
+ * the resource estimate (artifact, backend, build profile, configuration),
+ * and the admission condition, an advisory verdict against the resources
+ * free when the query ran. Admission at load time still decides. */
+#define INF_MODEL_QUERY_VERSION 7
+
+#define INF_SUPPORT_UNKNOWN 0     /* the backend cannot tell without loading */
+#define INF_SUPPORT_YES 1
+#define INF_SUPPORT_NO 2          /* reason holds the status a load would return */
+
+#define INF_REPORT_METADATA 1     /* architecture .. kv_heads are valid */
+#define INF_REPORT_ESTIMATE 2     /* resource .. session_bytes are valid */
+#define INF_REPORT_CONDITION 4    /* available_bytes .. verdict are valid */
+#define INF_REPORT_PROFILE_AVX2 8 /* the backend was built with AVX2 kernels */
+
+#define INF_RESOURCE_SYSTEM_MEMORY 1
+
+#define INF_VERDICT_UNKNOWN 0
+#define INF_VERDICT_ADMIT 1        /* the estimate fits the memory free now */
+#define INF_VERDICT_INSUFFICIENT 2 /* it does not: a load now would fail admission */
+#define INF_VERDICT_BUSY 3         /* the backend holds its maximum of models */
+
+#define INF_MODEL_ARCHITECTURE_BYTES 32
+
+/* Set size to sizeof(struct InfModelReport). Later versions only append. */
+struct InfModelReport {
+    ULONG size;
+    ULONG backend, format;
+    ULONG support;
+    LONG reason;
+    ULONG flags;
+    /* Descriptive metadata. */
+    char architecture[INF_MODEL_ARCHITECTURE_BYTES];
+    UQUAD tensor_bytes, largest_tensor_bytes, vocabulary;
+    ULONG layers, embedding, heads, kv_heads;
+    /* Resource estimate: model load, its largest contiguous block, and one
+     * session at context_length positions (0 when the load includes it). */
+    ULONG resource, context_length;
+    UQUAD model_bytes, model_contiguous_bytes, session_bytes;
+    /* Admission condition when the query ran. */
+    UQUAD available_bytes, largest_free_bytes, reserve_bytes;
+    ULONG verdict;
+};
+
 struct InfGeneration {
     ULONG size;
     CONST_APTR prompt;
