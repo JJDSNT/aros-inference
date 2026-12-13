@@ -1,0 +1,13 @@
+.inference-build/e2-regress.log:PASS hosted-x86_64 core
+.inference-build/e2-regress.log:PASS hosted-x86_64 language
+.inference-build/e2-regress.log:E4 REUSE PASS
+.inference-build/e2-regress.log:E4 REUSE PASS
+.inference-build/e2-regress.log:PASS hosted-x86_64 language-reuse
+.inference-build/e2-regress.log:admission session-refused: pass
+.inference-build/e2-regress.log:admission model-refused: pass
+.inference-build/e2-regress.log:admission fragmented-then-admitted: pass
+.inference-build/e2-regress.log:admission large-admitted: pass
+.inference-build/e2-regress.log:admission contiguous-model-refused: pass
+.inference-build/e2-regress.log:PASS hosted-x86_64 language-admission
+.inference-build/e2-regress-ort.log:PASS hosted-x86_64 tts
+.inference-build/e2-regress-ort.log:PASS hosted-x86_64 stt

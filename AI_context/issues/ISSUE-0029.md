@@ -1,6 +1,6 @@
 # ISSUE-0029 — A second process fails through a resident inference.library
 
-Status: open defect, **priority pending** (owner, 2026-12-13). Found the
+Status: open defect, **priority: next work item** (owner decision, 2026-12-13: fix the root cause before the Passarela E3 qualification; no workaround in clients, no artificial restriction on the library lifecycle; scope bounded to this defect). Found the
 same day by the Passarela Express E2 checks (aros-passarela ISSUE-0001).
 Present on `main` before ISSUE-0028. The owner decided not to start the fix
 now: Passarela's functions are qualified in isolation, and the integrated

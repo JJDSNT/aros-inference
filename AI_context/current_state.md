@@ -5,7 +5,7 @@ ISSUE-0028 adds `InfQueryModelFileA` (library version 7), the feasibility
 query of ADR 0002: support, metadata, estimate and an advisory verdict
 without loading; `make check-hosted-x86_64-model-query` passes.
 [Model query](issues/ISSUE-0028.md). The E2 checks found ISSUE-0029,
-**priority pending**, present on `main`: a second process that reads a
+**priority: next work item**, present on `main`: a second process that reads a
 model through a resident inference.library (not expunged after the first
 process) traps in posixc or hangs. Fix not started.
 [Resident library defect](issues/ISSUE-0029.md)

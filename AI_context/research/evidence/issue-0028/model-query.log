@@ -1,0 +1,20 @@
+E4 QUERY ARGUMENTS PASS
+query smollm status=0 backend=3 format=3 support=1 reason=0 flags=7 architecture=llama tensor_bytes=103668480 largest_tensor_bytes=30081024 vocabulary=49152 layers=30 embedding=576 heads=9 kv_heads=3 resource=1 context_length=512 model_bytes=137410736 model_contiguous_bytes=103668480 session_bytes=81723392 available_bytes=515963696 largest_free_bytes=490014160 reserve_bytes=16777216 verdict=1
+query smollm free_before=515963696 free_after=515963696
+E4 QUERY SMOLLM PASS
+query smollm-low-memory status=0 backend=3 format=3 support=1 reason=0 flags=7 architecture=llama tensor_bytes=103668480 largest_tensor_bytes=30081024 vocabulary=49152 layers=30 embedding=576 heads=9 kv_heads=3 resource=1 context_length=512 model_bytes=137410736 model_contiguous_bytes=103668480 session_bytes=81723392 available_bytes=52493104 largest_free_bytes=34925232 reserve_bytes=16777216 verdict=2
+query smollm-low-memory free=52493104 load_status=4
+E4 QUERY LOW MEMORY PASS
+query smollm-loaded status=0 backend=3 format=3 support=1 reason=0 flags=7 architecture=llama tensor_bytes=103668480 largest_tensor_bytes=30081024 vocabulary=49152 layers=30 embedding=576 heads=9 kv_heads=3 resource=1 context_length=512 model_bytes=137410736 model_contiguous_bytes=103668480 session_bytes=81723392 available_bytes=390095392 largest_free_bytes=368965600 reserve_bytes=16777216 verdict=3
+E4 QUERY BUSY PASS
+query other-architecture status=0 backend=3 format=3 support=2 reason=2 flags=1 architecture=gpt2 tensor_bytes=16 largest_tensor_bytes=16 vocabulary=2 layers=1 embedding=4 heads=1 kv_heads=1 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+E4 QUERY UNSUPPORTED ARCHITECTURE PASS
+query garbage-gguf status=0 backend=3 format=3 support=2 reason=3 flags=0 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+query garbage-ort status=0 backend=4 format=5 support=2 reason=3 flags=0 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+query unknown-format status=0 backend=4294967295 format=99 support=2 reason=2 flags=0 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+query memory-format status=0 backend=1 format=1 support=2 reason=2 flags=0 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+query backend-format-mismatch status=0 backend=4 format=3 support=2 reason=2 flags=0 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=0 context_length=0 model_bytes=0 model_contiguous_bytes=0 session_bytes=0 available_bytes=0 largest_free_bytes=0 reserve_bytes=0 verdict=0
+E4 QUERY UNKNOWN AND MALFORMED PASS
+query piper-ort status=0 backend=4 format=5 support=0 reason=0 flags=6 architecture=- tensor_bytes=0 largest_tensor_bytes=0 vocabulary=0 layers=0 embedding=0 heads=0 kv_heads=0 resource=1 context_length=0 model_bytes=144303040 model_contiguous_bytes=63762912 session_bytes=0 available_bytes=513395232 largest_free_bytes=476114960 reserve_bytes=16777216 verdict=1
+E4 QUERY ORT PASS
+E4 QUERY PASS
