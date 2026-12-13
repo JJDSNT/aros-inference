@@ -1,0 +1,10 @@
+# Pinned inputs for the "Ei, KITTY!" wake model (host training only; nothing here is shipped).
+# id	url	sha256	license and notes
+tiny-keyword-spotting	https://github.com/hsiang26/tiny-keyword-spotting/archive/a15fe434cfb7e5aa8af237b3aeb5ed1c7ee20045.tar.gz	(see .voice-work/inputs/aros-tiny-kws.tar.gz)	GPL-3.0; trainer run as a host tool, not linked or shipped
+pt_BR-faber-medium	https://huggingface.co/rhasspy/piper-voices/resolve/d5de91c972ba5a13cea0e77a63fda1623faac2c1/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx	858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7	dataset CC0 (NabuCasa voice-datasets); fine-tuned from lessac medium
+pt_BR-cadu-medium	https://huggingface.co/rhasspy/piper-voices/resolve/d5de91c972ba5a13cea0e77a63fda1623faac2c1/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx	765f0809a6ea9035d4a6d0d008dbf8876e68b2dd32029312672fa8f405bdb535	dataset CC0 (NabuCasa voice-datasets); fine-tuned from lessac medium
+pt_BR-jeff-medium	https://huggingface.co/rhasspy/piper-voices/resolve/d5de91c972ba5a13cea0e77a63fda1623faac2c1/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx	3a6f4c46355813c2b7bbc4d16b6d13d60ed72074b952a393baace82a7d0c94b5	dataset CC0 (NabuCasa voice-datasets); fine-tuned from lessac medium
+pt_BR-edresson-low	https://huggingface.co/rhasspy/piper-voices/resolve/d5de91c972ba5a13cea0e77a63fda1623faac2c1/pt/pt_BR/edresson/low/pt_BR-edresson-low.onnx	de4cecee38b30bb1a6378a337af605d59f0c377df702c6a6752870db8991cd84	dataset CC BY 4.0 (TTS-Portuguese-Corpus); fine-tuned from ryan low
+en_US-libritts_r-medium	https://huggingface.co/rhasspy/piper-voices/resolve/d5de91c972ba5a13cea0e77a63fda1623faac2c1/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx	10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195	dataset CC BY 4.0 (LibriTTS-R, 904 speakers); fine-tuned from lessac medium
+speech-commands-v0.02	http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz	(recorded at download)	CC BY 4.0; negatives (upstream prepare.py)
+fma-small	(Hugging Face stream, upstream prepare.py FMA_HF)	(recorded at download)	per-track Creative Commons licenses; music negatives

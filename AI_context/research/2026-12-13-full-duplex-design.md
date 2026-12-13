@@ -66,6 +66,47 @@ Proposed policy:
 
 The proportional position is accurate to about a word or two, because Piper speaks at a roughly uniform rate. Exact alignment from the synthesizer's phoneme durations is a later refinement, once a backend exposes them. The client receives the played text with the turn result, so KITTY can show what was heard.
 
+## Architectural references for future evolution (owner, 2026-12-13)
+
+Recorded at the owner's request when step C was approved. These are
+references for later evolution, not new requirements or acceptance
+criteria of this increment.
+
+- **Barge-in in the audio process.** Detecting the interruption and
+  stopping playback inside voice-audio keeps the interruption independent
+  of the worker's availability and of the inference backends: a busy
+  generation, synthesis or model load must not delay the person's
+  ability to interrupt.
+- **Echo cancellation as an interface.** The echo engine is selected per
+  audio route and allows different implementations: pass-through (a
+  headset or a route without an acoustic echo path), SpeexDSP and WebRTC
+  AEC3, with their render reference and delay estimate behind the same
+  interface. The detector and the owner do not depend on which one runs.
+- **The start of the user's speech.** Keeping the beginning of what the
+  person says when they barge in (the pre-roll and the speech run that
+  triggered the barge-in) is an important property of the conversational
+  experience, not an implementation detail.
+- **Played text is an approximation.** Estimating the text of a partly
+  played segment in proportion to the audio played is acceptable for this
+  proof of concept, but it is an approximation. More precise
+  correspondence between synthesized text, played audio and what was
+  actually heard (for example timing from the synthesizer, word or
+  phoneme alignment, output latency) can be evaluated later.
+- **History belongs to the future agent layer.** How this test bench
+  manages history (played text, merged interruptions, trimming) must not
+  anticipate or limit the responsibilities of the future agentic layer,
+  which will own memory and context policy.
+- **Modes stay configurable.** Half duplex and full duplex remain
+  configurable operating modes, and neither depends on a specific wake
+  word model.
+
+- Test-bench optimization (owner, 2026-12-13): the voice test bench keeps
+  only the first line of a reply, but generation continues to the token
+  cap after the line break (observed: about 20 s of discarded generation
+  after "…Minas Gerais:"). Stopping generation at that break is an
+  optimization specific to this bench, not a general restriction: the
+  conversational pipeline must support multi-paragraph replies.
+
 ## Evaluation criteria (owner refinement)
 
 The main criterion is functional behaviour:
@@ -101,3 +142,57 @@ Diagnosis, following the evaluation criteria: the failure is in the environment 
 2. Audio component with capture, playback queue and reference ring, plus half-duplex hands-free (wake word, follow-up turn) on it. Then the intermediate stability milestone.
 3. Echo canceller interface with the SpeexDSP engine, alignment, barge-in detector and the history policy. KITTY controls for mode and barge-in.
 4. Replay checks: echo-only control, barge-in with speech, wake word positive and negative, Stop, follow-up, release on exit. Then sessions with the owner over several turns.
+
+## Steps B and C: host results (2026-12-13)
+
+Hosted x86_64, executed (not source findings). Evidence:
+[evidence/full-duplex](evidence/full-duplex/).
+
+- **Audio process.** `C:voice-audio` owns capture (AHI record hook,
+  16 kHz), the playback queue, WebRTC VAD endpointing and the barge-in
+  detector, at priority 5, without calling inference.library. Half
+  duplex is the default; `VoiceDuplex=full` selects full duplex. The
+  echo-cancellation interface has a single built-in engine, pass-through
+  (`none`); SpeexDSP and AEC3 plug into it later for speaker routes.
+- **Hands-free (step B).** `handsfree` passes: the replayed "Hey
+  assistant" wakes (score 0.996), another phrase does not (peak about
+  1e-6), the first turn is answered and spoken, and the mode leaves
+  cleanly. The wake model is a file with a flat `aros-wake-1`
+  descriptor; nothing else names the phrase.
+- **Full duplex (step C).** `full-duplex-route` passes on a route without
+  an acoustic echo path, like a headset. The guest captures from a virtual
+  microphone (a PulseAudio null sink kept live with silence). Speech
+  injected 0.5 s into the first reply barges in after 10 blocks (200 ms).
+  The audio process stops playback by itself, generation is cancelled,
+  and history keeps the heard part, "Aqui está uma…", by proportional
+  estimate. The interrupting speech, with its start kept (pre-roll),
+  becomes the next turn: "homem nome onde eu moro", which is the same STT
+  quality as the live-dialogue fixture. The reply used the context. The
+  following reply, with nobody speaking, played to the end with no
+  self-interruption.
+- **Regression.** Through make on the official build:
+  full-duplex-route, live-dialogue, handsfree, spoken-dialogue,
+  dialogue-stop, worker-control and KITTY (Qwen2.5 1.5B pt-BR, AVX2) all
+  pass. live-dialogue now accepts the spellings "helena" and "heleena":
+  on the same capture length JVscribe gives either, depending on the
+  real-time block alignment.
+
+Diagnosis notes:
+- WSLg's RDP audio channel stalled for seconds while the owner's Windows
+  output was healthy, and Windows later moved the output from the
+  headset to the monitor speakers. The automated checks therefore run on
+  a temporary null sink (`AROS_TEST_PULSE_SINK`); the RDP route is kept
+  for the owner's sessions, with a test tone first.
+- The ALSA AHI driver's full duplex is not the limit. A guest probe
+  (record hook at 16 kHz with `ahi.device` playing) kept 50 capture
+  blocks per second before, during and after playback, and with a
+  priority-0 CPU-bound task running.
+- The failure was in the worker: the first reply was armed only once
+  the audio process existed, and the armed listen's silence wait expired
+  during generation. Now a listen armed through a reply waits from
+  `REPLY_DONE` (sent after every reply, even one without audio), ABORT
+  or a barge-in.
+- The voice-dialogue stage build recompiles the whole WebRTC library when
+  `voice-audio.c` changes (ISSUE-0026). Diagnostic iterations used a
+  targeted relink into a separate stage; the evidence above comes from
+  the official build.

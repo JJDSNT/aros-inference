@@ -29,7 +29,8 @@ INPUTS = {
     "jvscribe-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "jvscribe.config", VOICE / "jvscribe_ort_probe.c"],
     "dialogue-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "dialogue.config", VOICE / "ort_port_probe.c"],
     "piper-ort": [*ORT_INPUTS, *ORT_BINDING, ORT / "piper.config", VOICE / "ort_port_probe.c"],
-    "webrtc": [ROOT / "apps/dialogue-capture.c", SUPPORT / "build-webrtc.sh", *(VOICE / "ports").glob("*.patch"),
+    "webrtc": [ROOT / "apps/dialogue-capture.c", ROOT / "apps/voice-audio.c", ROOT / "apps/voice-audio.h",
+               ROOT / "apps/voice-playback.c", ROOT / "apps/voice-playback.h", SUPPORT / "build-webrtc.sh", *(VOICE / "ports").glob("*.patch"),
                VOICE / "aec3_engine.cpp", VOICE / "aec3_engine.h", VOICE / "aec_native.c",
                VOICE / "webrtc_vad_host.c", VOICE / "ahi_pcm_input.c", VOICE / "ahi_pcm_input.h",
                *(ROOT / "src/voice").glob("*.h"), ROOT / "src/voice/endpoint.c"],
@@ -109,7 +110,7 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
         run("sh", SUPPORT / "build-webrtc.sh", prefix, dev, work, *archives,
             env=dict(env, PATH=path,
                      PYTHONPATH=str(host), VOICE_BUILD_JOBS=str(jobs)))
-        for probe in ("aec-aec3", "webrtc-vad", "dialogue-capture"):
+        for probe in ("aec-aec3", "webrtc-vad", "dialogue-capture", "voice-audio"):
             shutil.copy2(work / probe, clients)
     elif name == "speexdsp":
         run(sys.executable, SUPPORT / "build-speexdsp.py", cache, dev.parent.parent,

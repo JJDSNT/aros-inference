@@ -1,0 +1,127 @@
+dialogue_task=14
+guest_free_before_load=1040213520 largest=510522208
+model_load_status=0
+session_open_status=0
+voice_slot=tts load_status=0 seconds=4.265 bytes=75505664 guest_free=352885216
+voice_slot=tts resident
+voice_slot=stt load_status=0 seconds=2.080 bytes=97163264 guest_free=255721952
+voice_slot=stt resident
+voice_slots stt=1 tts=1 residency=1 seconds=6.345 guest_free=255721952
+guest_free_before=1040213520 guest_free_loaded=255721952 startup_wall_seconds=8.400001
+stream_policy first_segment=40 clause_after=80 lead=1.50
+voice_audio capture_rate=16000 status=0 priority=5 echo_guard=0.60
+voice_audio=process
+voice_audio_mode=full echo=none barge_blocks=10 barge_level=400
+voice_duplex=full
+generation_submitted
+binding=RAM:voice-0000000042686020/s1-1.in tokens=139
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.000 run_seconds=0.370
+audio_timeline=start
+voice_audio_playback seconds=1.12 capture_blocks=56 capture_peak=4466 listening=1
+voice_audio_barge=1 run=10 played_bytes=49392
+request_status=7
+voice_audio_playback seconds=1.19 capture_blocks=0 capture_peak=0 listening=1
+ahi_playback=8 bytes=49392 chunks=1 underruns=0 audio_seconds=1.120 playback_wall=1.190 gap_seconds=0.070
+ahi_closed=pass
+spoken_workspace_removed=1
+turn=interrupted played_bytes=49392 reply_heard=Aqui está uma…
+capture_attempt=1 guest_free=251624944
+listen_adopted=1 barged=1 onset=1
+voice_audio_listen=utterance blocks=1680 gaps=0 dropped=0 guarded=0 barged=1 samples=27200 speech_blocks=75 peak_rms=4466
+vad_endpoint=53.835109 vad_hangover_seconds=0.175072
+capture_closed=pass
+samples=27200 frames=170 feature_bytes=54400 frontend_us=4990
+guest_free_before=247635488 guest_free_with_features=246720032
+helper=stt-fbank loadseg_seconds=0.020 run_seconds=0.010
+stt_inference_seconds=0.195003 frames=170
+native_transcript=homem o nome onde eu moro
+stt_wall_seconds=0.224901 guest_free=250933712
+capture_workspace_removed=1
+stream_policy first_segment=40 clause_after=80 lead=1.50
+submitted_context_begin
+<|im_start|>system
+Você é um assistente brasileiro. Fale com a pessoa usando você e responda em uma frase breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Conte uma história longa sobre a minha cidade.<|im_end|>
+<|im_start|>assistant
+Aqui está uma…<|im_end|>
+<|im_start|>user
+homem o nome onde eu moro<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=251051472
+generation_submitted
+binding=RAM:voice-0000000042686020/s1-1.in tokens=137
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.380
+segment=1 bytes=54 samples=64000 ok=1
+audio_timeline=start
+voice_audio_playback seconds=2.92 capture_blocks=146 capture_peak=0 listening=1
+binding=RAM:voice-0000000042686020/s2-1.in tokens=85
+binding=RAM:voice-0000000042686020/s2-2.in tokens=187
+sentences=2 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.390
+segment=2 bytes=111 samples=130304 ok=1
+audio_timeline=restart
+voice_audio_playback seconds=5.90 capture_blocks=296 capture_peak=0 listening=1
+binding=RAM:voice-0000000042686020/s3-1.in tokens=149
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.380
+segment=3 bytes=58 samples=74752 ok=1
+reply=Você mora em Recife, no estado de Pernambuco, Brasil. Recife é uma cidade maravilhosa, conhecida por sua beleza natural e por ser a capital do estado de Pernambuco. Recife é uma cidade vibrante, com uma atmosfera de vida e
+history_turns=1
+generated_tokens=64 request_wall_seconds=66.325004
+audio_timeline=restart
+voice_audio_playback seconds=3.39 capture_blocks=169 capture_peak=0 listening=1
+ahi_playback=0 bytes=538112 chunks=3 underruns=2 audio_seconds=12.202 playback_wall=27.885 gap_seconds=15.683
+playback_seconds=27.885024
+ahi_closed=pass
+spoken_workspace_removed=1
+voice_audio_listen=cancelled blocks=3485 gaps=0 dropped=0 guarded=0 barged=0 samples=1600 speech_blocks=0 peak_rms=0
+latency reference=speech_end command=-33.630 llm_submitted=-33.560 llm_first_token=-9.860 phonemize_start=-3.445 synthesis_start=-3.075 synthesis_done=-2.370 audio_submitted=-2.365 llm_done=-1.175 playback_done=-1.175 capture_closed=0.175 features_done=0.205 transcribed=0.400 llm_submitted=0.420 llm_first_token=33.355 llm_done=65.600 synthesis_end=66.730 playback_done=70.120
+stream_policy first_segment=40 clause_after=80 lead=1.50
+submitted_context_begin
+<|im_start|>system
+Você é um assistente brasileiro. Fale com a pessoa usando você e responda em uma frase breve.<|im_end|>
+<|im_start|>user
+Meu nome é Helena e moro em Recife. Conte uma história longa sobre a minha cidade.<|im_end|>
+<|im_start|>assistant
+Aqui está uma…<|im_end|>
+<|im_start|>user
+homem o nome onde eu moro<|im_end|>
+<|im_start|>assistant
+Você mora em Recife, no estado de Pernambuco, Brasil. Recife é uma cidade maravilhosa, conhecida por sua beleza natural e por ser a capital do estado de Pernambuco. Recife é uma cidade vibrante, com uma atmosfera de vida e<|im_end|>
+<|im_start|>user
+Diga uma frase curta sobre o mar.<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=250596816
+generation_submitted
+binding=RAM:voice-0000000042686020/s1-1.in tokens=203
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.465
+segment=1 bytes=80 samples=87040 ok=1
+audio_timeline=start
+voice_audio_playback seconds=3.96 capture_blocks=199 capture_peak=0 listening=1
+binding=RAM:voice-0000000042686020/s2-1.in tokens=151
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.000 run_seconds=0.390
+segment=2 bytes=64 samples=87808 ok=1
+reply=O mar é uma grande extensão de água que abriga uma variedade de vida marinha, incluindo o coral, o pescado, as aves e as espécies aquáticas.
+history_turns=2
+generated_tokens=44 request_wall_seconds=59.959969
+audio_timeline=restart
+voice_audio_playback seconds=4.00 capture_blocks=201 capture_peak=0 listening=1
+ahi_playback=0 bytes=349696 chunks=2 underruns=1 audio_seconds=7.930 playback_wall=15.560 gap_seconds=7.631
+playback_seconds=15.560227
+ahi_closed=pass
+spoken_workspace_removed=1
+voice_audio_listen=cancelled blocks=3198 gaps=0 dropped=0 guarded=0 barged=0 samples=1600 speech_blocks=0 peak_rms=0
+latency reference=command command=0.000 llm_submitted=0.005 llm_first_token=36.295 phonemize_start=46.995 synthesis_start=47.470 synthesis_done=48.400 audio_submitted=48.400 llm_done=58.715 synthesis_end=59.960 playback_done=63.960
+voice_audio received=8378 dropped=0 invalid=0
+voice_audio_closed=pass
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1065249296

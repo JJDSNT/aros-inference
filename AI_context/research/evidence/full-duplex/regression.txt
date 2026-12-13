@@ -1,0 +1,12 @@
+full-duplex-route exit=0 PASS hosted-x86_64 full-duplex-route
+live-dialogue exit=1 Native check failed: Unexpected recognition: ['meu nome é heleena e mal em recife', 'homem o nome onde eu moro']
+handsfree exit=0 PASS hosted-x86_64 handsfree
+spoken-dialogue exit=0 PASS hosted-x86_64 spoken-dialogue
+dialogue-stop exit=0 PASS hosted-x86_64 dialogue-stop
+worker-control exit=0 PASS hosted-x86_64 worker-control
+kitty(1.5B avx2) exit=0 PASS hosted-x86_64 kitty
+
+[exited with code 0]
+live-dialogue exit=0 PASS hosted-x86_64 live-dialogue
+
+[exited with code 0]

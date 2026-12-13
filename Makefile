@@ -38,6 +38,8 @@ help:
 		"make check-hosted-x86_64-spoken-dialogue  check generated replies on the AHI monitor" \
 		"make check-hosted-x86_64-worker-control  stop the voice worker in every stage and restart it" \
 		"make check-hosted-x86_64-kitty  KITTY (aros-kitt, KITTY_BINARY) on the voice worker" \
+		"make check-hosted-x86_64-handsfree  Wake word and hands-free turns (replay)" \
+		"make check-hosted-x86_64-full-duplex-route  Barge-in on a route without echo (virtual microphone)" \
 		"make check-hosted-x86_64-live-dialogue  check two controlled AHI half-duplex turns" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
@@ -107,6 +109,14 @@ check-hosted-x86_64-dialogue-stop: hosted-x86_64-spoken-dialogue
 .PHONY: check-hosted-x86_64-kitty
 check-hosted-x86_64-kitty: hosted-x86_64-spoken-dialogue
 	$(PYTHON) tests/hosted.py kitty
+
+.PHONY: check-hosted-x86_64-handsfree
+check-hosted-x86_64-handsfree: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py handsfree
+
+.PHONY: check-hosted-x86_64-full-duplex-route
+check-hosted-x86_64-full-duplex-route: hosted-x86_64-spoken-dialogue
+	$(PYTHON) tests/hosted.py full-duplex-route
 
 .PHONY: check-hosted-x86_64-worker-control
 check-hosted-x86_64-worker-control: hosted-x86_64-spoken-dialogue

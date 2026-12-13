@@ -29,7 +29,14 @@ enum VoiceCommandType {
     VOICE_LISTEN_TURN,   /* replay: PCM file instead of the microphone; stt_model: optional */
     VOICE_RESET,         /* clear the history */
     VOICE_STOP,          /* end the current turn and drop queued turns */
-    VOICE_QUIT           /* stop, release every resource and exit */
+    VOICE_QUIT,          /* stop, release every resource and exit */
+    VOICE_HANDSFREE      /* text: "on" or "off". While on and idle, the worker waits for the
+                            wake word, takes the turn that follows it and keeps listening for
+                            follow-up turns until one hears nothing; then it waits for the
+                            wake word again. Commands still arrive and take precedence; a stop
+                            ends the current turn, not the mode. Tests: replay, a 16 kHz file
+                            for the wake word (once); stt_model, a 16 kHz file for the first
+                            turn after it (once). */
 };
 
 enum VoiceCommandResult { VOICE_COMMAND_DONE, VOICE_COMMAND_DROPPED };
@@ -58,18 +65,23 @@ enum VoiceEventType {
                          window in ms. Each byte is the mean absolute amplitude of one window,
                          255 = full scale. Sent again with PLAYING when playback restarts after
                          an underrun: the timeline starts over at that audio. */
-    VOICE_ENVELOPE_MORE /* text, status, stage: as VOICE_ENVELOPE, for audio that continues the
+    VOICE_ENVELOPE_MORE, /* text, status, stage: as VOICE_ENVELOPE, for audio that continues the
                          current timeline without a gap; append it. */
+    VOICE_WAKE           /* status: 2 waiting for the wake word, text its phrase (UTF-8, empty when
+                            the model does not name it); 1 the wake word was heard; 0 a replay
+                            ended without it; -1 hands-free listening is not available */
 };
 
 enum VoiceStage {
     VOICE_CAPTURING = 1, VOICE_TRANSCRIBING, VOICE_GENERATING, VOICE_PHONEMIZING,
-    VOICE_SYNTHESIZING, VOICE_PLAYING
+    VOICE_SYNTHESIZING, VOICE_PLAYING, VOICE_WAITING /* for the wake word */
 };
 
 enum VoiceTurnResult {
     VOICE_TURN_REPLIED, VOICE_TURN_NO_UTTERANCE, VOICE_TURN_STT_REJECTED, VOICE_TURN_IGNORED,
-    VOICE_TURN_STOPPED, VOICE_TURN_FAILED
+    VOICE_TURN_STOPPED, VOICE_TURN_FAILED,
+    VOICE_TURN_INTERRUPTED /* full duplex: the person spoke over the reply; the worker continues
+                              with what they said, in the same command, before VOICE_TURN_DONE */
 };
 
 struct VoiceEvent {

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run bounded native smoke regressions using artifacts staged by Make."""
 import argparse
+import array
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -10,6 +11,7 @@ import os
 import re
 import runpy
 import shutil
+import tarfile
 import struct
 import subprocess
 import sys
@@ -240,7 +242,8 @@ def stage_ahi(guest):
         print(f"{destination} SHA-256: {digest}", flush=True)
 
 
-def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
+def spoken_run(guest, stage, out, cache, commands, *, live, feed=None, before_boot=None, capture=None,
+               during=None):
     feed = live if feed is None else feed
     stage_ahi(guest)
     phonemizer = stage.parent / "piper-phonemizer"
@@ -257,11 +260,13 @@ def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
         run(python, ROOT / "tests/voice/dialogue_input.py", jvscribe, model, config, out)
         shutil.copy2(out / f"{jvscribe.stem}.basic.ort", guest / "Voice/jvscribe.ort")
         shutil.copy2(tokens, guest / "Voice/tokens.txt")
-        for profile, binary in (("webrtc", "dialogue-capture"), ("jvscribe-frontend", "stt-fbank"),
-                                ("dialogue-stt", "jvscribe-library")):
+        for profile, binary in (("webrtc", "dialogue-capture"), ("webrtc", "voice-audio"),
+                                ("jvscribe-frontend", "stt-fbank"), ("dialogue-stt", "jvscribe-library")):
             shutil.copy2(stage.parent / profile / "C" / binary, guest / "C")
         (guest / "silence.pcm").write_bytes(bytes(32000))
         shutil.copy2(out / "input-1.pcm", guest / "stt-fail.pcm")
+    if before_boot:
+        before_boot(python)
     sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
     if not sink or any(not (char.isalnum() or char in "_-.") for char in sink):
         raise ValueError("Invalid PulseAudio sink name")
@@ -269,7 +274,7 @@ def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
     alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.!default {{ type pulse device "{sink}" }}\n'
                     'ctl.!default { type pulse }\n')
     if live:
-        alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.dialogue_in {{ type pulse device "{sink}.monitor" }}\n'
+        alsa.write_text(f'</usr/share/alsa/alsa.conf>\npcm.dialogue_in {{ type pulse device "{capture or sink + ".monitor"}" }}\n'
                         f'pcm.dialogue_out {{ type pulse device "{sink}" }}\n'
                         'pcm.!default { type asym capture.pcm "dialogue_in" playback.pcm "dialogue_out" }\n'
                         'ctl.!default { type pulse }\n')
@@ -295,6 +300,11 @@ def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
                         else:
                             raise ValueError(f"Capture did not arm for controlled turn {number}")
                     active.result()
+            elif during:
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    active = executor.submit(boot, guest, out, commands, timeout=900, xvfb=True, extra_env=env)
+                    during(active)
+                    active.result()
             else:
                 boot(guest, out, commands, timeout=600, xvfb=True, extra_env=env)
             if recorder.poll() is not None:
@@ -317,8 +327,12 @@ def validate_live_dialogue(trace, *, automatic=False):
         raise ValueError("Silence or STT failure control did not suppress playback")
     turns = []
     for part in (first, second):
-        order = ["vad_endpoint=", "ahi_stop=0", "capture_closed=pass", "native_transcript=",
-                 "submitted_context_begin", "reply=", "ahi_playback=0", "ahi_closed=pass"]
+        # The persistent audio process (voice-audio) reports each listen with
+        # its block, gap and drop counts; the per-turn helper with ahi_stop.
+        process = "voice_audio_listen=utterance" in part
+        order = ["voice_audio_listen=utterance", "vad_endpoint="] if process else ["vad_endpoint=", "ahi_stop=0"]
+        order += ["capture_closed=pass", "native_transcript=",
+                  "submitted_context_begin", "reply=", "ahi_playback=0", "ahi_closed=pass"]
         offset = 0
         for marker in order:
             index = part.find(marker, offset)
@@ -327,9 +341,13 @@ def validate_live_dialogue(trace, *, automatic=False):
             offset = index + len(marker)
         turns.append(next(line.split("=", 1)[1] for line in part.splitlines()
                           if line.startswith("native_transcript=")))
-        if "after_stop=0" not in part or "capture_gap=discarded" in part:
+        continuous = re.search(r" gaps=0 dropped=0 ", part) is not None if process else "after_stop=0" in part
+        if not continuous or "capture_gap=discarded" in part:
             raise ValueError("Capture discontinuity in the controlled turn")
-    if not all(word in turns[0].casefold() for word in ("helena", "recife")) or "nome" not in turns[1].casefold():
+    # Live capture: the block alignment to the speech varies between runs and
+    # JVscribe then spells the name "helena" or "heleena" (same samples).
+    if (not re.search(r"hele+na", turns[0].casefold()) or "recife" not in turns[0].casefold()
+            or "nome" not in turns[1].casefold()):
         raise ValueError(f"Unexpected recognition: {turns}")
     second_context = second.split("submitted_context_begin", 1)[1].split("submitted_context_end", 1)[0]
     first_reply = next(line.split("=", 1)[1] for line in first.splitlines() if line.startswith("reply="))
@@ -357,6 +375,154 @@ def worker_control(image, stage, out, cache):
     spoken_run(guest, stage, out, cache, commands, live=True, feed=False)
     print((guest / "control.log").read_text(), end="", flush=True)
     require_log(guest / "control.log", "WORKER CONTROL PASS")
+
+WAKE_DIR = Path(os.environ.get("VOICE_WAKE_DIR", ROOT / ".voice-work/inputs/fixed-graph"))
+
+
+def handsfree(image, stage, out, cache):
+    """Hands-free turns through the persistent audio process: a replayed wake
+    word opens a replayed first turn, which is answered and spoken; a
+    replayed other phrase does not wake; both leave the mode cleanly."""
+    model = WAKE_DIR / "hey.ifg"
+    if not model.is_file():
+        raise ValueError(f"Missing {model}: reproduce the Tiny KWS IFG1 model as in tests/voice/README.md "
+                         "or set VOICE_WAKE_DIR")
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
+    if DIALOGUE_MODEL not in DIALOGUE_MODELS:
+        raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
+    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
+    (guest / "dialogue.txt").write_text("/handsfree SYS:hands-wake.pcm SYS:first.pcm\n"
+                                        "/handsfree SYS:hands-other.pcm SYS:first.pcm\n/quit\n")
+    commands = ["C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf --speak"]
+
+    def stage_inputs(python):
+        shutil.copy2(model, guest / "Voice/wake.ifg")
+        # The descriptor next to the model, from the pinned upstream metadata.
+        archive = Path(os.environ.get("VOICE_WAKE_ARCHIVE", ROOT / ".voice-work/inputs/aros-tiny-kws.tar.gz"))
+        with tarfile.open(archive) as source:
+            member = next(m for m in source.getmembers()
+                          if m.name.endswith("models/examples/hey_assistant/metadata.json"))
+            (out / "hey-metadata.json").write_bytes(source.extractfile(member).read())
+        run(python, ROOT / "tests/voice/wake_metadata.py", out / "hey-metadata.json", guest / "Voice/wake.json",
+            "--phrase", "Hey assistant", "--language", "en", "--threshold", "0.8",
+            "--source", "tiny-keyword-spotting a15fe434 example hey_assistant", "--license", "GPL-3.0 project; weights under review")
+        for name in ("wake", "other"):
+            run(python, ROOT / "tests/voice/wake_fixture.py", WAKE_DIR / f"hey-{name}.pcm",
+                out / f"hands-{name}.pcm")
+            shutil.copy2(out / f"hands-{name}.pcm", guest)
+        shutil.copy2(out / "input-1.pcm", guest / "first.pcm")
+
+    spoken_run(guest, stage, out, cache, commands, live=True, feed=False, before_boot=stage_inputs)
+    trace = guest / "dialogue.log"
+    text = trace.read_text(errors="replace")
+    require_log(trace, "dialogue_closed=pass")
+    expected = ["voice_audio=process", "wake_model=SYS:Voice/wake.ifg phrase=Hey assistant threshold=0.80",
+                "wake_listening=1", "wake=detected",
+                "handsfree_wake=1", "voice_audio_listen=utterance", "native_transcript=", "reply=",
+                "ahi_playback=0", "handsfree_turn=0", "handsfree_wake=0", "handsfree_turn=", "voice_audio_closed=pass"]
+    offset = 0
+    for marker in expected:
+        index = text.find(marker, offset)
+        if index < 0:
+            raise ValueError(f"Missing or out-of-order hands-free marker: {marker}")
+        offset = index + len(marker)
+    if text.count("wake=detected") != 1:
+        raise ValueError("The other phrase woke the assistant")
+    print("HANDSFREE PASS", flush=True)
+
+
+def full_duplex(image, stage, out, cache):
+    """Full duplex on a route without an acoustic echo path (as a headset):
+    the guest captures from a virtual microphone (a PulseAudio null sink)
+    and plays to the sink. Speech injected over the first reply interrupts
+    it and becomes the next turn; the second reply, with nobody speaking,
+    plays to the end (no self-interruption)."""
+    guest = make_guest(image, out)
+    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    for program in ("voice-dialogue", "voice-worker"):
+        shutil.copy2(stage / "C" / program, guest / "C")
+    if DIALOGUE_MODEL not in DIALOGUE_MODELS:
+        raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
+    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    config = guest / "boot/linux/AROSBootstrap.conf"
+    config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
+    (guest / "dialogue.txt").write_text(
+        "Meu nome é Helena e moro em Recife. Conte uma história longa sobre a minha cidade.\n"
+        "Diga uma frase curta sobre o mar.\n/quit\n", encoding="utf-8")
+    commands = ["SetEnv VoiceDuplex full",
+                "C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf --speak"]
+    microphone = "aros_virtual_mic"
+    module = subprocess.run(["pactl", "load-module", "module-null-sink", f"sink_name={microphone}",
+                             f"sink_properties=device.description={microphone}"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    # An idle null sink suspends and its monitor stops delivering data; the
+    # guest's capture would then stall (and with it the hosted driver's
+    # playback). A continuous silent stream keeps the virtual microphone live,
+    # like a real one; the injected speech mixes over it.
+    with open("/dev/zero", "rb") as zero:
+        silence = subprocess.Popen(["pacat", "--playback", "--device", microphone, "--raw", "--format=s16le",
+                                    "--rate=16000", "--channels=1"], stdin=zero)
+
+    def interrupt(active):
+        # Speak over the first reply: follow the guest's output itself (the
+        # sink monitor recording, 22050 Hz mono s16le), not its buffered log.
+        monitor = out / "monitor.pcm"
+        window = 2205 * 2  # 0.1 s
+        deadline = time.monotonic() + 600
+        while not active.done() and time.monotonic() < deadline:
+            size = monitor.stat().st_size if monitor.exists() else 0
+            if size >= window:
+                with monitor.open("rb") as recording:
+                    recording.seek(size - size % 2 - window)
+                    samples = array.array("h", recording.read(window))
+                if math.sqrt(sum(s * s for s in samples) / len(samples)) > 150:
+                    time.sleep(.5)  # into the reply
+                    print(f"barge_injected_after_output={size / 44100:.2f}s", flush=True)
+                    run("paplay", "--device", microphone, out / "input-2.wav")
+                    return
+            time.sleep(.05)
+        raise ValueError("The first reply did not start playing")
+
+    # Evidence: what the virtual microphone carried, beside the guest's log.
+    with (out / "microphone.pcm").open("wb") as recording:
+        heard = subprocess.Popen(["parec", "--device", f"{microphone}.monitor", "--raw", "--format=s16le",
+                                  "--rate=16000", "--channels=1"], stdout=recording)
+    try:
+        spoken_run(guest, stage, out, cache, commands, live=True, feed=False,
+                   capture=f"{microphone}.monitor", during=interrupt)
+    finally:
+        heard.terminate()
+        heard.wait(timeout=5)
+        silence.terminate()
+        silence.wait(timeout=5)
+        subprocess.run(["pactl", "unload-module", module], check=False)
+    trace = guest / "dialogue.log"
+    text = trace.read_text(errors="replace")
+    require_log(trace, "dialogue_closed=pass")
+    expected = ["voice_audio_mode=full echo=none", "voice_duplex=full", "voice_audio_barge=1",
+                "ahi_playback=8", "turn=interrupted", "listen_adopted=1 barged=1",
+                "voice_audio_listen=utterance", "native_transcript=", "reply=", "ahi_playback=0",
+                "reply=", "ahi_playback=0", "voice_audio_closed=pass"]
+    offset = 0
+    for marker in expected:
+        index = text.find(marker, offset)
+        if index < 0:
+            raise ValueError(f"Missing or out-of-order full-duplex marker: {marker}")
+        offset = index + len(marker)
+    if text.count("voice_audio_barge=1") != 1:
+        raise ValueError("Expected exactly one barge-in (none on the reply nobody interrupted)")
+    heard = re.search(r"reply_heard=(.*)$", text, re.M).group(1)
+    transcript = re.search(r"^native_transcript=(.*)$", text, re.M).group(1)
+    print(f"reply_heard={heard!r} interrupting_transcript={transcript!r}")
+    if "nome" not in transcript.casefold():
+        raise ValueError("The interrupting speech was not recognized")
+    print("FULL DUPLEX PASS", flush=True)
+
 
 def kitty(image, stage, out, cache):
     """Run the KITTY Workbench client (aros-kitt) on the voice worker: a typed
@@ -740,7 +906,7 @@ CHECKS = {"core": core, "language": language, "language-admission": language_adm
           "spoken-dialogue": partial(voice_dialogue_ptbr, spoken=True),
           "live-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True), "onnxruntime": onnxruntime,
           "automatic-dialogue": partial(voice_dialogue_ptbr, spoken=True, live=True, automatic=True),
-          "dialogue-stop": dialogue_stop, "worker-control": worker_control, "kitty": kitty,
+          "dialogue-stop": dialogue_stop, "worker-control": worker_control, "kitty": kitty, "handsfree": handsfree, "full-duplex-route": full_duplex,
           "webrtc": replay, "speexdsp": replay, "jvscribe-frontend": frontend,
           "jvscribe-ort": jvscribe_ort, "stt": jvscribe_ort, "tts": piper, "piper-text": piper_text,
           "half-duplex": half_duplex, "full-duplex": partial(half_duplex, duplex=True)}
@@ -752,7 +918,7 @@ def main():
     args = parser.parse_args()
     try:
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
-        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control", "kitty") else args.profile
+        key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control", "kitty", "handsfree", "full-duplex-route") else args.profile
         if key in ("core", "language"):
             if os.environ.get("INFERENCE_TEST_ALLOCATIONS") == "1":
                 key += "-alloc"

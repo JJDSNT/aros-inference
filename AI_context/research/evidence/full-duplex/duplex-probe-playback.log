@@ -1,0 +1,30 @@
+probe phase=before blocks=0 peak=0
+probe phase=before blocks=0 peak=0
+probe phase=before blocks=0 peak=0
+probe phase=before blocks=12 peak=1999
+probe phase=before blocks=26 peak=1999
+probe phase=before blocks=25 peak=1999
+probe phase=unit_open blocks=25 peak=1999
+probe phase=unit_open blocks=24 peak=1999
+probe phase=unit_open blocks=25 peak=1999
+probe phase=unit_open blocks=25 peak=1999
+probe phase=playing blocks=25 peak=1999
+probe phase=playing blocks=26 peak=1999
+probe phase=playing blocks=25 peak=1999
+probe phase=playing blocks=25 peak=1999
+probe phase=playing blocks=25 peak=1999
+probe phase=playing blocks=26 peak=1999
+probe phase=playing blocks=24 peak=1999
+probe phase=playing blocks=25 peak=1999
+probe write_error=0 actual=176400
+probe phase=after_write_unit_open blocks=25 peak=1999
+probe phase=after_write_unit_open blocks=24 peak=1999
+probe phase=after_write_unit_open blocks=27 peak=1999
+probe phase=after_write_unit_open blocks=24 peak=1999
+probe phase=unit_closed blocks=24 peak=1999
+probe phase=unit_closed blocks=25 peak=1999
+probe phase=unit_closed blocks=26 peak=1999
+probe phase=unit_closed blocks=26 peak=1999
+probe done invalid=0
+*** 'C:duplex-probe' returned with unfreed signal 0x10000
+*** 'C:duplex-probe' returned with unfreed signal 0x80000

@@ -99,6 +99,30 @@ int main(int argc, char **argv)
                          wait_for(VOICE_RESET_DONE) >= 0;
                 continue;
             }
+            /* /handsfree WAKE FIRST: hands-free with a replayed wake word and
+               first turn; the follow-up turns listen live. Ends after the
+               first turn's report. */
+            if (spoken && !strncmp(line, "/handsfree ", 11)) {
+                char wake[VOICE_PATH], first[VOICE_PATH];
+                if (sscanf(line + 11, "%95s %95s", wake, first) != 2 ||
+                    !voice_client_send(&client, VOICE_HANDSFREE, "on", wake, first)) {
+                    passed = 0;
+                    continue;
+                }
+                LONG woke;
+                while ((woke = wait_for(VOICE_WAKE)) == 2)
+                    ; /* armed; the phrase is in the worker's trace */
+                printf("handsfree_wake=%ld\n", (long)woke);
+                fflush(stdout);
+                result = woke == 1 ? wait_for(VOICE_TURN_DONE) : VOICE_TURN_NO_UTTERANCE;
+                printf("handsfree_turn=%ld\n", (long)result);
+                fflush(stdout);
+                if (!voice_client_send(&client, VOICE_HANDSFREE, "off", "", ""))
+                    passed = 0;
+                if (woke < 0)
+                    passed = 0;
+                continue;
+            }
             if (spoken && !strcmp(line, "/listen"))
                 result = run_turn(VOICE_LISTEN_TURN, NULL, NULL, NULL);
             else if (spoken && !strcmp(line, "/replay-silence"))

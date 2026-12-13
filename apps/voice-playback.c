@@ -82,6 +82,7 @@ static void submit(struct VoicePlayback *playback)
     io->ahir_Std.io_Data = chunk->pcm;
     io->ahir_Std.io_Length = chunk->samples * sizeof(int16_t);
     io->ahir_Std.io_Offset = 0;
+    io->ahir_Std.io_Actual = 0; /* read after an abort */
     io->ahir_Frequency = playback->rate;
     io->ahir_Type = AHIST_M16S;
     io->ahir_Volume = 0x10000;
@@ -163,6 +164,11 @@ void voice_playback_abort(struct VoicePlayback *playback)
             if (!CheckIO(io))
                 AbortIO(io);
             WaitIO(io);
+            /* What was heard of an interrupted chunk: AHI reports the bytes
+               written before the abort (the request behind it reports 0). */
+            ULONG actual = playback->io[slot]->ahir_Std.io_Actual;
+            if (actual <= playback->active[slot]->samples * sizeof(int16_t))
+                playback->played_bytes += actual;
             free_chunk(playback->active[slot]);
             playback->active[slot] = NULL;
         }

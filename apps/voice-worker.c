@@ -12,6 +12,8 @@
 #include "voice-sessions.h"
 #include "voice-playback.h"
 #include "voice-segmenter.h"
+#include "voice-audio-client.h"
+#include "voice-wake.h"
 
 #include <devices/ahi.h>
 #include <dos/dos.h>
@@ -221,6 +223,7 @@ static int same_request(struct InfRequestID a, struct InfRequestID b)
 
 struct Speaker;
 static void speaker_text(struct Speaker *speaker, const char *reply, size_t length, int final);
+static int interrupted(void);
 static ULONG speaker_signal(const struct Speaker *speaker);
 static void speaker_poll(struct Speaker *speaker);
 
@@ -246,7 +249,7 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
     struct InfAsyncStatus completion;
     ULONG signal = InfCompletionSignal(context);
     while (!terminal || sequence < final_sequence) {
-        if (!canceled && stopping()) {
+        if (!canceled && (stopping() || interrupted())) {
             InfCancel(context, &id);
             canceled = 1;
         }
@@ -293,7 +296,7 @@ static LONG generate(struct InfContext *context, struct InfSession *session,
         return INF_EXECUTION_FAILED;
     *tokens = sequence;
     reply[length] = 0;
-    return stopping() ? INF_CANCELED : valid ? completion.status : INF_EXECUTION_FAILED;
+    return stopping() || canceled ? INF_CANCELED : valid ? completion.status : INF_EXECUTION_FAILED;
 }
 
 static int append(char *prompt, size_t capacity, size_t *used, const char *format,
@@ -530,17 +533,25 @@ struct Speaker {
     unsigned segments;
     struct VoiceSegmenter segmenter;
     double lead;                /* seconds of audio queued before playback starts */
-    struct VoicePlayback playback;
-    int playback_open;
+    struct VoicePlayback playback; /* local output, without the audio process */
+    int playback_open, held;
+    size_t held_samples;        /* queued while held: the lead built so far */
+    unsigned chunks, queued;    /* chunks started and chunks queued */
     unsigned long carry_sum;    /* envelope window straddling two chunks */
     unsigned carry_count;
     size_t samples;
     double started;
+    /* Where each spoken segment sits in the reply and how much audio it
+       made, to estimate the text heard when playback is interrupted. */
+    const char *base;
+    size_t offsets[64], lengths[64], audio[64];
+    size_t played_bytes;
 };
 
 static void chunk_started(void *context, int restart, const unsigned char *envelope, size_t windows)
 {
     struct Speaker *speaker = context;
+    ++speaker->chunks;
     emit_bytes(restart ? VOICE_ENVELOPE : VOICE_ENVELOPE_MORE, (LONG)windows, 1000 / 50,
                (const char *)envelope, windows);
     if (restart) {
@@ -549,9 +560,230 @@ static void chunk_started(void *context, int restart, const unsigned char *envel
             speaker->started = wall_seconds();
         speaker->playing = 1;
         enter(VOICE_PLAYING);
-        printf("audio_timeline=%s\n", speaker->playback.chunks > 1 ? "restart" : "start");
+        printf("audio_timeline=%s\n", speaker->chunks > 1 ? "restart" : "start");
         fflush(stdout);
     }
+}
+
+/* ---- Audio output and capture through the persistent audio process
+ * (voice-audio). Without it, playback falls back to a local queue; this
+ * fallback is transitional, for guests that do not stage C:voice-audio. */
+
+static struct VoiceAudioClient audio;
+static int audio_tried;
+
+/* The reply being played by the audio process. The queue may drain and
+ * start again within one reply (an underrun): played bytes accumulate over
+ * every DRAINED, and a new chunk clears drained. */
+static struct {
+    struct Speaker *speaker;
+    int drained;
+    size_t played_bytes;
+    unsigned restarts;
+} remote;
+
+static struct {
+    int done, onset, armed, barged;
+    ULONG type;
+    LONG status;
+    double speech_end;
+    size_t barge_played;
+} capture;
+
+/* Full duplex (VoiceDuplex=full; half by default): a listen runs through
+ * each reply so the person can interrupt it. Independent of the wake model. */
+static int full_duplex;
+static int handsfree;
+
+static int interrupted(void)
+{
+    /* Speech in the listen armed through the reply: a barge-in during
+       playback, or the person speaking again before any audio. */
+    return capture.armed && capture.onset;
+}
+
+static struct {
+    struct VoiceWake *detector;
+    int active, detected, replay_ended;
+} wake;
+
+static LONG audio_send(ULONG type, LONG value);
+
+static int audio_ready(void)
+{
+    if (!audio_tried) {
+        audio_tried = 1;
+        BPTR lock = Lock((CONST_STRPTR)"C:voice-audio", ACCESS_READ);
+        if (lock) {
+            UnLock(lock);
+            voice_audio_start(&audio, "C:voice-audio");
+        }
+        printf("voice_audio=%s\n", audio.running ? "process" : "local");
+        const char *duplex = getenv("VoiceDuplex");
+        if (audio.running && duplex && !strcmp(duplex, "full")) {
+            full_duplex = audio_send(VOICE_AUDIO_MODE, VOICE_AUDIO_FULL) != 0;
+            if (!full_duplex)
+                audio_send(VOICE_AUDIO_MODE, VOICE_AUDIO_HALF);
+        }
+        printf("voice_duplex=%s\n", full_duplex ? "full" : "half");
+        fflush(stdout);
+    }
+    return audio.running;
+}
+
+static void audio_event(struct VoiceAudioEvent *event)
+{
+    switch (event->type) {
+    case VOICE_AUDIO_CHUNK:
+        remote.drained = 0;
+        remote.restarts += event->status != 0;
+        if (remote.speaker)
+            chunk_started(remote.speaker, event->status, event->envelope, event->windows);
+        break;
+    case VOICE_AUDIO_DRAINED:
+        remote.drained = 1;
+        remote.played_bytes += event->played_bytes;
+        break;
+    case VOICE_AUDIO_ONSET:
+        capture.onset = 1;
+        break;
+    case VOICE_AUDIO_BARGE_IN:
+        capture.barged = 1;
+        capture.barge_played = event->played_bytes;
+        break;
+    case VOICE_AUDIO_UTTERANCE:
+    case VOICE_AUDIO_SILENCE:
+    case VOICE_AUDIO_FAILED:
+        capture.done = 1;
+        capture.type = event->type;
+        capture.status = event->status;
+        capture.speech_end = event->speech_end;
+        break;
+    case VOICE_AUDIO_BLOCK:
+        if (wake.active && wake.detector && !wake.detected &&
+            voice_wake_feed(wake.detector, event->block, VOICE_AUDIO_FRAME, event->first_sample) > 0)
+            wake.detected = 1;
+        break;
+    case VOICE_AUDIO_REPLAY_END:
+        wake.replay_ended = 1;
+        break;
+    }
+}
+
+/* Serve every pending audio event. */
+static void audio_pump(void)
+{
+    struct VoiceAudioEvent *event;
+    while ((event = voice_audio_next(&audio))) {
+        audio_event(event);
+        voice_audio_done(&audio, event);
+    }
+}
+
+static LONG audio_send(ULONG type, LONG value)
+{
+    struct VoiceAudioCommand command = {.type = type, .value = value};
+    return voice_audio_command(&audio, &command);
+}
+
+static int out_open(struct Speaker *speaker)
+{
+    if (audio_ready()) {
+        memset(&remote, 0, sizeof(remote));
+        remote.speaker = speaker;
+        speaker->playback_open = 1;
+        audio_send(VOICE_AUDIO_HOLD, 1);
+    } else {
+        speaker->playback_open = voice_playback_open(&speaker->playback, VOICE_TTS_RATE,
+                                                     playback_queue, chunk_started, speaker);
+        if (speaker->playback_open)
+            voice_playback_hold(&speaker->playback, 1);
+    }
+    speaker->held = speaker->playback_open;
+    return speaker->playback_open;
+}
+
+static void out_hold(struct Speaker *speaker, int held)
+{
+    if (!speaker->playback_open || speaker->held == held)
+        return;
+    speaker->held = held;
+    if (audio.running)
+        audio_send(VOICE_AUDIO_HOLD, held);
+    else
+        voice_playback_hold(&speaker->playback, held);
+}
+
+/* 1 queued, 0 full (wait and retry), -1 failed. */
+static int out_queue(struct Speaker *speaker, const int16_t *pcm, size_t samples,
+                     const unsigned char *levels, size_t windows)
+{
+    if (audio.running) {
+        struct VoiceAudioCommand command = {
+            .type = VOICE_AUDIO_QUEUE, .pcm = pcm, .samples = samples,
+            .playback_rate = VOICE_TTS_RATE, .envelope = levels, .windows = windows};
+        if (!voice_audio_command(&audio, &command))
+            return 0;
+        ++speaker->queued;
+        return 1;
+    }
+    if (voice_playback_queue(&speaker->playback, pcm, samples, levels, windows)) {
+        ++speaker->queued;
+        return 1;
+    }
+    return speaker->playback.failed ? -1 : 0;
+}
+
+static ULONG out_signal(const struct Speaker *speaker)
+{
+    if (audio.running)
+        return voice_audio_signal(&audio);
+    return speaker && speaker->playback_open ? voice_playback_signal(&speaker->playback) : 0;
+}
+
+/* Serve completions; returns 1 while audio is playing or queued. */
+static int out_poll(struct Speaker *speaker)
+{
+    if (audio.running) {
+        audio_pump();
+        /* Playing until every queued chunk has started and the queue drained. */
+        return speaker && speaker->playback_open && speaker->queued &&
+               (speaker->chunks < speaker->queued || !remote.drained);
+    }
+    return speaker && speaker->playback_open && voice_playback_poll(&speaker->playback);
+}
+
+static void out_abort(struct Speaker *speaker)
+{
+    if (audio.running) {
+        remote.drained = 0;
+        audio_send(VOICE_AUDIO_ABORT, 0);
+        /* ABORT answers with DRAINED once anything was queued. */
+        while (speaker->queued && !remote.drained) {
+            Wait(voice_audio_signal(&audio));
+            audio_pump();
+        }
+        audio_send(VOICE_AUDIO_HOLD, 0);
+    } else {
+        voice_playback_abort(&speaker->playback);
+    }
+}
+
+static void out_close(struct Speaker *speaker, size_t *played, unsigned *underruns, int *failed)
+{
+    if (audio.running) {
+        *played = remote.played_bytes;
+        *underruns = remote.restarts > 1 ? remote.restarts - 1 : 0;
+        *failed = 0;
+        memset(&remote, 0, sizeof(remote));
+        audio_send(VOICE_AUDIO_HOLD, 0);
+    } else {
+        *played = speaker->playback.played_bytes;
+        *underruns = speaker->playback.underruns;
+        *failed = speaker->playback.failed;
+        voice_playback_close(&speaker->playback);
+    }
+    speaker->playback_open = 0;
 }
 
 static const char *phonemizer_path(void)
@@ -613,13 +845,17 @@ static size_t envelope(struct Speaker *speaker, const int16_t *pcm, size_t sampl
 static void speak_segment(struct Speaker *speaker, const char *text, size_t length, int last)
 {
     char path[160], stem[96], arguments[384];
-    if (!speaker->ok || stopping())
+    if (!speaker->ok || stopping() || interrupted())
         return;
     while (length && (*text == ' ' || *text == '\t'))
         ++text, --length;
     if (!length)
         return;
     unsigned index = ++speaker->segments;
+    if (index <= 64) {
+        speaker->offsets[index - 1] = (size_t)(text - speaker->base);
+        speaker->lengths[index - 1] = length;
+    }
     snprintf(path, sizeof(path), "%s/text-%u", speaker->dir, index);
     snprintf(stem, sizeof(stem), "%s/s%u", speaker->dir, index);
     FILE *file = fopen(path, "wb");
@@ -661,28 +897,28 @@ static void speak_segment(struct Speaker *speaker, const char *text, size_t leng
         remove(path);
     }
     mark_once("synthesis_done");
-    if (ok && !stopping() && !speaker->playback_open) {
-        speaker->playback_open = voice_playback_open(&speaker->playback, VOICE_TTS_RATE,
-                                                     playback_queue, chunk_started, speaker);
-        ok = speaker->playback_open;
-        if (ok)
-            voice_playback_hold(&speaker->playback, 1);
-    }
+    if (ok && !stopping() && !speaker->playback_open)
+        ok = out_open(speaker);
     if (ok && !stopping()) {
         static unsigned char levels[VOICE_TEXT];
         size_t windows = envelope(speaker, pcm, samples, last, levels, sizeof(levels));
-        while (!voice_playback_queue(&speaker->playback, pcm, samples, levels, windows)) {
-            if (speaker->playback.failed || stopping()) {
-                ok = 0;
+        int queued;
+        while ((queued = out_queue(speaker, pcm, samples, levels, windows)) == 0) {
+            if (stopping())
                 break;
-            }
             /* A full queue is lead enough; held, it would never drain. */
-            voice_playback_hold(&speaker->playback, 0);
-            Wait(voice_playback_signal(&speaker->playback) | SIGBREAKF_CTRL_C);
+            out_hold(speaker, 0);
+            Wait(out_signal(speaker) | SIGBREAKF_CTRL_C);
+            out_poll(speaker);
         }
+        ok = queued > 0;
         speaker->samples += samples;
-        if (last || voice_playback_waiting(&speaker->playback) >= speaker->lead)
-            voice_playback_hold(&speaker->playback, 0);
+        if (ok && index <= 64)
+            speaker->audio[index - 1] = samples;
+        if (speaker->held)
+            speaker->held_samples += samples;
+        if (last || (double)speaker->held_samples / VOICE_TTS_RATE >= speaker->lead)
+            out_hold(speaker, 0);
     }
     if (speaker->trace)
         printf("segment=%u bytes=%lu samples=%lu ok=%d\n", index, (unsigned long)length,
@@ -696,12 +932,13 @@ static void speaker_text(struct Speaker *speaker, const char *reply, size_t leng
     const char *segment;
     size_t size;
     int last;
+    speaker->base = reply;
     while (speaker->ok &&
            voice_segmenter_next(&speaker->segmenter, reply, length, final, &segment, &size, &last))
         speak_segment(speaker, segment, size, last);
     /* Generation has ended: whatever is queued plays now. */
     if (final && speaker->playback_open)
-        voice_playback_hold(&speaker->playback, 0);
+        out_hold(speaker, 0);
     /* The three ends are distinct: text (llm_done), synthesis (here, the last
        segment queued) and playback (playback_done). */
     if (final && speaker->segments)
@@ -710,13 +947,13 @@ static void speaker_text(struct Speaker *speaker, const char *reply, size_t leng
 
 static ULONG speaker_signal(const struct Speaker *speaker)
 {
-    return speaker && speaker->playback_open ? voice_playback_signal(&speaker->playback) : 0;
+    return speaker ? out_signal(speaker) : 0;
 }
 
 static void speaker_poll(struct Speaker *speaker)
 {
-    if (speaker && speaker->playback_open)
-        voice_playback_poll(&speaker->playback);
+    if (speaker)
+        out_poll(speaker);
 }
 
 /* Wait for the queued audio, or abort it on stop or failure; release
@@ -725,27 +962,30 @@ static int speaker_finish(struct Speaker *speaker, int abandon)
 {
     int ok = speaker->ok && !abandon;
     if (speaker->playback_open) {
-        while (ok && voice_playback_poll(&speaker->playback)) {
-            if ((Wait(voice_playback_signal(&speaker->playback) | SIGBREAKF_CTRL_C) &
-                 SIGBREAKF_CTRL_C) || stopping()) {
+        out_hold(speaker, 0);
+        while (ok && !interrupted() && out_poll(speaker)) {
+            if ((Wait(out_signal(speaker) | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) || stopping()) {
                 stop_requested = 1;
                 break;
             }
         }
-        if (stopping() || !ok)
-            voice_playback_abort(&speaker->playback);
-        ok = ok && !speaker->playback.failed;
+        if (stopping() || !ok || interrupted())
+            out_abort(speaker);
+        size_t played;
+        unsigned underruns;
+        int failed;
+        out_close(speaker, &played, &underruns, &failed);
+        speaker->played_bytes = played;
+        ok = ok && !failed;
         mark("playback_done");
-        double audio = speaker->playback.played_bytes / 2.0 / VOICE_TTS_RATE;
+        double seconds = played / 2.0 / VOICE_TTS_RATE;
         double wall = speaker->playing ? wall_seconds() - speaker->started : 0;
         printf("ahi_playback=%d bytes=%lu chunks=%u underruns=%u audio_seconds=%.3f "
                "playback_wall=%.3f gap_seconds=%.3f\n",
-               stopping() ? 7 : ok ? 0 : 1, (unsigned long)speaker->playback.played_bytes,
-               speaker->playback.chunks, speaker->playback.underruns, audio, wall,
-               wall > audio ? wall - audio : 0);
+               stopping() ? 7 : interrupted() ? 8 : ok ? 0 : 1, (unsigned long)played, speaker->chunks, underruns,
+               seconds, wall, wall > seconds ? wall - seconds : 0);
         if (speaker->trace)
             printf("playback_seconds=%.6f\n", wall_seconds() - speaker->started);
-        voice_playback_close(&speaker->playback);
         puts("ahi_closed=pass");
         fflush(stdout);
     }
@@ -757,23 +997,165 @@ static int speaker_finish(struct Speaker *speaker, int abandon)
     return removed && (ok || stopping());
 }
 
+/* The text the person heard of an interrupted reply: the segments played
+ * in full and, of the segment that was playing, the share of its text
+ * proportional to the share of its audio played, cut back to a word and
+ * marked with an ellipsis. An approximation (see the full-duplex design);
+ * empty when nothing was heard. */
+static void heard_text(const struct Speaker *speaker, const char *reply, char *out, size_t size)
+{
+    size_t played = speaker->played_bytes / sizeof(int16_t), end = 0;
+    int partial = 0;
+    unsigned segments = speaker->segments < 64 ? speaker->segments : 64;
+    for (unsigned i = 0; i < segments && played; ++i) {
+        if (!speaker->audio[i])
+            break;
+        if (played >= speaker->audio[i]) {
+            played -= speaker->audio[i];
+            end = speaker->offsets[i] + speaker->lengths[i];
+            continue;
+        }
+        size_t cut = speaker->lengths[i] * played / speaker->audio[i];
+        while (cut && reply[speaker->offsets[i] + cut] != ' ' && reply[speaker->offsets[i] + cut - 1] != ' ')
+            --cut;
+        while (cut && reply[speaker->offsets[i] + cut - 1] == ' ')
+            --cut;
+        if (cut) {
+            end = speaker->offsets[i] + cut;
+            partial = 1;
+        }
+        break;
+    }
+    while (end && (reply[end - 1] == ' ' || reply[end - 1] == ','))
+        --end;
+    snprintf(out, size, "%.*s%s", (int)end, reply, end && partial ? "…" : "");
+}
+
+/* ---- Listening through a reply (full duplex). */
+
+static void listen_dir(char *dir, size_t size)
+{
+    snprintf(dir, size, "RAM:listen-%p", (void *)FindTask(NULL));
+}
+
+/* Seconds a listen waits for speech to start: a follow-up turn in the
+ * hands-free conversation waits less than an explicit listen. */
+static unsigned listen_wait = 12;
+
+/* Arm a listen that runs through the reply about to be spoken. */
+static void arm_listen(void)
+{
+    if (capture.armed || !audio_ready() || !full_duplex)
+        return;
+    char dir[64];
+    listen_dir(dir, sizeof(dir));
+    BPTR lock = CreateDir((CONST_STRPTR)dir);
+    if (!lock)
+        return;
+    UnLock(lock);
+    memset(&capture, 0, sizeof(capture));
+    struct VoiceAudioCommand command = {.type = VOICE_AUDIO_LISTEN, .value = (LONG)listen_wait,
+                                        .flags = VOICE_AUDIO_THROUGH};
+    snprintf(command.path, sizeof(command.path), "%s/input", dir);
+    capture.armed = voice_audio_command(&audio, &command) != 0;
+    if (!capture.armed)
+        DeleteFile((CONST_STRPTR)dir);
+}
+
+/* End an armed listen nobody needs (a turn not followed by another). */
+static void disarm_listen(void)
+{
+    if (!capture.armed)
+        return;
+    audio_send(VOICE_AUDIO_CANCEL, 0);
+    while (!capture.done) {
+        Wait(voice_audio_signal(&audio));
+        audio_pump();
+    }
+    char dir[64], path[96];
+    listen_dir(dir, sizeof(dir));
+    const char *files[] = {"input", "input.endpoint"};
+    for (unsigned i = 0; i < 2; ++i) {
+        snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
+        remove(path);
+    }
+    DeleteFile((CONST_STRPTR)dir);
+    capture.armed = 0;
+}
+
+/* One utterance into path through the audio process. Returns the codes of
+ * dialogue-capture: 0 utterance, 5 nothing heard, 6 stopped, 20 failure. */
+static LONG capture_utterance(const char *path, const char *replay)
+{
+    int adopted = capture.armed && !*replay;
+    if (capture.armed && !adopted)
+        disarm_listen();
+    if (adopted) {
+        /* The listen armed through the reply continues as this turn. */
+        printf("listen_adopted=1 barged=%d onset=%d\n", capture.barged, capture.onset);
+        capture.armed = 0;
+    } else {
+        memset(&capture, 0, sizeof(capture));
+        struct VoiceAudioCommand command = {.type = VOICE_AUDIO_LISTEN, .value = (LONG)listen_wait,
+                                            .flags = full_duplex ? VOICE_AUDIO_THROUGH : 0};
+        snprintf(command.path, sizeof(command.path), "%s", path);
+        snprintf(command.replay, sizeof(command.replay), "%s", replay);
+        if (!voice_audio_command(&audio, &command))
+            return 20;
+    }
+    /* The line the controlled harnesses wait for before speaking. */
+    if (!*replay && !adopted) {
+        puts("ahi_capture_rate=16000 start=0");
+        fflush(stdout);
+    }
+    while (!capture.done) {
+        ULONG got = Wait(voice_audio_signal(&audio) | SIGBREAKF_CTRL_C);
+        if ((got & SIGBREAKF_CTRL_C) || stopping()) {
+            stop_requested = 1;
+            audio_send(VOICE_AUDIO_CANCEL, 0);
+            while (!capture.done) {
+                Wait(voice_audio_signal(&audio));
+                audio_pump();
+            }
+            return 6;
+        }
+        audio_pump();
+    }
+    if (capture.type == VOICE_AUDIO_FAILED)
+        return 20;
+    if (capture.type == VOICE_AUDIO_UTTERANCE) {
+        double endpoint = wall_seconds();
+        printf("vad_endpoint=%.6f vad_hangover_seconds=%.6f\n", endpoint,
+               capture.speech_end > 0 ? endpoint - capture.speech_end : 0.0);
+    }
+    puts("capture_closed=pass");
+    fflush(stdout);
+    return capture.type == VOICE_AUDIO_UTTERANCE ? 0 : 5;
+}
+
 /* Returns 1 with a transcript, 0 for no utterance or a rejected transcript,
  * 2 when stopped and -1 on failure. The capture return code distinguishes
  * silence (5) and stop (6) from failure. */
 static int listen(char *line, const char *replay, const char *model)
 {
     char dir[64], path[96], arguments[384];
-    snprintf(dir, sizeof(dir), "RAM:listen-%p", (void *)FindTask(NULL));
-    BPTR lock = CreateDir((CONST_STRPTR)dir);
-    if (!lock)
-        return -1;
-    UnLock(lock);
+    listen_dir(dir, sizeof(dir));
+    if (!capture.armed || *replay) {
+        if (capture.armed)
+            disarm_listen();
+        BPTR lock = CreateDir((CONST_STRPTR)dir);
+        if (!lock)
+            return -1;
+        UnLock(lock);
+    }
     int result = -1;
     printf("capture_attempt=%u guest_free=%lu\n", attempt, (unsigned long)AvailMem(MEMF_ANY));
     fflush(stdout);
     enter(VOICE_CAPTURING);
     snprintf(arguments, sizeof(arguments), "%s/input %s", dir, replay);
-    LONG capture = stopping() ? 6 : run_helper("C:dialogue-capture", arguments, BNULL);
+    snprintf(path, sizeof(path), "%s/input", dir);
+    LONG capture = stopping() ? 6 : audio_ready() ? capture_utterance(path, replay)
+                                                 : run_helper("C:dialogue-capture", arguments, BNULL);
     mark("capture_closed");
     snprintf(path, sizeof(path), "%s/input.endpoint", dir);
     FILE *endpoint = fopen(path, "r");
@@ -863,6 +1245,38 @@ static int listen(char *line, const char *replay, const char *model)
     return removed ? result : -1;
 }
 
+/* Text to put before the next user turn: an interruption that came before
+ * any audio was heard merges the two user turns. */
+static char merge_prefix[VOICE_LINE];
+
+/* Keep one exchange, dropping the first turns that no longer fit. */
+static void remember(const char *line, const char *reply, size_t first)
+{
+    count -= first;
+    memmove(history, history + first, count * sizeof(*history));
+    snprintf(history[count].user, sizeof(history[count].user), "%s", line);
+    snprintf(history[count].reply, sizeof(history[count].reply), "%s", reply);
+    ++count;
+}
+
+/* An interrupted reply: history keeps what was heard; if nothing was, the
+ * next user turn carries this one. */
+static LONG interrupted_turn(struct Speaker *speaker, const char *reply, const char *line, size_t first)
+{
+    char heard[VOICE_TEXT];
+    heard_text(speaker, reply, heard, sizeof(heard));
+    printf("turn=interrupted played_bytes=%lu reply_heard=%s\n", (unsigned long)speaker->played_bytes,
+           heard);
+    fflush(stdout);
+    if (*heard) {
+        remember(line, heard, first);
+    } else {
+        snprintf(merge_prefix, sizeof(merge_prefix), "%s", line);
+        puts("turn=merged_with_next");
+    }
+    return VOICE_TURN_INTERRUPTED;
+}
+
 static LONG reply_turn(struct InfContext *context, struct InfSession *session, const char *line)
 {
     if (!*line)
@@ -884,6 +1298,9 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
         fputs("Spoken reply failed\n", stderr);
         return VOICE_TURN_FAILED;
     }
+    /* Full duplex: listen through the reply, so the person can interrupt. */
+    if (streaming)
+        arm_listen();
     enter(VOICE_GENERATING);
     for (;;) {
         status = INF_INVALID;
@@ -900,6 +1317,11 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
             break;
         ++first;
         printf("history_trimmed=%lu\n", (unsigned long)first);
+    }
+    if (status == INF_CANCELED && interrupted() && !stopping()) {
+        printf("request_status=%ld\n", (long)status);
+        speaker_finish(&speaker, 1);
+        return interrupted_turn(&speaker, generated, line, first);
     }
     if (status == INF_CANCELED || status == INF_INVALID) {
         printf("request_status=%ld\n", (long)status);
@@ -932,17 +1354,15 @@ static LONG reply_turn(struct InfContext *context, struct InfSession *session, c
         fputs("Spoken reply failed\n", stderr);
         return VOICE_TURN_FAILED;
     }
+    if (streaming && interrupted() && !stopping())
+        return interrupted_turn(&speaker, reply, line, first);
     if (!streaming && spoken && !speak(reply, start, attempt != 0)) {
         fputs("Spoken reply failed\n", stderr);
         return VOICE_TURN_FAILED;
     }
     if (stopping())
         return VOICE_TURN_STOPPED;
-    count -= first;
-    memmove(history, history + first, count * sizeof(*history));
-    strcpy(history[count].user, line);
-    strcpy(history[count].reply, reply);
-    ++count;
+    remember(line, reply, first);
     return VOICE_TURN_REPLIED;
 }
 
@@ -950,22 +1370,161 @@ static LONG turn(struct InfContext *context, struct InfSession *session,
                  const struct VoiceCommand *command)
 {
     char line[VOICE_LINE];
-    if (command->type == VOICE_TEXT_TURN) {
+    LONG result;
+    int listening = command->type != VOICE_TEXT_TURN;
+    if (!listening)
         snprintf(line, sizeof(line), "%s", command->text);
-    } else {
-        if (!spoken)
-            return VOICE_TURN_FAILED;
-        ++attempt;
-        int received = listen(line, command->replay,
-                              *command->stt_model ? command->stt_model : default_stt);
-        if (received < 0)
-            return VOICE_TURN_FAILED;
-        if (received == 2)
-            return VOICE_TURN_STOPPED;
-        if (!received)
-            return VOICE_TURN_NO_UTTERANCE;
+    /* An interrupted reply continues with what the person said over it. */
+    for (int first = 1;; first = 0) {
+        if (listening) {
+            if (!spoken)
+                return VOICE_TURN_FAILED;
+            ++attempt;
+            int received = listen(line, first ? command->replay : "",
+                                  *command->stt_model ? command->stt_model : default_stt);
+            if (received < 0)
+                return VOICE_TURN_FAILED;
+            if (received == 2)
+                return VOICE_TURN_STOPPED;
+            if (!received) {
+                *merge_prefix = 0;
+                return VOICE_TURN_NO_UTTERANCE;
+            }
+        }
+        if (*merge_prefix) {
+            /* Both are bounded lines; the merge keeps what fits. */
+            char merged[2 * VOICE_LINE + 1];
+            snprintf(merged, sizeof(merged), "%s %s", merge_prefix, line);
+            merged[VOICE_LINE - 1] = 0;
+            memcpy(line, merged, VOICE_LINE);
+            *merge_prefix = 0;
+            printf("merged_turn=%s\n", line);
+        }
+        result = reply_turn(context, session, line);
+        /* The reply is over, even one that spoke nothing: the armed listen's
+           silence wait may start. */
+        if (capture.armed && result != VOICE_TURN_INTERRUPTED)
+            audio_send(VOICE_AUDIO_REPLY_DONE, 0);
+        if (result != VOICE_TURN_INTERRUPTED || stopping())
+            break;
+        listening = 1;
     }
-    return reply_turn(context, session, line);
+    /* Outside the hands-free conversation nobody takes the armed listen. */
+    if (!handsfree)
+        disarm_listen();
+    return result;
+}
+
+/* One turn with its report. */
+static LONG run_turn(struct InfContext *context, struct InfSession *session,
+                     const struct VoiceCommand *command, int ready)
+{
+    mark_count = 0;
+    speech_end = 0;
+    mark("command");
+    LONG result = ready ? turn(context, session, command) : VOICE_TURN_FAILED;
+    if (stopping())
+        result = VOICE_TURN_STOPPED;
+    latency_summary();
+    emit(VOICE_TURN_DONE, result, 0, NULL);
+    /* Idle point: one slot may become resident again. */
+    if (spoken && residency && !stopping())
+        voice_slots_idle(slots);
+    return result;
+}
+
+/* ---- Hands-free conversation: wake word, turn, follow-up turns. ---- */
+
+static char wake_replay[VOICE_PATH], first_replay[VOICE_PATH];
+
+static int command_waiting(void)
+{
+    Forbid();
+    int waiting = control->mp_MsgList.lh_Head->ln_Succ != NULL;
+    Permit();
+    return waiting;
+}
+
+/* Wait for the wake word. Returns 1 when heard, 0 when a command arrived, a
+ * stop came or a replay ended without it, -1 when wake listening cannot run. */
+static int await_wake(void)
+{
+    if (!audio_ready())
+        return -1;
+    /* Back to waiting: no listen runs through anything now. */
+    disarm_listen();
+    if (!wake.detector) {
+        const char *model = getenv("VoiceWakeModel");
+        wake.detector = voice_wake_open(InferenceBase, model && *model ? model
+                                                                       : "SYS:Voice/wake.ifg");
+        if (!wake.detector)
+            return -1;
+    }
+    voice_wake_reset(wake.detector);
+    wake.detected = 0;
+    wake.replay_ended = 0;
+    wake.active = 1;
+    struct VoiceAudioCommand watch = {.type = VOICE_AUDIO_WATCH};
+    snprintf(watch.replay, sizeof(watch.replay), "%s", wake_replay);
+    int replaying = *wake_replay != 0;
+    *wake_replay = 0;
+    if (!voice_audio_command(&audio, &watch)) {
+        wake.active = 0;
+        return -1;
+    }
+    enter(VOICE_WAITING);
+    /* Clients show the phrase; it comes from the model's descriptor. */
+    emit(VOICE_WAKE, 2, 0, voice_wake_phrase(wake.detector));
+    puts("wake_listening=1");
+    fflush(stdout);
+    while (!wake.detected && !(replaying && wake.replay_ended)) {
+        if (command_waiting() || stopping())
+            break;
+        ULONG got = Wait(voice_audio_signal(&audio) | (1UL << control->mp_SigBit) |
+                         SIGBREAKF_CTRL_C);
+        if (got & SIGBREAKF_CTRL_C)
+            stop_requested = 1;
+        audio_pump();
+    }
+    wake.active = 0;
+    audio_send(VOICE_AUDIO_CANCEL, 0);
+    audio_pump();
+    printf("wake_peak=%.6f detected=%d\n", (double)voice_wake_peak(wake.detector), wake.detected);
+    fflush(stdout);
+    if (wake.detected)
+        emit(VOICE_WAKE, 1, 0, NULL);
+    else if (replaying && wake.replay_ended)
+        emit(VOICE_WAKE, 0, 0, NULL);
+    return wake.detected;
+}
+
+/* One hands-free cycle: the wake word, then turns while each one hears
+ * something. Returns when idle again or a command needs serving. */
+static void handsfree_cycle(struct InfContext *context, struct InfSession *session, int ready)
+{
+    int woke = await_wake();
+    if (woke < 0) {
+        fputs("Hands-free listening is not available\n", stderr);
+        handsfree = 0;
+        emit(VOICE_WAKE, -1, 0, NULL);
+        return;
+    }
+    if (!woke)
+        return;
+    for (int first = 1; handsfree && !command_waiting() && !stopping(); first = 0) {
+        struct VoiceCommand listen_command = {.type = VOICE_LISTEN_TURN};
+        if (first) {
+            snprintf(listen_command.replay, sizeof(listen_command.replay), "%s", first_replay);
+            *first_replay = 0;
+        }
+        /* After a reply, a follow-up turn needs no wake word; the audio
+           process ignores the reply's tail (VoiceEchoGuard). */
+        listen_wait = 8;
+        LONG result = run_turn(context, session, &listen_command, ready);
+        listen_wait = 12;
+        if (result != VOICE_TURN_REPLIED)
+            break;
+    }
 }
 
 /* Serve commands until quit. A turn reports VOICE_TURN_DONE; a stop advances
@@ -973,28 +1532,30 @@ static LONG turn(struct InfContext *context, struct InfSession *session,
 static void serve(struct InfContext *context, struct InfSession *session, int ready)
 {
     for (;;) {
-        struct VoiceCommand *command;
-        while (!(command = (struct VoiceCommand *)GetMsg(control)))
+        struct VoiceCommand *command = (struct VoiceCommand *)GetMsg(control);
+        if (!command) {
+            if (handsfree && ready && spoken && !stopping()) {
+                handsfree_cycle(context, session, ready);
+                continue;
+            }
             Wait(1UL << control->mp_SigBit);
+            continue;
+        }
         command->result = VOICE_COMMAND_DONE;
         switch (command->type) {
         case VOICE_TEXT_TURN:
         case VOICE_LISTEN_TURN:
-            if (stopping()) {
+            if (stopping())
                 command->result = VOICE_COMMAND_DROPPED;
-            } else {
-                mark_count = 0;
-                speech_end = 0;
-                mark("command");
-                LONG result = ready ? turn(context, session, command) : VOICE_TURN_FAILED;
-                if (stopping())
-                    result = VOICE_TURN_STOPPED;
-                latency_summary();
-                emit(VOICE_TURN_DONE, result, 0, NULL);
-                /* Idle point: one slot may become resident again. */
-                if (spoken && residency && !stopping())
-                    voice_slots_idle(slots);
-            }
+            else
+                run_turn(context, session, command, ready);
+            break;
+        case VOICE_HANDSFREE:
+            handsfree = !strcmp(command->text, "on");
+            snprintf(wake_replay, sizeof(wake_replay), "%s", command->replay);
+            snprintf(first_replay, sizeof(first_replay), "%s", command->stt_model);
+            printf("handsfree=%d\n", handsfree);
+            fflush(stdout);
             break;
         case VOICE_RESET:
             count = 0;
@@ -1111,6 +1672,13 @@ int main(int argc, char **argv)
     serve(context, session, status == INF_OK);
 
     int released = 1;
+    /* The audio process first: it may still deliver events to this worker. */
+    if (audio.running)
+        voice_audio_stop(&audio, audio_event);
+    if (wake.detector) {
+        voice_wake_close(wake.detector);
+        wake.detector = NULL;
+    }
     if (voice_slot_close(&stt) != INF_OK || voice_slot_close(&tts) != INF_OK)
         released = 0;
     if (context && InfCloseContext(context) != INF_OK)

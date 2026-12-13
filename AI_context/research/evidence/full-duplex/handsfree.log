@@ -1,0 +1,78 @@
+dialogue_task=14
+guest_free_before_load=1040213520 largest=510522208
+model_load_status=0
+session_open_status=0
+voice_slot=tts load_status=0 seconds=4.395 bytes=75505664 guest_free=352885216
+voice_slot=tts resident
+voice_slot=stt load_status=0 seconds=2.195 bytes=96954384 guest_free=255930832
+voice_slot=stt resident
+voice_slots stt=1 tts=1 residency=1 seconds=6.590 guest_free=255930832
+guest_free_before=1040213520 guest_free_loaded=255930832 startup_wall_seconds=8.915000
+handsfree=1
+voice_audio capture_rate=16000 status=0 priority=5 echo_guard=0.60
+voice_audio=process
+voice_duplex=half
+wake_model=SYS:Voice/wake.ifg phrase=Hey assistant threshold=0.80 windows=2
+wake_listening=1
+wake=detected score=0.996420 windows=5
+wake_peak=0.996420 detected=1
+handsfree_wake=1
+capture_attempt=1 guest_free=254687856
+voice_audio_listen=utterance blocks=119 gaps=0 dropped=0 guarded=0 barged=0 samples=36480 speech_blocks=101 peak_rms=4008
+vad_endpoint=22.285007 vad_hangover_seconds=0.000000
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=5000
+guest_free_before=250687104 guest_free_with_features=249712256
+helper=stt-fbank loadseg_seconds=0.030 run_seconds=0.005
+stt_inference_seconds=0.250003 frames=228
+native_transcript=meu nome é helena e mal em recife
+stt_wall_seconds=0.285004 guest_free=253964848
+capture_workspace_removed=1
+stream_policy first_segment=40 clause_after=80 lead=1.50
+submitted_context_begin
+<|im_start|>system
+Você é um assistente brasileiro. Fale com a pessoa usando você e responda em uma frase breve.<|im_end|>
+<|im_start|>user
+meu nome é helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=254114352
+generation_submitted
+binding=RAM:voice-0000000042093020/s1-1.in tokens=29
+binding=RAM:voice-0000000042093020/s1-2.in tokens=57
+binding=RAM:voice-0000000042093020/s1-3.in tokens=55
+sentences=3 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.385
+segment=1 bytes=60 samples=66816 ok=1
+reply=Olá Helena! Estou aqui para ajudar. Como posso ajudar hoje?
+history_turns=0
+generated_tokens=18 request_wall_seconds=28.351205
+audio_timeline=start
+voice_audio_playback seconds=3.05 capture_blocks=153 capture_peak=5872 listening=0
+ahi_playback=0 bytes=133632 chunks=1 underruns=0 audio_seconds=3.030 playback_wall=3.049 gap_seconds=0.019
+playback_seconds=3.048817
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=speech_end command=-0.005 capture_closed=0.000 features_done=0.035 transcribed=0.285 llm_submitted=0.295 llm_first_token=19.735 llm_done=27.525 phonemize_start=27.525 synthesis_start=27.915 synthesis_done=28.630 synthesis_end=28.636 audio_submitted=28.636 playback_done=31.685
+handsfree_turn=0
+capture_attempt=2 guest_free=251477808
+ahi_capture_rate=16000 start=0
+voice_audio_listen=silence blocks=400 gaps=0 dropped=0 guarded=30 barged=0 samples=1600 speech_blocks=0 peak_rms=0
+capture_closed=pass
+turn=no_utterance
+capture_workspace_removed=1
+latency reference=command command=0.000 capture_closed=8.615
+handsfree=0
+handsfree=1
+wake_listening=1
+wake_peak=0.000001 detected=0
+handsfree_wake=0
+handsfree_turn=1
+wake_listening=1
+wake_peak=0.000000 detected=0
+handsfree=0
+voice_audio received=2022 dropped=0 invalid=0
+voice_audio_closed=pass
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1066317152

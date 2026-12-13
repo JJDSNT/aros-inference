@@ -1,0 +1,128 @@
+dialogue_task=14
+guest_free_before_load=1040213520 largest=510522208
+model_load_status=0
+session_open_status=0
+voice_slot=tts load_status=0 seconds=4.640 bytes=75505664 guest_free=352885216
+voice_slot=tts resident
+voice_slot=stt load_status=0 seconds=2.425 bytes=97093632 guest_free=255791584
+voice_slot=stt resident
+voice_slots stt=1 tts=1 residency=1 seconds=7.065 guest_free=255791584
+guest_free_before=1040213520 guest_free_loaded=255791584 startup_wall_seconds=9.194999
+capture_attempt=1 guest_free=255617712
+voice_audio capture_rate=16000 status=0 priority=5 echo_guard=0.60
+voice_audio=process
+voice_duplex=half
+voice_audio_listen=silence blocks=50 gaps=0 dropped=0 guarded=0 barged=0 samples=1600 speech_blocks=0 peak_rms=0
+capture_closed=pass
+turn=no_utterance
+capture_workspace_removed=1
+latency reference=command command=0.000 capture_closed=0.065
+capture_attempt=2 guest_free=254640048
+voice_audio_listen=utterance blocks=119 gaps=0 dropped=0 guarded=0 barged=0 samples=36480 speech_blocks=101 peak_rms=4008
+vad_endpoint=20.635008 vad_hangover_seconds=0.000000
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=5004
+guest_free_before=250639248 guest_free_with_features=249664400
+helper=stt-fbank loadseg_seconds=0.030 run_seconds=0.010
+helper=jvscribe-library loadseg_seconds=0.005 run_seconds=0.000
+guest_free_before=248005776
+stt_session_closed=0 guest_free_released=248001680
+stt_wall_seconds=0.050024 guest_free=253910912
+turn=stt_rejected
+capture_workspace_removed=1
+latency reference=speech_end command=0.000 capture_closed=0.000 features_done=0.045 transcribed=0.050
+capture_attempt=3 guest_free=254060416
+ahi_capture_rate=16000 start=0
+voice_audio_listen=utterance blocks=237 gaps=0 dropped=0 guarded=0 barged=0 samples=36480 speech_blocks=101 peak_rms=3916
+vad_endpoint=26.120076 vad_hangover_seconds=0.165040
+capture_closed=pass
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4993
+guest_free_before=250059648 guest_free_with_features=249084800
+helper=stt-fbank loadseg_seconds=0.025 run_seconds=0.010
+stt_inference_seconds=0.249989 frames=228
+native_transcript=meu nome é heleena e mal em recife
+stt_wall_seconds=0.289931 guest_free=253337440
+capture_workspace_removed=1
+stream_policy first_segment=40 clause_after=80 lead=1.50
+submitted_context_begin
+<|im_start|>system
+Você é um assistente brasileiro. Fale com a pessoa usando você e responda em uma frase breve.<|im_end|>
+<|im_start|>user
+meu nome é heleena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=253486944
+generation_submitted
+binding=RAM:voice-0000000042826020/s1-1.in tokens=99
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.375
+segment=1 bytes=44 samples=54784 ok=1
+audio_timeline=start
+voice_audio_playback seconds=2.50 capture_blocks=125 capture_peak=5593 listening=0
+binding=RAM:voice-0000000042826020/s2-1.in tokens=57
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.000 run_seconds=0.365
+segment=2 bytes=23 samples=28416 ok=1
+reply=Olá, minha nome é Heleena e sou de Recife. Estou aqui para ajudar!
+history_turns=0
+generated_tokens=22 request_wall_seconds=31.055007
+audio_timeline=restart
+voice_audio_playback seconds=1.30 capture_blocks=66 capture_peak=4977 listening=0
+ahi_playback=0 bytes=166400 chunks=2 underruns=1 audio_seconds=3.773 playback_wall=4.805 gap_seconds=1.032
+playback_seconds=4.805022
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=speech_end command=-5.270 capture_closed=0.165 features_done=0.200 transcribed=0.450 llm_submitted=0.460 llm_first_token=20.090 phonemize_start=27.080 synthesis_start=27.460 synthesis_done=27.995 audio_submitted=28.000 llm_done=30.835 synthesis_end=31.510 playback_done=32.805
+capture_attempt=4 guest_free=250700208
+ahi_capture_rate=16000 start=0
+voice_audio_listen=utterance blocks=215 gaps=0 dropped=0 guarded=29 barged=0 samples=28160 speech_blocks=75 peak_rms=4385
+vad_endpoint=63.650113 vad_hangover_seconds=0.155037
+capture_closed=pass
+samples=28160 frames=176 feature_bytes=56320 frontend_us=5000
+guest_free_before=246708688 guest_free_with_features=245789136
+helper=stt-fbank loadseg_seconds=0.020 run_seconds=0.010
+stt_inference_seconds=0.195000 frames=176
+native_transcript=homem o nome onde eu moro
+stt_wall_seconds=0.224901 guest_free=250006960
+capture_workspace_removed=1
+stream_policy first_segment=40 clause_after=80 lead=1.50
+submitted_context_begin
+<|im_start|>system
+Você é um assistente brasileiro. Fale com a pessoa usando você e responda em uma frase breve.<|im_end|>
+<|im_start|>user
+meu nome é heleena e mal em recife<|im_end|>
+<|im_start|>assistant
+Olá, minha nome é Heleena e sou de Recife. Estou aqui para ajudar!<|im_end|>
+<|im_start|>user
+homem o nome onde eu moro<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+generation_guest_free=250126768
+generation_submitted
+binding=RAM:voice-0000000042826020/s1-1.in tokens=95
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.375
+segment=1 bytes=42 samples=54784 ok=1
+audio_timeline=start
+voice_audio_playback seconds=2.49 capture_blocks=123 capture_peak=6285 listening=0
+binding=RAM:voice-0000000042826020/s2-1.in tokens=67
+sentences=1 unknown_codepoints=0
+helper=piper-phonemize loadseg_seconds=0.005 run_seconds=0.370
+segment=2 bytes=29 samples=34304 ok=1
+reply=Olá, meu nome é Heleena e sou de Recife. Como posso ajudar você hoje?
+history_turns=1
+generated_tokens=23 request_wall_seconds=30.064994
+audio_timeline=restart
+voice_audio_playback seconds=1.58 capture_blocks=79 capture_peak=6386 listening=0
+ahi_playback=0 bytes=178176 chunks=2 underruns=1 audio_seconds=4.040 playback_wall=5.545 gap_seconds=1.505
+playback_seconds=5.545295
+ahi_closed=pass
+spoken_workspace_removed=1
+latency reference=speech_end command=-4.735 capture_closed=0.155 features_done=0.185 transcribed=0.380 llm_submitted=0.385 llm_first_token=17.540 phonemize_start=25.540 synthesis_start=25.920 synthesis_done=26.475 audio_submitted=26.480 llm_done=29.690 synthesis_end=30.445 playback_done=32.025
+history=reset
+voice_audio received=3708 dropped=0 invalid=0
+voice_audio_closed=pass
+dialogue_handles_released
+dialogue_closed=pass guest_free_released=1064709536
