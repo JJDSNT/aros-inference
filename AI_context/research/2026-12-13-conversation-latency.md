@@ -74,3 +74,37 @@ owner's live session with the physical microphone.
 
 Estimated end of speech → audio after 1–3: about 5–6 s, from 20–25 s.
 Each step is measured against this baseline before the next.
+
+## Results per intervention (2026-12-13)
+
+Same profile and scripts as the baseline; warm host file cache (the first
+run after a host reboot loaded models 50% slower and is not used).
+
+| Intervention | Stage | Baseline | After |
+|---|---|---:|---:|
+| Resident STT and Piper slots ([design](2026-12-13-voice-residency-design.md)) | STT | 2.7–3.2 s | 0.25–0.31 s |
+| | Synthesis | 5.1–6.0 s | 0.41–1.0 s |
+| One system prompt (the qualified typed prompt) | First token, first spoken turn after typed turns | 14.2 s | 4.9 s |
+| `stt-fbank` linked with `--force-group-allocation` | Features | 0.9–1.0 s | 0.04 s |
+
+| Turn | Baseline | After the three |
+|---|---:|---:|
+| First spoken turn (end of speech → audio) | 19.7 s | **6.9 s** |
+| Typed turns 1–3 (command → audio) | 12.0 / 10.0 / 12.7 s | 8.0 / 5.9 / 8.1 s |
+| Spoken turn after typed turns | 25.1 s | **8.9 s** |
+
+The replies of the four-turn script are identical to the baseline's. A
+longer unified prompt tried first answered "São Paulo" for the capital
+and slowed the cold first token, so the worker keeps the qualified typed
+prompt for every turn. Residency adapted in the small scalar profile:
+both slots resident with 255–260 MB still free; the library's admission
+decided. The helper start-up trace showed `stt-fbank` spent its second in
+LoadSeg (C++ COMDAT sections, recorded in aros-matter as an AROS-wide
+opportunity) and `piper-phonemize` 0.4 s in eSpeak NG start-up, a process
+kept separate for licensing.
+
+Checks passed after these changes: `voice-dialogue-ptbr`,
+`spoken-dialogue`, `live-dialogue`, `dialogue-stop`, `worker-control`,
+`kitty` (AVX2, Qwen 1.5B). Remaining on the path: first token 3–5 s
+(prefill, 8-token microbatches kept), generation 1–3.5 s, phonemization
+0.4 s, then TB4 streaming.

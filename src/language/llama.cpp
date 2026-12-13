@@ -15,6 +15,7 @@ extern "C" {
 #include <proto/exec.h>
 }
 #include "backend.h"
+#include "../admission.h"
 #include <gguf.h>
 #include <llama.h>
 
@@ -47,8 +48,6 @@ constexpr uint64_t model_per_token = 384;
 constexpr uint64_t model_tensor_divisor = 16;
 constexpr uint64_t session_fixed = 56 * MiB;
 constexpr uint64_t session_per_embedding = 16 * 1024;
-// Free memory left to the rest of the system after an admitted allocation.
-constexpr uint64_t system_reserve = 16 * MiB;
 static_assert(sizeof(InfLanguageSession::cached) / sizeof(llama_token) == context_length,
               "reuse cache covers the context");
 unsigned models, sessions;
@@ -171,8 +170,7 @@ Requirements estimate(const Metadata &m)
 
 bool admit(uint64_t required, uint64_t contiguous)
 {
-    return AvailMem(MEMF_ANY) >= required + system_reserve &&
-           AvailMem(MEMF_ANY | MEMF_LARGEST) >= contiguous;
+    return inf_admit(required, contiguous);
 }
 }
 

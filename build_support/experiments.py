@@ -131,5 +131,11 @@ def build_port(name, work, cache, prefix, dev, jobs, env, *, ort_work):
                    "whisper-feature").split()
         run(f"{prefix}-g++", "-std=c++17", *flags, "-I", kaldi, VOICE / "stt_fbank.cpp",
             *(kaldi / "kaldi-native-fbank/csrc" / f"{module}.cc" for module in modules),
-            *objects, "-o", clients / "stt-fbank", env=env)
+            *objects,
+            # AROS executables are relocatable ELF. Each inline C++ function
+            # otherwise keeps its own COMDAT group section, and LoadSeg
+            # allocated and relocated 10,509 of them: 0.7 s per start. Merged
+            # into ordinary sections: 856 sections, 0.01 s, identical output.
+            "-Wl,--force-group-allocation",
+            "-o", clients / "stt-fbank", env=env)
     return stage

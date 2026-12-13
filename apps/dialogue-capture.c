@@ -15,7 +15,7 @@ struct Capture {
     struct VoiceEndpoint endpoint;
     unsigned used;
     int complete;
-    double last_speech;
+    double last_speech, speech_end;
 };
 
 static double seconds(void)
@@ -50,6 +50,7 @@ static int consume(void *context, const struct VoicePcm *pcm)
                endpoint, endpoint - capture->last_speech,
                (unsigned long long)capture->endpoint.next_sample);
         fflush(stdout);
+        capture->speech_end = capture->last_speech;
         return -1; /* Completed turn, stop and close the capture. */
     }
     if (!capture->endpoint.active && capture->used > preroll) {
@@ -84,6 +85,9 @@ int main(int argc, char **argv)
     if (argc < 2 || argc > 3)
         return 20;
     remove(argv[1]);
+    char stale[256];
+    if (snprintf(stale, sizeof(stale), "%s.endpoint", argv[1]) < (int)sizeof(stale))
+        remove(stale);
     struct Capture capture = {.vad = WebRtcVad_Create()};
     if (!capture.vad)
         return 20;
@@ -104,5 +108,15 @@ int main(int argc, char **argv)
     if (!output)
         return 20;
     int ok = fwrite(audio, sizeof(*audio), capture.used, output) == capture.used;
-    return fclose(output) == 0 && ok ? 0 : 20;
+    ok = fclose(output) == 0 && ok;
+    /* The end of speech on the monotonic clock, for the caller's latency
+       record: OUTPUT.endpoint holds "speech_end=SECONDS". */
+    char path[256];
+    int length = snprintf(path, sizeof(path), "%s.endpoint", argv[1]);
+    FILE *endpoint = length > 0 && length < (int)sizeof(path) ? fopen(path, "w") : NULL;
+    if (endpoint) {
+        fprintf(endpoint, "speech_end=%.6f\n", capture.speech_end);
+        fclose(endpoint);
+    }
+    return ok ? 0 : 20;
 }

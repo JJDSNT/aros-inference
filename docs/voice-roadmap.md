@@ -161,6 +161,20 @@ A voice capability descriptor identifies capability, adapter/version, model arti
 
 A Voice Profile is a declarative selection of optional capabilities, exact model/engine identities, parameters, language and resource policy. Allow explicit per-capability selection, independent sessions, multiple KWS detectors and distinct profiles across clients. No silent substitution; fallback only by explicit policy and report effective selection. Example profiles (unqualified): conventional VAD/SpeexDSP/eSpeak; neural microWakeWord/Silero/JVscribe/Piper; hybrid native speech.device with independent STT/KWS. Example compositions remain unqualified. Vosk is a comparison, not proven low-memory. Profile change validates and admits resources before activation where possible; drain old sessions and reject stale generations; failed transition must have documented recovery, never free in-flight state. Shared immutable models only where backend supports it; mutable state per session.
 
+### Vocal identity and expressive synthesis (refinement of VO2, VO3 and TB5, 2026-12-13)
+
+Owner refinement; no new milestone and nothing implemented by it. Modern synthesis models such as Qwen3-TTS separate the model from the voice it speaks with. The descriptors, profiles and capability queries already planned cover that separation, so an application such as KITTY can replace the model or change the voice without source changes:
+
+- **Vocal identity independent of the model** where the model supports it: a voice is its own selectable item, bound to the models that can render it, not a property of one model.
+- **Predefined voices and speaker identifiers**, listed by the voice manifests (TB5) with language, rights and the models they apply to.
+- **Voice cloning from reference recordings**, only with the speaker's consent and recorded rights (TTS architecture: consent and voice rights before any cloning research); references stay local, are never sent anywhere by default, and are never persisted implicitly.
+- **Reusable voice embeddings** as artifacts with their own identity, digest, origin, consent record and the model family and version they are compatible with; an embedding is rejected, not silently converted, for an incompatible model.
+- **Expressive control** (emotion, intonation, style, rate, pitch) as negotiated optional parameters, reported only when the selected model supports them; unsupported requests fail explicitly or are reported as ignored by policy, never guessed.
+- **Discovery and negotiation** through the capability descriptors of VO2 and the profiles of VO3: which voices, cloning, embeddings and controls a model offers, and the effective selection reported back.
+- **ModelHub** (ADR 0002, MM7) may later manage voice models, predefined voices, embeddings and reference sets as artifacts with versions and rights; the voice layer receives immutable references and decides compatibility and admission, as inference.library does for models.
+
+These enrich the existing contracts and keep them modular: the voice consumer layer owns voice selection and expressive parameters, inference.library runs whatever model renders them, and ModelHub knows what exists.
+
 ## Milestones
 
 | ID | Scope and acceptance evidence | Detailed references |

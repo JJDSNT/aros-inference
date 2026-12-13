@@ -1,8 +1,32 @@
 #include "backend.h"
 #include "ort_bound_run.h"
 
+#include "../admission.h"
+
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+
+/* Estimate from the artifact alone (ADR 0002). ORT reads the whole ORT
+ * format file into one buffer and copies the initializers out of it, with
+ * the memory arena and patterns disabled. Measured on hosted x86_64,
+ * 2026-12-13: JVscribe (68.0 MB file) kept 95.8 MB after load and Piper
+ * Faber (60.8 MB) kept 73.8 MB. The estimate covers the file buffer and the
+ * copies during the load with margin; the file buffer is the one certain
+ * contiguous need. Calibrated on these two artifacts only. */
+static int estimate(CONST_STRPTR path, uint64_t *required, uint64_t *contiguous)
+{
+    FILE *file = fopen((const char *)path, "rb");
+    if (!file)
+        return 0;
+    long size = fseek(file, 0, SEEK_END) == 0 ? ftell(file) : -1;
+    fclose(file);
+    if (size <= 0)
+        return 0;
+    *contiguous = (uint64_t)size;
+    *required = 2 * (uint64_t)size + 16u * 1024 * 1024;
+    return 1;
+}
 
 struct OrtModel {
     const OrtApi *api;
@@ -32,6 +56,11 @@ void inf_ort_release(void *data)
 
 LONG inf_ort_load(CONST_STRPTR path, void **result)
 {
+    uint64_t required, contiguous;
+    if (!estimate(path, &required, &contiguous))
+        return INF_INVALID;
+    if (!inf_admit(required, contiguous))
+        return INF_NO_MEMORY;
     const OrtApi *api = OrtGetApiBase()->GetApi(ORT_API_VERSION);
     if (!api)
         return INF_UNSUPPORTED;

@@ -1,11 +1,15 @@
 /* Dialogue worker. Owns the language Model, Session and Context and the
  * conversation history above inference.library, and runs capture, STT and
- * synthesis helpers in its own process. Clients drive it through the
+ * synthesis in its own process. In spoken mode the STT and Piper sessions
+ * stay resident when memory allows (voice-sessions.c); otherwise, and for
+ * another STT model, the jvscribe-library and piper-pcm helpers load them
+ * per turn. Clients drive it through the
  * protocol in voice-worker.h.
  *
  * Usage: voice-worker EVENT-PORT MODEL [--chatml|--speak]
  */
 #include "voice-worker.h"
+#include "voice-sessions.h"
 
 #include <devices/ahi.h>
 #include <dos/dos.h>
@@ -30,6 +34,21 @@ static unsigned free_events;
 static ULONG generation;
 static int stop_requested, chatml, spoken;
 static ULONG helper_stack;
+static const char default_stt[] = "SYS:Voice/jvscribe.ort";
+/* Speech model slots, see voice-sessions.h. A slot whose files are absent
+ * stays unused and the per-turn helpers serve that stage. */
+static struct VoiceSlot stt, tts;
+static struct VoiceSlot *slots[] = {&tts, &stt, NULL};
+static int stt_slot, tts_slot, residency = 1;
+
+/* Acquire a slot for one operation; without residency it is released after. */
+static LONG use_slot(struct VoiceSlot *slot)
+{
+    LONG status = voice_slot_acquire(slot, residency ? slots : NULL);
+    if (status == INF_OK && !residency)
+        slot->resident = 0;
+    return status;
+}
 
 struct Turn {
     char user[VOICE_LINE], reply[VOICE_TEXT];
@@ -145,9 +164,11 @@ static void enter(ULONG stage)
  * through Ctrl-C. Returns the helper's return code, or -1. */
 static LONG run_helper(const char *program, const char *arguments, BPTR output)
 {
+    double loading = wall_seconds();
     BPTR segment = LoadSeg((CONST_STRPTR)program);
     if (!segment)
         return -1;
+    loading = wall_seconds() - loading;
     char line[512];
     int length = snprintf(line, sizeof(line), "%s\n", arguments);
     BPTR input = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
@@ -159,7 +180,11 @@ static LONG run_helper(const char *program, const char *arguments, BPTR output)
         BPTR old_input = SelectInput(input);
         BPTR old_output = output ? SelectOutput(output) : BNULL;
         fflush(stdout);
+        double running = wall_seconds();
         result = RunCommand(segment, helper_stack, (STRPTR)line, length);
+        running = wall_seconds() - running;
+        printf("helper=%s loadseg_seconds=%.3f run_seconds=%.3f\n", FilePart((CONST_STRPTR)program),
+               loading, running);
         if (output)
             SelectOutput(old_output);
         SelectInput(old_input);
@@ -256,14 +281,13 @@ static int append(char *prompt, size_t capacity, size_t *used, const char *forma
 static int make_prompt(char *prompt, size_t capacity, const struct Turn *turns,
                        size_t turn_count, const char *line, int captured)
 {
-    const char *instruction = captured
-        ? "<|im_start|>system\nVocê é o assistente. A mensagem do usuário é uma transcrição. "
-          "Responda diretamente em português brasileiro. Não repita a pergunta. "
-          "Na dúvida, peça uma confirmação breve.<|im_end|>\n"
-        : chatml
+    /* One instruction for typed and spoken turns: a prompt that changes
+       between turns invalidates the whole KV prefix (the first spoken turn
+       after typed ones recomputed the full history, 14 s on Qwen 1.5B). */
+    (void)captured;
+    const char *instruction = chatml
         ? "<|im_start|>system\nVocê é um assistente brasileiro. Fale com a pessoa usando você "
-          "e responda em uma frase breve."
-          "<|im_end|>\n"
+          "e responda em uma frase breve.<|im_end|>\n"
         : "Diálogo em português. O assistente responde de forma breve.\n";
     const char *turn_format = chatml
         ? "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n%s<|im_end|>\n"
@@ -314,19 +338,39 @@ static int speak(const char *reply, double turn_start, int trace)
         printf("phonemize_seconds=%.6f\n", wall_seconds() - stage_start);
     stage_start = wall_seconds();
     mark("synthesis_start");
+    static int16_t pcm[22050 * 20];
+    size_t bytes = 0;
+    unsigned long pieces = 0;
     if (ok && !stopping()) {
         enter(VOICE_SYNTHESIZING);
-        snprintf(arguments, sizeof(arguments), "SYS:Voice/faber.ort --join-shared %s/reply %s/audio",
-                 dir, dir);
-        ok = run_helper("C:piper-pcm", arguments, BNULL) == 0;
+        if (tts_slot) {
+            snprintf(path, sizeof(path), "%s/reply.count", dir);
+            file = fopen(path, "r");
+            ok = file && fscanf(file, "%lu", &pieces) == 1 && pieces && pieces <= 64;
+            if (file)
+                fclose(file);
+            size_t samples = 0;
+            ok = ok && use_slot(&tts) == INF_OK;
+            for (unsigned long i = 1; ok && i <= pieces && !stopping(); ++i) {
+                snprintf(path, sizeof(path), "%s/reply-%lu.in", dir, i);
+                size_t added = voice_tts_render(&tts, path, pcm + samples,
+                                                sizeof(pcm) / sizeof(*pcm) - samples);
+                ok = added != 0;
+                samples += added;
+            }
+            voice_slot_done(&tts);
+            bytes = samples * sizeof(*pcm);
+        } else {
+            snprintf(arguments, sizeof(arguments), "SYS:Voice/faber.ort --join-shared %s/reply %s/audio",
+                     dir, dir);
+            ok = run_helper("C:piper-pcm", arguments, BNULL) == 0;
+        }
     }
     if (trace)
         printf("synthesis_seconds=%.6f\n", wall_seconds() - stage_start);
     mark("synthesis_done");
     snprintf(path, sizeof(path), "%s/audio", dir);
-    static int16_t pcm[22050 * 20];
-    size_t bytes = 0;
-    if (ok && !stopping()) {
+    if (ok && !stopping() && !tts_slot) {
         file = fopen(path, "rb");
         if (file) {
             bytes = fread(pcm, 1, sizeof(pcm), file);
@@ -440,24 +484,14 @@ static int listen(char *line, const char *replay, const char *model)
     fflush(stdout);
     enter(VOICE_CAPTURING);
     snprintf(arguments, sizeof(arguments), "%s/input %s", dir, replay);
-    snprintf(path, sizeof(path), "%s/capture", dir);
-    BPTR capture_log = Open((CONST_STRPTR)path, MODE_NEWFILE);
-    LONG capture = stopping() || !capture_log ? 6 : run_helper("C:dialogue-capture", arguments, capture_log);
-    if (capture_log)
-        Close(capture_log);
+    LONG capture = stopping() ? 6 : run_helper("C:dialogue-capture", arguments, BNULL);
     mark("capture_closed");
-    FILE *capture_rows = fopen(path, "r");
-    if (capture_rows) {
-        char row[160];
-        double endpoint, hangover;
-        while (fgets(row, sizeof(row), capture_rows)) {
-            fputs(row, stdout);
-            if (sscanf(row, "vad_endpoint=%lf vad_hangover_seconds=%lf", &endpoint, &hangover) == 2) {
-                speech_end = endpoint - hangover;
-                printf("speech_end=%.6f\n", speech_end);
-            }
-        }
-        fclose(capture_rows);
+    snprintf(path, sizeof(path), "%s/input.endpoint", dir);
+    FILE *endpoint = fopen(path, "r");
+    if (endpoint) {
+        if (fscanf(endpoint, "speech_end=%lf", &speech_end) != 1)
+            speech_end = 0;
+        fclose(endpoint);
     }
     if (capture == 6 || stopping()) {
         result = 2;
@@ -470,7 +504,25 @@ static int listen(char *line, const char *replay, const char *model)
         snprintf(arguments, sizeof(arguments), "%s/input %s/features", dir, dir);
         LONG status = run_helper("C:stt-fbank", arguments, BNULL);
         mark("features_done");
-        if (!status && !stopping()) {
+        if (!status && !stopping() && stt_slot && !strcmp(model, default_stt)) {
+            snprintf(path, sizeof(path), "%s/features", dir);
+            char text[VOICE_LINE];
+            int recognized = -1;
+            if (use_slot(&stt) == INF_OK) {
+                recognized = voice_stt_run(&stt, path, text, sizeof(text));
+                voice_slot_done(&stt);
+            }
+            mark("transcribed");
+            status = recognized < 0 ? -1 : 0;
+            /* Same row as the helper's, read below. */
+            snprintf(path, sizeof(path), "%s/stt", dir);
+            FILE *rows = fopen(path, "w");
+            if (rows) {
+                if (recognized > 0)
+                    fprintf(rows, "native_transcript=%s\n", text);
+                fclose(rows);
+            }
+        } else if (!status && !stopping()) {
             snprintf(path, sizeof(path), "%s/stt", dir);
             BPTR output = Open((CONST_STRPTR)path, MODE_NEWFILE);
             status = -1;
@@ -511,7 +563,7 @@ static int listen(char *line, const char *replay, const char *model)
     }
     if (result == 1)
         emit(VOICE_HEARD, 0, 0, line);
-    const char *files[] = {"input", "features", "scores", "stt", "capture"};
+    const char *files[] = {"input", "input.endpoint", "features", "scores", "stt"};
     for (unsigned i = 0; i < sizeof(files) / sizeof(*files); ++i) {
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
         remove(path);
@@ -594,7 +646,7 @@ static LONG turn(struct InfContext *context, struct InfSession *session,
             return VOICE_TURN_FAILED;
         ++attempt;
         int received = listen(line, command->replay,
-                              *command->stt_model ? command->stt_model : "SYS:Voice/jvscribe.ort");
+                              *command->stt_model ? command->stt_model : default_stt);
         if (received < 0)
             return VOICE_TURN_FAILED;
         if (received == 2)
@@ -628,6 +680,9 @@ static void serve(struct InfContext *context, struct InfSession *session, int re
                     result = VOICE_TURN_STOPPED;
                 latency_summary();
                 emit(VOICE_TURN_DONE, result, 0, NULL);
+                /* Idle point: one slot may become resident again. */
+                if (spoken && residency && !stopping())
+                    voice_slots_idle(slots);
             }
             break;
         case VOICE_RESET:
@@ -655,6 +710,27 @@ static void serve(struct InfContext *context, struct InfSession *session, int re
         }
         ReplyMsg(&command->message);
     }
+}
+
+/* Prepare the speech slots and make them resident as far as the library
+ * admits them. SetEnv VoiceResident 0 makes every use load and release. */
+static void open_slots(void)
+{
+    const char *choice = getenv("VoiceResident");
+    residency = !(choice && !strcmp(choice, "0"));
+    stt_slot = voice_slot_init(&stt, VOICE_STT, "stt", default_stt, "SYS:Voice/tokens.txt");
+    tts_slot = voice_slot_init(&tts, VOICE_TTS, "tts", "SYS:Voice/faber.ort", NULL);
+    struct VoiceSlot *usable[3] = {NULL, NULL, NULL}, **next = usable;
+    if (tts_slot)
+        *next++ = &tts;
+    if (stt_slot)
+        *next++ = &stt;
+    memcpy(slots, usable, sizeof(usable));
+    double start = wall_seconds();
+    while (residency && voice_slots_idle(slots))
+        ;
+    printf("voice_slots stt=%d tts=%d residency=%d seconds=%.3f guest_free=%lu\n", stt_slot,
+           tts_slot, residency, wall_seconds() - start, (unsigned long)AvailMem(MEMF_ANY));
 }
 
 int main(int argc, char **argv)
@@ -711,6 +787,8 @@ int main(int argc, char **argv)
         fflush(stdout);
         if (status == INF_OK)
             status = InfCreateContext(&context);
+        if (status == INF_OK && spoken)
+            open_slots();
         if (status == INF_OK)
             printf("guest_free_before=%lu guest_free_loaded=%lu startup_wall_seconds=%.6f\n",
                    (unsigned long)before, (unsigned long)AvailMem(MEMF_ANY),
@@ -722,6 +800,8 @@ int main(int argc, char **argv)
     serve(context, session, status == INF_OK);
 
     int released = 1;
+    if (voice_slot_close(&stt) != INF_OK || voice_slot_close(&tts) != INF_OK)
+        released = 0;
     if (context && InfCloseContext(context) != INF_OK)
         released = 0;
     if (session && InfReleaseSession(session) != INF_OK)
