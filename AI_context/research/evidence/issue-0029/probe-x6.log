@@ -1,0 +1,16 @@
+> Assign PASSARELA: SYS:Passarela
+rc=0
+> probe F1 1 0
+F1 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F1 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F1 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F1 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F1 done
+rc=0
+> probe F2 1 0
+F2 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F2 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F2 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F2 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F2 done
+rc=0

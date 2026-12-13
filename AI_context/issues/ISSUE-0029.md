@@ -29,6 +29,29 @@ Results:
 The existing checks end their clients with `RemLibrary`, so they never
 run this sequence. The voice worker keeps one long-lived opener.
 
+## Trigger narrowed (2026-12-13, Passarela E3 evaluation)
+
+With [`passarela-probe.c`](../research/evidence/issue-0029/passarela-probe.c),
+which assesses three packages (a SmolLM GGUF, a Piper ORT file with its
+JSON config, a `gpt2` GGUF) through passarela.library and the model query.
+Each log, `probe-x1.log` to `probe-x9.log`, is from one fresh boot:
+
+| Boot | Sequence | Outcome |
+|---|---|---|
+| x1 | one process, three rounds over the three packages | passes |
+| x2, x3 | two processes concurrently (`Run`), then a third after both ended | passes |
+| x4, x5 | first user in a `Run` task or in the Shell, then more in the Shell or a `Run` task | passes |
+| x6, x8 | probe, probe, probe, `Passarela ASSESS piper`, probe, all in the Shell | passes |
+| x7 | `Passarela ASSESS smollm`, then `Passarela ASSESS piper` | second hangs |
+| x9 | `Passarela ASSESS smollm`, then probe | probe hangs |
+
+So the failure follows the first process that used the library: when it
+read only GGUF files (llama.cpp path: `ASSESS smollm`, `first.c`, a load
+in `first4.c`), every later process failed; when it read a GGUF and then
+an ORT file, no later failure was seen. Repeated use inside one process
+always passed. Process boundaries alone, concurrency and `Run` versus
+Shell do not decide it. Whether the result is deterministic is not known.
+
 ## Hypothesis (not yet confirmed)
 
 The library links the C runtime statically through libautoinit

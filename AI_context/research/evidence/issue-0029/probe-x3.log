@@ -1,0 +1,13 @@
+> Assign PASSARELA: SYS:Passarela
+rc=0
+> Run >SYS:x3a.log probe A 1 0
+A round=1 smollm file=0 status=0 result=supported B round=1 smollm file=0 status=0 A round=1 piper file=0 status=0 result=unknown arcB round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+B round=1 piper fiA round=1 gpt2 file=0 status=0 result=unsupported B round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+B done
+rc=0
+> Type SYS:x3a.log
+
+rc=0
+> Type SYS:x3b.log
+
+rc=0

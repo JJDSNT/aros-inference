@@ -1,0 +1,41 @@
+> Assign PASSARELA: SYS:Passarela
+rc=0
+> probe F1 1 0
+F1 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F1 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F1 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F1 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F1 done
+rc=0
+> probe F2 1 0
+F2 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F2 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F2 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F2 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F2 done
+rc=0
+> probe F3 1 0
+F3 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F3 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F3 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F3 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F3 done
+rc=0
+> Passarela ASSESS piper
+assess 0 faber.ort result=unknown
+  reason the engine can tell only when it loads the model
+  engine inference.library 7.0 backend=ONNX Runtime CPU profile=- at 26-Dec-13 16:58:35
+  estimate context=0 model_bytes=144303040 contiguous_bytes=63762912 session_bytes=0
+  condition available_bytes=516146096 largest_free_bytes=490195184 verdict=fits
+assess 1 pt_BR-faber-medium.onnx.json result=unknown
+  reason the file's format has no engine mapping
+  engine inference.library 7.0 backend=- profile=- at 26-Dec-13 16:58:35
+status assessed
+rc=0
+> probe F4 1 0
+F4 round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+F4 round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+F4 round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+F4 round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+F4 done
+rc=0

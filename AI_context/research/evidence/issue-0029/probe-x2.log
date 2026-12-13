@@ -1,0 +1,24 @@
+> Assign PASSARELA: SYS:Passarela
+rc=0
+> Run >SYS:x2a.log probe A 3 10
+A round=1 smollm file=0 status=0 B round=1 smollm file=0 status=0 result=supported A round=1 piper file=0 status=0 rB round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+B round=1 piper file=1 status=0 resA round=1 gpt2 file=0 status=0 reB round=1 gpt2 file=0 status=0 result=unsA round=2 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+A round=2 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+A round=2 piper file=1 status=0 result=unknown arch=- model_bytes=0
+A round=2 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+A round=3 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+A round=3 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+A round=3 piper file=1 status=0 result=unknown arch=- model_bytes=0
+A round=3 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+A done
+rc=0
+> Type SYS:x2a.log
+
+rc=0
+> probe C 1 0
+C round=1 smollm file=0 status=0 result=supported arch=llama model_bytes=137410736
+C round=1 piper file=0 status=0 result=unknown arch=- model_bytes=144303040
+C round=1 piper file=1 status=0 result=unknown arch=- model_bytes=0
+C round=1 gpt2 file=0 status=0 result=unsupported arch=gpt2 model_bytes=0
+C done
+rc=0
