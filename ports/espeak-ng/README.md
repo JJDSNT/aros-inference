@@ -2,7 +2,7 @@
 
 Build with `make hosted-x86_64-piper-text` and qualify with
 `make check-hosted-x86_64-piper-text`. The check uses the existing hosted x86_64
-SDK and `AROS_TEST_KERNEL` overlay described in the build guide. The build
+SDK described in the build guide. The build
 does not acquire models. The check pins the Faber model, JSON, and Linux
 reference through the existing fixture and wheel locks.
 

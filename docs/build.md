@@ -87,18 +87,18 @@ with 512 MiB. The prior PCM reference used FFmpeg 6.1.1. The check is
 opt-in and the bounded aggregate continues to exercise the smaller ORT
 INT64 control.
 
-Run `AROS_TEST_KERNEL=/path/to/kernel make check-hosted-x86_64-stt` to
-qualify the integrated replay using a kernel containing the fix from
-[AROS PR #2659](https://github.com/aros-development-team/AROS/pull/2659).
-The check overlays the selected kernel only in private guest copies and
-records its digest. The native client opens the staged library from disk
+Run `make check-hosted-x86_64-stt` to qualify the integrated replay.
+Vector backends need the hosted XSAVE task state from
+[AROS PR #2659](https://github.com/aros-development-team/AROS/pull/2659),
+which the reference pair carries since 2026-12-13 (`37ec9a91d0`); set
+`AROS_TEST_KERNEL` only to test another kernel build, which the check
+overlays in private guest copies and records by digest. The native client opens the staged library from disk
 and verifies both transcripts, short-buffer handling and expunge. The
 integrated STT check is opt-in.
 [Integration results](../AI_context/research/2026-12-11-jvscribe-inference-library.md)
 
-Run `AROS_TEST_KERNEL=/path/to/kernel make check-hosted-x86_64-tts` for
-the Piper Faber replay. It uses the same corrected-kernel overlay and
-512 MiB guest as the integrated JVscribe check. The test acquires the
+Run `make check-hosted-x86_64-tts` for the Piper Faber replay. It uses
+the same 512 MiB guest as the integrated JVscribe check. The test acquires the
 locked model and voice config, uses the pinned Linux phonemizer to
 prepare INT64 tokens, and verifies the converted model operator and type
 manifest. The native client synthesizes signed 16-bit mono PCM at 22,050 Hz
@@ -122,12 +122,13 @@ Use a ChatML model and enter one UTF-8 turn per line. The application
 plays each complete reply through AHI unit 0 before reading the next turn.
 
 The opt-in `check-hosted-x86_64-spoken-dialogue` target stages the locked
-Qwen and Faber fixtures, uses the qualified kernel and ALSA overlays, and
-records the selected Pulse monitor. Set `AROS_TEST_KERNEL` and
-`AROS_TEST_AHI_DRIVER`; the test defaults to `RDPSink` and allows
+Qwen and Faber fixtures and records the selected Pulse monitor. The
+reference pair carries the kernel fix and the ALSA driver of AROS PR #2620;
+`AROS_TEST_KERNEL`, `AROS_TEST_AHI_DEVICE` and `AROS_TEST_AHI_DRIVER`
+replace them only to test other builds. The test defaults to `RDPSink` and allows
 `AROS_TEST_PULSE_SINK` to select another route.
 
-The `check-hosted-x86_64-live-dialogue` target uses the same overlays
+The `check-hosted-x86_64-live-dialogue` target uses the same setup
 and routes two controlled Portuguese utterances through AHI capture and
 WebRTC VAD. It checks the native JVscribe transcript, submitted ChatML
 context and AHI output on the Pulse monitor. The combined `dialogue`
@@ -151,8 +152,7 @@ automatic rearm, context continuity and shutdown on the controlled route.
 
 Run `make check-hosted-x86_64-half-duplex` for the opt-in live VO9
 control. It stages the existing STT, TTS and frontend targets, builds
-the guest controller and checks a Pulse monitor recording. Set
-`AROS_TEST_KERNEL` and `AROS_TEST_AHI_DRIVER` to the qualified artifacts.
+the guest controller and checks a Pulse monitor recording.
 The host requires PulseAudio client tools, the ALSA Pulse plug-in, Xvfb
 and the existing voice fixture dependencies.
 [Half-duplex setup](../AI_context/research/2026-12-11-half-duplex-ahi-voice.md)
@@ -171,8 +171,7 @@ history, reset and library expunge in a 320 MiB private guest.
 Run `make check-hosted-x86_64-voice-dialogue-ptbr` for the optional
 Qwen2.5 dialogue test with Xvfb and a 768 MiB guest. It acquires the
 locked official GGUF and exercises a Portuguese two-turn ChatML
-dialogue. Set `AROS_TEST_KERNEL` to the qualified kernel to reproduce
-the recorded bench.
+dialogue.
 [Candidate comparison and measurements](../AI_context/research/2026-12-11-ptbr-dialogue-models.md)
 [Demonstrator and limitations](../AI_context/research/2026-12-11-native-voice-demonstrator.md)
 
