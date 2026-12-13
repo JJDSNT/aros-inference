@@ -1,5 +1,7 @@
 # Current state — 2026-12-12
 
+**2026-12-13: reference SDK pair changed.** `~/aros-sdk/hosted-x86_64/current` is now `2026-12-12-37ec9a91d0-image` (AROS `37ec9a91d0`, GCC 10.5.0, binutils 2.32), promoted after an integrated qualification in which this project's full matrix passed without overrides (evidence in the pair's `qualification/consumers.txt`). Its kernel carries the XSAVE fix of AROS PR #2659 and its image the ALSA driver of PR #2620 (the same `ahi.device` `325494f1…` and `alsa.audio` `d5dc2af8…` used before as overlays), so `AROS_TEST_KERNEL` and the AHI settings are now optional, for testing other builds only. Build caches are keyed on the pair and rebuild once. `build_support/driver.py` accepts the pair's single `crosstools/` prefix.
+
 Language admission now derives memory requirements from the GGUF header
 instead of the 650M parameter and 640 MiB scope limits, which the owner
 classified as the initially qualified scope. Weights, KV cache, buffers

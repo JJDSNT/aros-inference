@@ -62,7 +62,9 @@ def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.
 def make_guest(image, out):
     guest = out / "guest"
     run("cp", "-a", "--reflink=auto", image, guest)
-    # Vector backends need the hosted XSAVE task state from AROS PR #2659.
+    # The reference image's kernel is used as is. AROS_TEST_KERNEL replaces it
+    # only to test another kernel build (the XSAVE fix of AROS PR #2659 is in
+    # the reference pair since 2026-12-13).
     if kernel := os.environ.get("AROS_TEST_KERNEL"):
         shutil.copy2(kernel, guest / "boot/linux/kernel")
         print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
@@ -119,8 +121,6 @@ def language(image, stage, out, cache):
 
 def language_admission(image, stage, out, cache):
     """Memory admission through the library vectors, near each boundary."""
-    if LLAMA_VARIANT and not os.environ.get("AROS_TEST_KERNEL"):
-        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     small, medium, large = (fixture(cache, name) for name in ("smollm", "qwen-ptbr", "qwen15-ptbr"))
     # (name, model, guest MiB, model result, session result, fragment MiB)
     cases = [("session-refused", small, 192, "ok", "nomem", None),
@@ -150,8 +150,6 @@ def language_admission(image, stage, out, cache):
 
 def language_reuse(image, stage, out, cache):
     """KV prefix reuse equals a fresh Session, including after cancellation."""
-    if LLAMA_VARIANT and not os.environ.get("AROS_TEST_KERNEL"):
-        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     guest = make_guest(image, out)
     shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
     compile_client(image, stage, ROOT / "tests/e4/reuse-client.c", guest / "C/e4reuse")
@@ -230,21 +228,19 @@ def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, a
 
 
 def stage_ahi(guest):
+    # The reference image carries the ALSA driver of AROS PR #2620; the
+    # settings replace it only to test other builds.
     for setting, destination in (("AROS_TEST_AHI_DEVICE", "Devs/ahi.device"),
                                  ("AROS_TEST_AHI_DRIVER", "Devs/AHI/alsa.audio")):
         source = os.environ.get(setting)
         if source:
             shutil.copy2(source, guest / destination)
-        elif setting == "AROS_TEST_AHI_DRIVER":
-            raise ValueError(f"Set {setting} to the qualified PR #2620 ALSA driver")
         digest = hashlib.sha256((guest / destination).read_bytes()).hexdigest()
         print(f"{destination} SHA-256: {digest}", flush=True)
 
 
 def spoken_run(guest, stage, out, cache, commands, *, live, feed=None):
     feed = live if feed is None else feed
-    if not os.environ.get("AROS_TEST_KERNEL"):
-        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     stage_ahi(guest)
     phonemizer = stage.parent / "piper-phonemizer"
     shutil.copytree(phonemizer / "Voice", guest / "Voice")
@@ -366,7 +362,6 @@ def dialogue_stop(image, stage, out, cache):
     shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 1024\n")
-    shutil.copy2(os.environ["AROS_TEST_KERNEL"], guest / "boot/linux/kernel")
     compile_client(image, stage.parent / "language", ROOT / "tests/voice/dialogue_stop.c",
                    guest / "C/dialogue-stop")
     (guest / "stop-input").write_text("Meu nome é Helena. Cumprimente-me pelo nome.\n/quit\n")
@@ -450,13 +445,11 @@ def voice_reference(out, cache):
     return python
 
 
-def voice_guest(image, out, *, require_kernel):
+def voice_guest(image, out):
     guest = make_guest(image, out)
     kernel = os.environ.get("AROS_TEST_KERNEL")
     if kernel:
         shutil.copy2(kernel, guest / "boot/linux/kernel")
-    if require_kernel and not kernel:
-        raise ValueError("Set AROS_TEST_KERNEL to the qualified PR #2659 kernel")
     if kernel:
         print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
               flush=True)
@@ -473,7 +466,7 @@ def jvscribe_ort(image, stage, out, cache):
     python = voice_reference(out, cache)
     prepare = ROOT / "tests/voice/jvscribe_fixture.py"
     run(python, prepare, "prepare", model, audio_model, audio_config, out)
-    guest = voice_guest(image, out, require_kernel=integrated)
+    guest = voice_guest(image, out)
     frontend_stage = stage.parent / "jvscribe-frontend"
     shutil.copy2(frontend_stage / "C/stt-fbank", guest / "C")
     if integrated:
@@ -505,7 +498,7 @@ def piper(image, stage, out, cache):
     python = voice_reference(out, cache)
     reference = ROOT / "tests/voice/piper_fixture.py"
     run(python, reference, "prepare", model, config, out)
-    guest = voice_guest(image, out, require_kernel=True)
+    guest = voice_guest(image, out)
     shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
     shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
     compile_client(image, stage, ROOT / "tests/voice/piper_library.c", guest / "C/piper-library")
@@ -526,7 +519,7 @@ def piper_text(image, stage, out, cache):
     python = voice_reference(out, cache)
     reference = ROOT / "tests/voice/piper_text.py"
     run(python, reference, "prepare", model, config, out)
-    guest = voice_guest(image, out, require_kernel=True)
+    guest = voice_guest(image, out)
     phonemizer = stage.parent / "piper-phonemizer"
     shutil.copytree(phonemizer / "Voice", guest / "Voice")
     shutil.copy2(phonemizer / "C/piper-phonemize", guest / "C")
@@ -564,7 +557,7 @@ def half_duplex(image, stage, out, cache, *, duplex=False):
     python = voice_reference(out, cache)
     reference = ROOT / "tests/voice/half_duplex_fixture.py"
     run(python, reference, "prepare", stt, tts, config, out)
-    guest = voice_guest(image, out, require_kernel=True)
+    guest = voice_guest(image, out)
     stage_ahi(guest)
     for profile in ("stt", "tts"):
         (guest / profile).mkdir()
