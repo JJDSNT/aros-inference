@@ -98,6 +98,53 @@ that belongs to the library and lives until expunge, so that no client
 program's start or end touches it. No change in clients, no change to the
 library's open/expunge semantics.
 
+## Evaluation of the AROS relbase/rellib mechanisms (2026-12-13)
+
+Read in the source of the pair (genmodule `writestart.c`, `compiler/autoinit/functions.c`,
+`compiler/startup/relbases.c`, `compiler/crt/stdc/malloc.c`, `compiler/crt/posixc/`),
+with precedents z1, png (`pertaskbase,rellinklib`, `rellib posixc`, `rellib stdc`,
+`forcebase PosixCBase`), Expat (`rellinklib`, `rellib stdc`, root base) and
+jpeg.datatype (`rellib stdc`, `rellib jfif`). The historical documentation
+(Wikibooks BuildSystem) records the same hazard: automatic linking of the
+per-task C runtime into global libraries made them use freed memory.
+
+Facts that decide it:
+- stdc's malloc pool belongs to a program context (task plus `pr_ReturnAddr`),
+  reference counted across the bases of that context, and deleted when the last
+  one closes (`malloc.c`, `__init_memstuff` / `__exit_memstuff`).
+- Calls into posixc do not bind the base they are given: posixc reaches stdc
+  through `__aros_getoffsettable()`, the posixc base of the **calling task**
+  (task storage slot). Only OpenLib/CloseLib and init set the slot.
+- Root `rellib`s (Expat, jpeg.datatype) are opened in `InitLib`, in the first
+  opener's task: the same situation inference.library is in today.
+
+Consequences:
+- `pertaskbase` + `rellib posixc/stdc` (z1, png) would end the reuse across
+  programs: each client task gets its own instance. But every allocation the
+  C runtime makes while serving a client lands in that client's pool and is
+  deleted when the client closes the library. That suits z1/png, whose state
+  lives per call or per stream. It does not suit Inference, whose purpose is
+  state shared by independent clients and living longer than any of them:
+  backend initialisation, llama.cpp/ggml and ONNX Runtime globals and thread
+  pools, libstdc++ statics and emergency pool (allocated by constructors at
+  library init), admission accounting, the asynchronous worker processes. The
+  library's own workers and third-party pthreads would also need a base
+  resolved through task storage. Rejected as the fix: it would turn this
+  defect into a guaranteed one for shared state.
+- A root `rellib` (Expat model) is today's situation; not a fix.
+- Opening the C runtime in a process owned by the library gives the shared
+  state one instance that outlives clients (malloc through the library's own
+  stdc base). It is not enough alone: posixc-level calls made from a client's
+  task still resolve stdc through the client's slot, so stdio and descriptor
+  state created inside posixc would belong to the client. A complete fix of
+  this kind runs the library's C runtime work in the library's own context.
+- The reuse itself comes from the platform's program identity (task plus
+  return address): two Shell commands in a row have the same identity, so a
+  base retained by a library is handed to the next program. A fix there
+  (stdc/posixc in AROS) would cover every library with the same pattern
+  (Expat, jpeg.datatype), but it is a platform change outside this
+  repository.
+
 ## Initial hypothesis (superseded by the root cause above)
 
 The library links the C runtime statically through libautoinit
