@@ -15,6 +15,7 @@ help:
 	@printf "%s\n" "make hosted-x86_64-core       ncnn and SNN" \
 		"make hosted-x86_64-language  core plus the static llama.cpp backend" \
 		"make check-hosted-x86_64-language-admission  check language memory admission" \
+		"make check-hosted-x86_64-language-reuse  check KV prefix reuse against fresh sessions" \
 		"make hosted-x86_64-tts       core plus the reduced ORT CPU backend for Piper" \
 		"make hosted-x86_64-onnxruntime  reduced static CPU control" \
 		"make hosted-x86_64-webrtc       AEC3 and VAD controls" \
@@ -104,3 +105,7 @@ check-hosted-x86_64-dialogue-stop: hosted-x86_64-spoken-dialogue
 .PHONY: check-hosted-x86_64-language-admission
 check-hosted-x86_64-language-admission: hosted-x86_64-language
 	$(PYTHON) tests/hosted.py language-admission
+
+.PHONY: check-hosted-x86_64-language-reuse
+check-hosted-x86_64-language-reuse: hosted-x86_64-language
+	$(PYTHON) tests/hosted.py language-reuse

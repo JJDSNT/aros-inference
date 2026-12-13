@@ -8,7 +8,10 @@ failures return `INF_NO_MEMORY`. Six boundary cases pass for scalar and
 AVX2, and both E4 integration checks still pass. Qwen2.5 1.5B passed the
 pt-BR dialogue criteria with both builds, at 7.3 and 9.9 s per reply with
 AVX2 in a 1,536 MiB guest; Qwen 0.5B fails the role check with AVX2.
-Next: KV prefix reuse, then the worker control port.
+KV prefix reuse now keeps aligned prefill microbatches and matches a
+fresh Session token for token, also after cancellation, in both builds;
+the second pt-BR reply takes 5.4 s instead of 9.9 s on Qwen 1.5B AVX2.
+Next: the application-owned worker with its control port.
 [Admission and comparison](research/2026-12-12-language-admission.md)
 
 Generation latency now precedes the Workbench GUI. The live turns took

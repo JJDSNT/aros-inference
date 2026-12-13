@@ -1,0 +1,18 @@
+Native test evidence: /home/jaime/aros-inference/.inference-build/work/checks/voice-dialogue-ptbr-nh5_v_8j
+Guest kernel SHA-256: bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b
+Dialogue model: qwen15-ptbr
+guest_free_before_load=1595815680 largest=1059440912
+model_load_status=0
+session_open_status=0
+guest_free_before=1595815680 guest_free_loaded=318931952 startup_wall_seconds=4.040074
+generation_submitted
+reply=Olá, Helena! Fico feliz em conhecer você.
+history_turns=0
+generated_tokens=13 request_wall_seconds=7.079948
+generation_submitted
+reply=Seu nome é Helena e você mora em Recife.
+history_turns=1
+generated_tokens=13 request_wall_seconds=5.420031
+history=reset
+dialogue_closed=pass guest_free_released=1601303744
+PASS hosted-x86_64 voice-dialogue-ptbr

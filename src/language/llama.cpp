@@ -21,6 +21,12 @@ extern "C" {
 struct InfLanguageSession {
     llama_context *context;
     const llama_vocab *vocab;
+    // Prompt tokens whose KV entries can serve a later request. Only whole
+    // microbatches aligned to position 0 qualify: the vector kernels round
+    // full and partial batches differently, and single-token decoding uses
+    // another path. Reusing other entries would change later logits.
+    llama_token cached[256];
+    unsigned reusable;
 };
 
 namespace {
@@ -43,6 +49,8 @@ constexpr uint64_t session_fixed = 56 * MiB;
 constexpr uint64_t session_per_embedding = 16 * 1024;
 // Free memory left to the rest of the system after an admitted allocation.
 constexpr uint64_t system_reserve = 16 * MiB;
+static_assert(sizeof(InfLanguageSession::cached) / sizeof(llama_token) == context_length,
+              "reuse cache covers the context");
 unsigned models, sessions;
 bool runtime_started;
 
@@ -351,18 +359,43 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
                                          context_length, true, run->parse_special);
         if (count <= 0 || static_cast<unsigned>(count) + run->max_tokens > context_length)
             return INF_INVALID;
-        llama_memory_clear(llama_get_memory(context), true);
+        // Keep the common prefix of whole microbatches and recompute the rest,
+        // so the result equals a request on a cleared cache. At least one
+        // prompt token is decoded to produce the first logits.
+        unsigned keep = 0;
+        while (keep < session->reusable && keep + 1 < static_cast<unsigned>(count) &&
+               session->cached[keep] == run->tokens[keep])
+            ++keep;
+        keep -= keep % microbatch;
+        auto *memory = llama_get_memory(context);
+        if (!keep || !llama_memory_seq_rm(memory, 0, keep, -1)) {
+            llama_memory_clear(memory, true);
+            keep = 0;
+        }
+        session->reusable = keep;
+#ifdef INFERENCE_TRACE_REQUESTS
+        bug("E4 KV REUSE %lu OF %ld\n", (unsigned long)keep, (long)count);
+#endif
         run->input_count = count;
+        run->input_done = keep;
         run->initialized = true;
     }
 
     if (run->input_done < run->input_count) {
         const unsigned remaining = run->input_count - run->input_done;
-        const unsigned count = remaining < 8 ? remaining : 8;
+        const unsigned count = remaining < microbatch ? remaining : microbatch;
         int status = decode(context, llama_batch_get_one(run->tokens + run->input_done, count),
                             decode_cancel, "PREFILL");
-        if (status != 0)
+        if (status != 0) {
+            // An aborted or failed batch leaves the cache state unknown.
+            session->reusable = 0;
             return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
+        }
+        if (count == microbatch && session->reusable == run->input_done) {
+            std::memcpy(session->cached + run->input_done, run->tokens + run->input_done,
+                        count * sizeof(llama_token));
+            session->reusable += count;
+        }
         run->input_done += count;
         return INF_BUSY;
     }
@@ -382,8 +415,10 @@ extern "C" LONG inf_llama_slice(InfLanguageSession *session, InfLanguageRun *run
     if (len < 0)
         return INF_EXECUTION_FAILED;
     int status = decode(context, llama_batch_get_one(&token, 1), decode_cancel, "DECODE");
-    if (status != 0)
+    if (status != 0) {
+        session->reusable = 0;
         return status == 2 && cancel(cancel_data) ? INF_CANCELED : INF_EXECUTION_FAILED;
+    }
     piece->token = token;
     piece->length = len;
     piece->produced = true;

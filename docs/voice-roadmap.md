@@ -95,7 +95,8 @@ after the measured turn latency of 73 to 89 seconds:
 1. Reduce generation latency. Qualify a SIMD llama.cpp build on the
    reference image with token parity and a CPU feature check, then
    reuse the session KV cache for the common prefix of consecutive
-   requests.
+   requests. Done on 2026-12-12: AVX2 replies take 3 to 7 s on Qwen2.5
+   1.5B in the hosted guest.
 2. Move the dialogue core into an application-owned worker with a start,
    stop and reset control port and session-generation events. Qualify
    stop in capture, STT, generation, synthesis and playback on that

@@ -117,8 +117,48 @@ The Qwen role failure remains. The greedy trajectory of a 0.5B model
 changes with any numeric difference, so the dialogue check depends on
 the model and the build. Open decision: the model. The speedup leaves
 room for a larger Qwen2.5 model, which needs the library's 650M
-parameter limit raised and a larger guest. KV prefix reuse is not
-implemented yet.
+parameter limit raised and a larger guest. Both followed the same day:
+[admission and Qwen 1.5B](2026-12-12-language-admission.md) and the KV
+reuse below.
+
+## KV prefix reuse
+
+A Session keeps the prompt tokens whose KV entries came from whole
+8-token prefill microbatches aligned to position 0. A new request
+removes the cache beyond the common prefix of those tokens, rounded
+down to a microbatch, and decodes the rest. At least one prompt token
+is always decoded. A failed or cancelled batch clears the record.
+
+Decoded tokens and partial batches are not reused by design: a full
+batch, a partial batch and a single decode step can round differently
+in the vector kernels, so entries from another batch shape could change
+later logits. Aligned whole microbatches repeat the computations of a
+cleared cache, which the checks below confirm. Reusing more is untested.
+
+`make check-hosted-x86_64-language-reuse` generates with SmolLM2, extends
+the prompt with the reply and a new phrase, and compares the reused
+Session against a fresh Session token by token. It then cancels an
+unrelated prompt during prefill and repeats the extension.
+
+| Build | Extension, fresh | Extension, reused | After cancellation |
+|---|---:|---:|---|
+| Scalar | 12.49 s | 5.24 s | Same 16 tokens |
+| AVX2 | 1.71 s | 0.75 s | Same 16 tokens |
+
+The pt-BR dialogue replies are identical to the cleared-cache runs. The
+second reply, which extends the first exchange, is faster:
+
+| Model | Build | Turn 2 before | Turn 2 with reuse |
+|---|---|---:|---:|
+| Qwen2.5 0.5B | Scalar | 43.3 s | 20.8 s |
+| Qwen2.5 0.5B | AVX2 | 5.6 s | 2.8 s |
+| Qwen2.5 1.5B | AVX2 | 9.9 s | 5.4 s |
+
+The 256-position context still bounds the history. The application
+resets when it is full, so longer dialogues need a larger context or
+history trimming, which would end the common prefix.
+[Reuse checks](evidence/kv-reuse/aros-avx2-reuse.log) ·
+[Dialogue with reuse](evidence/kv-reuse/aros-dialogue-qwen15-ptbr-avx2.log)
 
 ## Revised sequence
 
