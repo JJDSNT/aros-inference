@@ -64,9 +64,15 @@ The integrated language profile of the central pair was qualified at
 
 Run `make check-hosted-x86_64-all` for the bounded suite, or prefix any
 profile or component target with `check-` to test it individually.
-Make builds the target first. Each regression uses a private writable
-copy of the qualified guest and retains logs under
-`.inference-build/work/checks/`.
+Make builds the target first. Each regression composes its guest from
+read-only layers (the qualified guest, then the stages and fixtures it
+adds) and a writable layer of its own, so no run copies the image or a
+model. It retains its logs and that writable layer (`guest-upper`, linked
+as `guest`) with a record of the layers under
+`.inference-build/work/checks/`. `INFERENCE_KEEP_GUEST=1` also keeps a full
+guest for diagnosis, for 7 days. Checks refuse to start below the
+free-space floors of aros-sdk POLICY section 6. `make check-test-storage`
+tests this mechanism without AROS. [ISSUE-0030](../AI_context/issues/ISSUE-0030.md)
 
 The ONNX Runtime check uses `xvfb-run` and `xauth` for the qualified
 hosted boot configuration. The core check uses `uv` for the pinned CPython 3.11 MNIST converter

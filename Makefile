@@ -10,7 +10,7 @@ HOSTED_TARGETS += hosted-x86_64-jvscribe-ort hosted-x86_64-stt hosted-x86_64-tts
 HOSTED_CHECKS := $(addprefix check-,$(filter-out hosted-x86_64-piper-phonemizer,$(HOSTED_TARGETS)))
 HOSTED_SMOKE_CHECKS := $(filter-out check-hosted-x86_64-jvscribe-ort check-hosted-x86_64-stt check-hosted-x86_64-tts,$(HOSTED_CHECKS))
 
-.PHONY: help check-hosted-x86_64-voice-dialogue-ptbr hosted-x86_64-voice-dialogue check-hosted-x86_64-voice-dialogue check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean hosted-x86_64-piper-text check-hosted-x86_64-piper-text
+.PHONY: help check-test-storage check-hosted-x86_64-voice-dialogue-ptbr hosted-x86_64-voice-dialogue check-hosted-x86_64-voice-dialogue check-hosted-x86_64-half-duplex check-hosted-x86_64-full-duplex hosted-x86_64-piper-ort $(HOSTED_TARGETS) hosted-x86_64-all $(HOSTED_CHECKS) check-hosted-x86_64-all clean distclean hosted-x86_64-piper-text check-hosted-x86_64-piper-text
 help:
 	@printf "%s\n" "make hosted-x86_64-core       ncnn and SNN" \
 		"make hosted-x86_64-language  core plus the static llama.cpp backend" \
@@ -41,8 +41,13 @@ help:
 		"make check-hosted-x86_64-handsfree  Wake word and hands-free turns (replay)" \
 		"make check-hosted-x86_64-full-duplex-route  Barge-in on a route without echo (virtual microphone)" \
 		"make check-hosted-x86_64-live-dialogue  check two controlled AHI half-duplex turns" \
+		"make check-test-storage      self-test layered guests and build collection (no AROS)" \
 		"make clean                   remove builds, keep verified downloads" \
 		"make distclean               also remove downloaded archives"
+
+check-test-storage:
+	$(PYTHON) tests/guest_selftest.py
+	$(PYTHON) tests/collect_selftest.py
 
 hosted-x86_64-all: $(HOSTED_TARGETS) hosted-x86_64-piper-text
 check-hosted-x86_64-all: $(HOSTED_SMOKE_CHECKS)

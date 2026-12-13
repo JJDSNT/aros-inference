@@ -33,9 +33,11 @@ RATE, FRAME, CALIBRATION = 16000, 320, 60
 
 
 def prepare(check, work):
-    source = Path(check) / "guest"
+    # A check keeps only what its guest wrote; a full guest is kept only
+    # when the check ran with INFERENCE_KEEP_GUEST=1 (tests/guest.py).
+    source = Path(check) / "full-guest"
     if not (source / "C/full-duplex").exists():
-        raise SystemExit(f"{source} has no full-duplex probe")
+        raise SystemExit(f"{source} has no full-duplex probe; rerun the check with INFERENCE_KEEP_GUEST=1")
     work = Path(work)
     if work.exists():
         shutil.rmtree(work)

@@ -41,23 +41,26 @@ if not os.environ.get("DISPLAY"):
     sys.exit("No DISPLAY: run from WSLg")
 image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
 stage = hosted.BUILD / "hosted-x86_64/voice-dialogue"
+hosted.guest_layers.check_space(hosted.BUILD)
+hosted.guest_layers.enter_namespace()
+hosted.guest_layers.prune(hosted.BUILD / "work/checks")
 out = Path(mkdtemp(prefix="kitty-session-", dir=hosted.BUILD / "work/checks"))
 print(f"Session evidence: {out}", flush=True)
 guest = hosted.make_guest(image, out)
-shutil.copy2(stage.parent / f"dialogue{hosted.LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
-shutil.copy2(stage / "C/voice-worker", guest / "C")
-shutil.copy2(binary, guest / "C/kitty")
-shutil.copy2(hosted.fixture(hosted.BUILD / "downloads/test-fixtures", hosted.DIALOGUE_MODEL), guest / "dialogue.gguf")
+hosted.place(stage.parent / f"dialogue{hosted.LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+hosted.place(stage / "C/voice-worker", guest / "C")
+hosted.place(binary, guest / "C/kitty")
+hosted.place(hosted.fixture(hosted.BUILD / "downloads/test-fixtures", hosted.DIALOGUE_MODEL), guest / "dialogue.gguf")
 config = guest / "boot/linux/AROSBootstrap.conf"
 config.write_text(config.read_text() + f"\nmemory {hosted.DIALOGUE_MODELS[hosted.DIALOGUE_MODEL][1]}\n")
 
 
 def stage_wake(python):
     if args.wake_model:
-        shutil.copy2(args.wake_model, guest / "Voice/wake.ifg")
-        shutil.copy2(args.wake_model.with_suffix(".json"), guest / "Voice/wake.json")
+        hosted.place(args.wake_model, guest / "Voice/wake.ifg")
+        hosted.place(args.wake_model.with_suffix(".json"), guest / "Voice/wake.json")
         return
-    shutil.copy2(args.wake_dir / "hey.ifg", guest / "Voice/wake.ifg")
+    hosted.place(args.wake_dir / "hey.ifg", guest / "Voice/wake.ifg")
     archive = Path(os.environ.get("VOICE_WAKE_ARCHIVE", hosted.ROOT / ".voice-work/inputs/aros-tiny-kws.tar.gz"))
     import tarfile
     with tarfile.open(archive) as source:

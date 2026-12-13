@@ -22,6 +22,53 @@ PROFILES = {f"hosted-x86_64-{name}": name for name in ("core", "language", "stt"
 FLAGS = "-fno-pic -fno-pie -Wa,-mrelax-relocations=no"
 
 
+# Content-keyed work directories (ISSUE-0030). A new key never reuses an old
+# directory, so superseded ones are collected after each build: a directory
+# is kept when a published stage lies in it, when this build used it, or
+# when it is among the two most recently used of its family (the name
+# without the key), which keeps an incremental tree and its predecessor.
+KEYED = re.compile(r"^(?:(?P<family>.+)-)?[0-9a-f]{20}$")
+USED = set()
+
+
+def keyed(path):
+    USED.add(path)
+    if path.is_dir():
+        os.utime(path)
+    return path
+
+
+def collect(keep=2):
+    work = BUILD / "work"
+    if not work.is_dir():
+        return
+    live = {path.resolve() for path in USED}
+    for links in (BUILD / "hosted-x86_64", work):
+        if links.is_dir():
+            live.update(link.resolve() for link in links.iterdir() if link.is_symlink())
+
+    def in_use(path):
+        path = path.resolve()
+        return any(item == path or path in item.parents for item in live)
+
+    def sweep(parent):
+        families = {}
+        for path in parent.iterdir():
+            if not path.is_symlink() and path.is_dir() and (match := KEYED.match(path.name)):
+                families.setdefault(match["family"] or "", []).append(path)
+        for paths in families.values():
+            paths.sort(key=lambda path: path.stat().st_mtime, reverse=True)
+            for path in paths[keep:]:
+                if not in_use(path):
+                    shutil.rmtree(path)
+                    print(f"Superseded build removed: {path.relative_to(BUILD)}", flush=True)
+
+    sweep(work)
+    for ports in work.iterdir():
+        if not ports.is_symlink() and ports.is_dir() and (match := KEYED.match(ports.name)) and not match["family"]:
+            sweep(ports)
+
+
 def run(*args, **options):
     subprocess.run(args, check=True, **options)
 
@@ -117,7 +164,7 @@ def build_voice_dialogue():
                                          "voice-wake.h", "voice-wake.c")),
               ROOT / "src/voice/mfcc.c", ROOT / "src/voice/mfcc.h"]
     key = fingerprint(inputs, [sdk_key])[:20]
-    stage = BUILD / "work" / f"voice-dialogue-{key}" / "stage"
+    stage = keyed(BUILD / "work" / f"voice-dialogue-{key}") / "stage"
     for name, sources in programs.items():
         binary = stage / "C" / name
         if not binary.exists():
@@ -130,7 +177,7 @@ def build_voice_dialogue():
     stt = ROOT / "tests/voice/jvscribe_library.c"
     stt_key = fingerprint([stt, headers / "proto/inference.h", headers / "libraries/inference.h"],
                           [sdk_key])[:20]
-    helper_stage = BUILD / "work" / f"dialogue-stt-{stt_key}" / "stage"
+    helper_stage = keyed(BUILD / "work" / f"dialogue-stt-{stt_key}") / "stage"
     helper = helper_stage / "C/jvscribe-library"
     if not helper.exists():
         helper.parent.mkdir(parents=True, exist_ok=True)
@@ -150,7 +197,7 @@ def build_piper_text():
     inputs = [Path(__file__), source, headers / "proto/inference.h",
               headers / "libraries/inference.h"]
     key = fingerprint(inputs, [sdk_key])[:20]
-    stage = BUILD / "work" / f"piper-text-{key}" / "stage"
+    stage = keyed(BUILD / "work" / f"piper-text-{key}") / "stage"
     binary = stage / "C/piper-pcm"
     if not binary.exists():
         binary.parent.mkdir(parents=True, exist_ok=True)
@@ -192,7 +239,7 @@ def build(profile):
         key = fingerprint([Path(__file__), SUPPORT / "experiments.py", ROOT / "ports/sources.tsv",
                            ROOT / "ports/acquire.py", ROOT / "ports/prepare.py", *INPUTS[profile]],
                           [sdk_key, profile])[:20]
-        work = BUILD / "work" / f"{profile}-{key}"
+        work = keyed(BUILD / "work" / f"{profile}-{key}")
         cache = BUILD / "downloads"
         stage = work / "stage"
         complete = work / ".complete"
@@ -205,14 +252,14 @@ def build(profile):
                 # Both builds use the same CPU runtime. Use its incremental CMake cache,
                 # leaving the complete binaries for each operator set in separate stages.
                 ort_key = fingerprint([*ORT_INPUTS, ROOT / "ports/sources.tsv"], [sdk_key])[:20]
-                ort_work = BUILD / "work" / f"ort-runtime-{ort_key}"
+                ort_work = keyed(BUILD / "work" / f"ort-runtime-{ort_key}")
             stage = build_port(profile, work, cache, prefix, dev, jobs, env, ort_work=ort_work)
             complete.write_text(json.dumps(sorted(p.name for p in (stage / "C").iterdir())))
         publish(stage, profile)
         return
     inputs = sorted((ROOT / "ports").glob("*.py")) + [ROOT / "ports/sources.tsv",
               ROOT / "tests/e4/aros-static.patch", Path(__file__), SUPPORT / "build-llama.sh"]
-    ports = BUILD / "work" / fingerprint(inputs, [sdk_key, *variant])[:20]
+    ports = keyed(BUILD / "work" / fingerprint(inputs, [sdk_key, *variant])[:20])
     cache = BUILD / "downloads"
 
     def source(name):
@@ -255,7 +302,7 @@ def build(profile):
                for p in (ROOT / folder).rglob("*") if p.is_file()]
     key = fingerprint(project + archives + [SUPPORT / "link-hosted.sh", generator],
                       [profile, sdk_key, *settings, *variant])[:20]
-    target = ports / f"{profile}-{key}"
+    target = keyed(ports / f"{profile}-{key}")
     complete = target / ".complete"
     stage = target / "stage"
     required = [stage / name for name in ("Libs/inference.library", "C/inferencetest",
@@ -312,6 +359,11 @@ def main():
                 build_piper_text()
             else:
                 build(PROFILES[args.target])
+            if args.target not in ("clean", "distclean"):
+                try:
+                    collect()
+                except OSError as error:
+                    print(f"Collection of superseded builds failed: {error}", file=sys.stderr, flush=True)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Build failed: {error}\n")
 

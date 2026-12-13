@@ -133,7 +133,9 @@ inputs, the SDK and that profile's operator configuration, so switching
 profiles no longer rewrites and recompiles kernels. To evaluate later:
 
 - **Storage:** the size of one ORT tree times the number of profiles
-  (four today), against the shared tree, and how old trees are pruned.
+  (four today), against the shared tree. Old trees are pruned since
+  [ISSUE-0030](ISSUE-0030.md): a family keeps its two most recently used
+  directories and every published or used one.
 - **Reuse:** which parts are identical across profiles (dependencies
   such as abseil, protobuf and flatbuffers, the framework and the
   common providers) and can be shared safely, for example as a common

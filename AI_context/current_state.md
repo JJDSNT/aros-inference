@@ -32,6 +32,13 @@ Alternatives: keys from declared inputs, and ORT trees per operator
 profile (storage, reuse and build time to be evaluated). Scheduled as the
 next aros-inference increment, after the conversational one closes.
 [Build system evolution](issues/ISSUE-0026.md)
+ISSUE-0030 (priority, 2026-12-13): checks no longer copy the guest. Each
+copied the image and the model (about 1.1 GB per run, 277 GiB in all) and
+filled the disk. Guests are now overlays of the read-only image and inputs
+with a writable layer per run; superseded keyed builds are collected after
+each build; checks refuse to start below the free-space floors. Self-tests
+pass; the hosted regression on layered guests waits for room on the Windows
+volume. [Test storage](issues/ISSUE-0030.md)
 ADR 0002 records the owner's direction: execution infrastructure for any
 model, backend and resource level; ModelHub as an optional sibling; and
 descriptive metadata, resource estimates, admission conditions and observed statistics

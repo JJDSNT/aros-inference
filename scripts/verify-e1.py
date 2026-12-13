@@ -13,6 +13,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+import guest as guest_layers  # noqa: E402
+from guest import place  # noqa: E402
 EVIDENCE = ROOT / "AI_context/research/evidence"
 CRASH = re.compile(r"Trap signal|\[UserAlert\]|task suspended|Guru Meditation|Segmentation fault", re.I)
 FIXTURE_SHA256 = "7738573de8c35ced18fd9df357400d105203bb00495dcda74417df4772fefc87"
@@ -28,9 +31,9 @@ def stop(process):
 
 
 def run(guest, output, stage, weights, cycles, snn_model=None):
-    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
-    shutil.copy2(stage / "C/inferencetest", guest / "C")
-    shutil.copy2(weights, guest / "e1-weights.bin")
+    place(stage / "Libs/inference.library", guest / "Libs")
+    place(stage / "C/inferencetest", guest / "C")
+    place(weights, guest / "e1-weights.bin")
     names = [f"e1-cycle-{i}.log" for i in range(1, cycles + 1)]
     for name in names:
         (guest / name).unlink(missing_ok=True)
@@ -39,8 +42,8 @@ def run(guest, output, stage, weights, cycles, snn_model=None):
         f"C:inferencetest >SYS:{name} SYS:e1-weights.bin --verify" for name in names
     )
     if snn_model:
-        shutil.copy2(stage / "C/snntest", guest / "C")
-        shutil.copy2(snn_model, guest / "e2-model.lif")
+        place(stage / "C/snntest", guest / "C")
+        place(snn_model, guest / "e2-model.lif")
         (guest / "e2-snn.log").unlink(missing_ok=True)
         (guest / "e2-coexist.log").unlink(missing_ok=True)
         commands.append("C:snntest >SYS:e2-snn.log SYS:e2-model.lif --coexist")
@@ -102,6 +105,7 @@ def main():
     parser.add_argument("--snn-only", action="store_true",
                         help="run SNN and its nested ncnn client without a prior E1 lifecycle test")
     args = parser.parse_args()
+    guest_layers.enter_namespace()
     if args.snn_only and not args.snn_model:
         parser.error("--snn-only requires --snn-model")
     cycles = 0 if args.snn_only else args.cycles
@@ -113,14 +117,16 @@ def main():
         parser.error("E2 requires a persistent --guest-dir")
     if args.guest_dir:
         guest = args.guest_dir.resolve()
-        guest.mkdir(parents=True)
-        subprocess.run(["cp", "-a", "--reflink=auto", f"{args.image}/.", guest], check=True)
+        # A guest the caller already composed is used as it is; otherwise
+        # this run composes a new one there (tests/guest.py).
+        if not guest.exists():
+            guest = guest_layers.make(args.image, guest.parent, guest.name)
         run(guest, output, args.stage, args.weights, cycles, args.snn_model)
     else:
         with tempfile.TemporaryDirectory(prefix="inference-e1-") as directory:
-            guest = Path(directory)
-            subprocess.run(["cp", "-a", "--reflink=auto", f"{args.image}/.", guest], check=True)
+            guest = guest_layers.make(args.image, Path(directory))
             run(guest, output, args.stage, args.weights, args.cycles)
+            guest_layers.finish()
     print(output / "comparison.log")
 
 

@@ -22,6 +22,9 @@ from tempfile import mkdtemp
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ports"))
 from acquire import acquire
+sys.path.insert(0, str(ROOT / "tests"))
+import guest as guest_layers
+from guest import place
 
 BUILD = ROOT / ".inference-build"
 FIXTURE_LOCK = ROOT / "tests/hosted-fixtures.tsv"
@@ -63,16 +66,10 @@ def boot(guest, out, commands, timeout=35, stack=1048576, xvfb=False, log="boot.
 
 
 def make_guest(image, out):
-    guest = out / "guest"
-    run("cp", "-a", "--reflink=auto", image, guest)
-    # The reference image's kernel is used as is. AROS_TEST_KERNEL replaces it
-    # only to test another kernel build (the XSAVE fix of AROS PR #2659 is in
-    # the reference pair since 2026-12-13).
-    if kernel := os.environ.get("AROS_TEST_KERNEL"):
-        shutil.copy2(kernel, guest / "boot/linux/kernel")
-        print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
-              flush=True)
-    return guest
+    # Layers of the read-only reference image, the inputs the check places
+    # and the run's own writes (tests/guest.py, ISSUE-0030). AROS_TEST_KERNEL
+    # replaces the image's kernel only to test another kernel build.
+    return guest_layers.make(image, out)
 
 
 def core(image, stage, out, cache):
@@ -95,7 +92,7 @@ def core(image, stage, out, cache):
     run(sys.executable, verify, image, stage, out / "mnist.bin", out / "mnist")
     snn = out / "snn.lif"
     run(sys.executable, ROOT / "tests/e2/make_model.py", snn)
-    guest = out / "guest"
+    guest = make_guest(image, out)
     run(sys.executable, verify, image, stage, out / "mnist.bin", out / "snn",
         "--snn-only", "--snn-model", snn, "--guest-dir", guest)
     compile_client(image, stage, ROOT / "tests/e3/async_backends.c", guest / "C/e3async")
@@ -111,8 +108,8 @@ def compile_client(image, stage, source, output, *flags):
 
 def language(image, stage, out, cache):
     guest = make_guest(image, out)
-    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
-    shutil.copy2(fixture(cache, "smollm"), guest)
+    place(stage / "Libs/inference.library", guest / "Libs")
+    place(fixture(cache, "smollm"), guest)
     (guest / "e4-bad.gguf").write_text("garbage")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 320\n")
@@ -140,10 +137,10 @@ def language_admission(image, stage, out, cache):
         case = out / name
         case.mkdir()
         guest = make_guest(image, case)
-        shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+        place(stage / "Libs/inference.library", guest / "Libs")
         compile_client(image, stage, ROOT / "tests/e4/admission-client.c", guest / "C/e4admit")
         run(sys.executable, ROOT / "tests/e4/make-incompatible-gguf.py", guest / "e4-q4-2.gguf")
-        shutil.copy2(model, guest / "model.gguf")
+        place(model, guest / "model.gguf")
         config = guest / "boot/linux/AROSBootstrap.conf"
         config.write_text(config.read_text() + f"\nmemory {memory}\n")
         arguments = f"SYS:model.gguf {model_result} {session_result}" + (f" {hole}" if hole else "")
@@ -154,9 +151,9 @@ def language_admission(image, stage, out, cache):
 def language_reuse(image, stage, out, cache):
     """KV prefix reuse equals a fresh Session, including after cancellation."""
     guest = make_guest(image, out)
-    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
+    place(stage / "Libs/inference.library", guest / "Libs")
     compile_client(image, stage, ROOT / "tests/e4/reuse-client.c", guest / "C/e4reuse")
-    shutil.copy2(fixture(cache, "smollm"), guest / "e4-model.gguf")
+    place(fixture(cache, "smollm"), guest / "e4-model.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 320\n")
     boot(guest, out, ["C:e4reuse SYS:e4-model.gguf >SYS:reuse.log"], timeout=300)
@@ -166,10 +163,10 @@ def language_reuse(image, stage, out, cache):
 def voice_dialogue(image, stage, out, cache):
     guest = make_guest(image, out)
     language_stage = stage.parent / f"language{LLAMA_VARIANT}"
-    shutil.copy2(language_stage / "Libs/inference.library", guest / "Libs")
+    place(language_stage / "Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
-    shutil.copy2(fixture(cache, "smollm"), guest)
+        place(stage / "C" / program, guest / "C")
+    place(fixture(cache, "smollm"), guest)
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 320\n")
     (guest / "dialogue.txt").write_text(
@@ -190,13 +187,13 @@ def voice_dialogue(image, stage, out, cache):
 def voice_dialogue_ptbr(image, stage, out, cache, *, spoken=False, live=False, automatic=False):
     guest = make_guest(image, out)
     profile = "dialogue" if spoken else "language"
-    shutil.copy2(stage.parent / f"{profile}{LLAMA_VARIANT}" / "Libs/inference.library", guest / "Libs")
+    place(stage.parent / f"{profile}{LLAMA_VARIANT}" / "Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
+        place(stage / "C" / program, guest / "C")
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
     print(f"Dialogue model: {DIALOGUE_MODEL}", flush=True)
-    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    place(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][spoken]}\n")
     (guest / "dialogue.txt").write_text(
@@ -237,7 +234,7 @@ def stage_ahi(guest):
                                  ("AROS_TEST_AHI_DRIVER", "Devs/AHI/alsa.audio")):
         source = os.environ.get(setting)
         if source:
-            shutil.copy2(source, guest / destination)
+            place(source, guest / destination)
         digest = hashlib.sha256((guest / destination).read_bytes()).hexdigest()
         print(f"{destination} SHA-256: {digest}", flush=True)
 
@@ -247,24 +244,24 @@ def spoken_run(guest, stage, out, cache, commands, *, live, feed=None, before_bo
     feed = live if feed is None else feed
     stage_ahi(guest)
     phonemizer = stage.parent / "piper-phonemizer"
-    shutil.copytree(phonemizer / "Voice", guest / "Voice")
-    shutil.copy2(phonemizer / "C/piper-phonemize", guest / "C")
-    shutil.copy2(stage.parent / "piper-text/C/piper-pcm", guest / "C")
+    place(phonemizer / "Voice", guest / "Voice")
+    place(phonemizer / "C/piper-phonemize", guest / "C")
+    place(stage.parent / "piper-text/C/piper-pcm", guest / "C")
     model, config = (fixture(cache, name) for name in ("piper-faber-model", "piper-faber-config"))
     python = voice_reference(out, cache)
     run(python, ROOT / "tests/voice/piper_text.py", "package", model, config, out)
-    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "Voice/faber.ort")
-    shutil.copy2(out / "faber.map", guest / "Voice")
+    place(out / f"{model.stem}.basic.ort", guest / "Voice/faber.ort")
+    place(out / "faber.map", guest / "Voice")
     if live:
         jvscribe, tokens = (fixture(cache, name) for name in ("jvscribe", "jvscribe-tokens"))
         run(python, ROOT / "tests/voice/dialogue_input.py", jvscribe, model, config, out)
-        shutil.copy2(out / f"{jvscribe.stem}.basic.ort", guest / "Voice/jvscribe.ort")
-        shutil.copy2(tokens, guest / "Voice/tokens.txt")
+        place(out / f"{jvscribe.stem}.basic.ort", guest / "Voice/jvscribe.ort")
+        place(tokens, guest / "Voice/tokens.txt")
         for profile, binary in (("webrtc", "dialogue-capture"), ("webrtc", "voice-audio"),
                                 ("jvscribe-frontend", "stt-fbank"), ("dialogue-stt", "jvscribe-library")):
-            shutil.copy2(stage.parent / profile / "C" / binary, guest / "C")
+            place(stage.parent / profile / "C" / binary, guest / "C")
         (guest / "silence.pcm").write_bytes(bytes(32000))
-        shutil.copy2(out / "input-1.pcm", guest / "stt-fail.pcm")
+        place(out / "input-1.pcm", guest / "stt-fail.pcm")
     if before_boot:
         before_boot(python)
     sink = os.environ.get("AROS_TEST_PULSE_SINK", "RDPSink")
@@ -359,12 +356,12 @@ def validate_live_dialogue(trace, *, automatic=False):
 def worker_control(image, stage, out, cache):
     """Stop the voice worker in every stage, reset, release and restart it."""
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    place(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
+        place(stage / "C" / program, guest / "C")
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
-    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    place(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
     # The control client starts PROGDIR:voice-worker, so it lives beside it in C:.
@@ -388,12 +385,12 @@ def handsfree(image, stage, out, cache):
         raise ValueError(f"Missing {model}: reproduce the Tiny KWS IFG1 model as in tests/voice/README.md "
                          "or set VOICE_WAKE_DIR")
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    place(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
+        place(stage / "C" / program, guest / "C")
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
-    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    place(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
     (guest / "dialogue.txt").write_text("/handsfree SYS:hands-wake.pcm SYS:first.pcm\n"
@@ -401,7 +398,7 @@ def handsfree(image, stage, out, cache):
     commands = ["C:voice-dialogue <SYS:dialogue.txt >SYS:dialogue.log SYS:dialogue.gguf --speak"]
 
     def stage_inputs(python):
-        shutil.copy2(model, guest / "Voice/wake.ifg")
+        place(model, guest / "Voice/wake.ifg")
         # The descriptor next to the model, from the pinned upstream metadata.
         archive = Path(os.environ.get("VOICE_WAKE_ARCHIVE", ROOT / ".voice-work/inputs/aros-tiny-kws.tar.gz"))
         with tarfile.open(archive) as source:
@@ -414,8 +411,8 @@ def handsfree(image, stage, out, cache):
         for name in ("wake", "other"):
             run(python, ROOT / "tests/voice/wake_fixture.py", WAKE_DIR / f"hey-{name}.pcm",
                 out / f"hands-{name}.pcm")
-            shutil.copy2(out / f"hands-{name}.pcm", guest)
-        shutil.copy2(out / "input-1.pcm", guest / "first.pcm")
+            place(out / f"hands-{name}.pcm", guest)
+        place(out / "input-1.pcm", guest / "first.pcm")
 
     spoken_run(guest, stage, out, cache, commands, live=True, feed=False, before_boot=stage_inputs)
     trace = guest / "dialogue.log"
@@ -443,12 +440,12 @@ def full_duplex(image, stage, out, cache):
     it and becomes the next turn; the second reply, with nobody speaking,
     plays to the end (no self-interruption)."""
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    place(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
+        place(stage / "C" / program, guest / "C")
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
-    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    place(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
     (guest / "dialogue.txt").write_text(
@@ -531,14 +528,14 @@ def kitty(image, stage, out, cache):
     if not binary:
         raise ValueError("Set KITTY_BINARY to a KITTY built by aros-kitt (make .kitt-build/kitty)")
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
-    shutil.copy2(stage / "C/voice-worker", guest / "C")
+    place(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    place(stage / "C/voice-worker", guest / "C")
     # KITTY starts PROGDIR:voice-worker, so it lives beside it in C:.
-    shutil.copy2(binary, guest / "C/kitty")
+    place(binary, guest / "C/kitty")
     print(f"KITTY SHA-256: {hashlib.sha256(Path(binary).read_bytes()).hexdigest()}", flush=True)
     if DIALOGUE_MODEL not in DIALOGUE_MODELS:
         raise ValueError(f"INFERENCE_DIALOGUE_MODEL must be one of {sorted(DIALOGUE_MODELS)}")
-    shutil.copy2(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
+    place(fixture(cache, DIALOGUE_MODEL), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {DIALOGUE_MODELS[DIALOGUE_MODEL][1]}\n")
     commands = ['C:kitty SYS:dialogue.gguf SPEAK SAY="Olá, quem é você?" QUIT >SYS:kitty-text.log',
@@ -572,10 +569,10 @@ def kitty(image, stage, out, cache):
 
 def dialogue_stop(image, stage, out, cache):
     guest = make_guest(image, out)
-    shutil.copy2(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
+    place(stage.parent / f"dialogue{LLAMA_VARIANT}/Libs/inference.library", guest / "Libs")
     for program in ("voice-dialogue", "voice-worker"):
-        shutil.copy2(stage / "C" / program, guest / "C")
-    shutil.copy2(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
+        place(stage / "C" / program, guest / "C")
+    place(fixture(cache, "qwen-ptbr"), guest / "dialogue.gguf")
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 1024\n")
     compile_client(image, stage.parent / "language", ROOT / "tests/voice/dialogue_stop.c",
@@ -600,7 +597,7 @@ def onnxruntime(image, stage, out, _cache):
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError("ORT fixture SHA-256 mismatch")
     (guest / "dynamic-int64.ort").write_bytes(data)
-    shutil.copy2(stage / "C/ort-native-probe", guest / "C")
+    place(stage / "C/ort-native-probe", guest / "C")
     verify = runpy.run_path(str(ORT / "run-native.py"))["verify"]
     for mode in ("buffer", "file"):
         flag = "--file " if mode == "file" else ""
@@ -617,12 +614,12 @@ def replay(image, stage, out, _cache):
     probes = [stage / "C" / name for name in names]
     commands = []
     for probe in probes:
-        shutil.copy2(probe, guest / "C")
+        place(probe, guest / "C")
         commands.append(f"C:{probe.name} >SYS:{probe.name}.log SYS:silence.pcm "
                         f"SYS:silence.pcm SYS:{probe.name}.pcm --transitions")
     vad = stage / "C/webrtc-vad"
     if stage.name == "webrtc":
-        shutil.copy2(vad, guest / "C")
+        place(vad, guest / "C")
         commands.append("C:webrtc-vad >SYS:vad.log SYS:silence.pcm --gap")
     boot(guest, out, commands)
     for probe in probes:
@@ -635,7 +632,7 @@ def replay(image, stage, out, _cache):
 
 def frontend(image, stage, out, _cache):
     guest = make_guest(image, out)
-    shutil.copy2(stage / "C/stt-fbank", guest / "C")
+    place(stage / "C/stt-fbank", guest / "C")
     samples = [((i * 311) % 16000) - 8000 for i in range(16000)]
     (guest / "signal.pcm").write_bytes(struct.pack("<16000h", *samples))
     boot(guest, out, ["C:stt-fbank >SYS:fbank.log SYS:signal.pcm SYS:features.f32",
@@ -665,7 +662,7 @@ def voice_guest(image, out):
     guest = make_guest(image, out)
     kernel = os.environ.get("AROS_TEST_KERNEL")
     if kernel:
-        shutil.copy2(kernel, guest / "boot/linux/kernel")
+        place(kernel, guest / "boot/linux/kernel")
     if kernel:
         print(f"Guest kernel SHA-256: {hashlib.sha256((guest / 'boot/linux/kernel').read_bytes()).hexdigest()}",
               flush=True)
@@ -684,19 +681,19 @@ def jvscribe_ort(image, stage, out, cache):
     run(python, prepare, "prepare", model, audio_model, audio_config, out)
     guest = voice_guest(image, out)
     frontend_stage = stage.parent / "jvscribe-frontend"
-    shutil.copy2(frontend_stage / "C/stt-fbank", guest / "C")
+    place(frontend_stage / "C/stt-fbank", guest / "C")
     if integrated:
-        shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
-        shutil.copy2(tokens, guest / "tokens.txt")
+        place(stage / "Libs/inference.library", guest / "Libs")
+        place(tokens, guest / "tokens.txt")
         probe = guest / "C/jvscribe-library"
         compile_client(image, stage, ROOT / "tests/voice/jvscribe_library.c", probe)
     else:
         probe = stage / "C/ort-native-probe"
-        shutil.copy2(probe, guest / "C")
-    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "jvscribe.ort")
+        place(probe, guest / "C")
+    place(out / f"{model.stem}.basic.ort", guest / "jvscribe.ort")
     print(f"Graph probe: {probe.stat().st_size} bytes", flush=True)
     for sample in ("a", "b"):
-        shutil.copy2(out / f"{sample}.pcm", guest)
+        place(out / f"{sample}.pcm", guest)
         boot(guest, out, [
             f"C:stt-fbank >SYS:{sample}.fbank.log SYS:{sample}.pcm SYS:{sample}.f32",
             f"C:{probe.name} >SYS:{sample}.ort.log SYS:jvscribe.ort "
@@ -715,12 +712,12 @@ def piper(image, stage, out, cache):
     reference = ROOT / "tests/voice/piper_fixture.py"
     run(python, reference, "prepare", model, config, out)
     guest = voice_guest(image, out)
-    shutil.copy2(stage / "Libs/inference.library", guest / "Libs")
-    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
+    place(stage / "Libs/inference.library", guest / "Libs")
+    place(out / f"{model.stem}.basic.ort", guest / "faber.ort")
     compile_client(image, stage, ROOT / "tests/voice/piper_library.c", guest / "C/piper-library")
     arguments = []
     for binding in sorted(out.glob("*.in")):
-        shutil.copy2(binding, guest)
+        place(binding, guest)
         arguments.extend((f"SYS:{binding.name}", f"SYS:{binding.stem}.pcm"))
     boot(guest, out, ["C:piper-library >SYS:piper.log SYS:faber.ort " + " ".join(arguments)],
          timeout=120, xvfb=True)
@@ -737,17 +734,17 @@ def piper_text(image, stage, out, cache):
     run(python, reference, "prepare", model, config, out)
     guest = voice_guest(image, out)
     phonemizer = stage.parent / "piper-phonemizer"
-    shutil.copytree(phonemizer / "Voice", guest / "Voice")
-    shutil.copy2(phonemizer / "C/piper-phonemize", guest / "C")
-    shutil.copy2(stage / "C/piper-pcm", guest / "C")
-    shutil.copy2(stage.parent / "tts/Libs/inference.library", guest / "Libs")
-    shutil.copy2(out / f"{model.stem}.basic.ort", guest / "faber.ort")
-    shutil.copy2(out / "faber.map", guest)
+    place(phonemizer / "Voice", guest / "Voice")
+    place(phonemizer / "C/piper-phonemize", guest / "C")
+    place(stage / "C/piper-pcm", guest / "C")
+    place(stage.parent / "tts/Libs/inference.library", guest / "Libs")
+    place(out / f"{model.stem}.basic.ort", guest / "faber.ort")
+    place(out / "faber.map", guest)
     commands = []
     jobs = []
     counts = (out / "counts").read_text().split()
     for n in range(1, len(counts) + 1):
-        shutil.copy2(out / f"text-{n}", guest)
+        place(out / f"text-{n}", guest)
         commands.append(
             f"C:piper-phonemize >SYS:phoneme-{n}.log SYS:Voice SYS:faber.map SYS:text-{n} SYS:voice-{n}")
         jobs.extend((f"SYS:voice-{n}", f"SYS:voice-{n}.pcm"))
@@ -799,13 +796,13 @@ def half_duplex(image, stage, out, cache, *, duplex=False):
     stage_ahi(guest)
     for profile in ("stt", "tts"):
         (guest / profile).mkdir()
-        shutil.copy2(stage.parent / profile / "Libs/inference.library", guest / profile)
-    shutil.copy2(stage.parent / "jvscribe-frontend/C/stt-fbank", guest / "C")
-    shutil.copy2(tokens, guest / "tokens.txt")
-    shutil.copy2(out / f"{stt.stem}.basic.ort", guest / "jvscribe.ort")
-    shutil.copy2(out / f"{tts.stem}.basic.ort", guest / "faber.ort")
+        place(stage.parent / profile / "Libs/inference.library", guest / profile)
+    place(stage.parent / "jvscribe-frontend/C/stt-fbank", guest / "C")
+    place(tokens, guest / "tokens.txt")
+    place(out / f"{stt.stem}.basic.ort", guest / "jvscribe.ort")
+    place(out / f"{tts.stem}.basic.ort", guest / "faber.ort")
     for name in ("response.in", "duplex-response.in", "silence.pcm"):
-        shutil.copy2(out / name, guest)
+        place(out / name, guest)
 
     for filename in ("jvscribe_library", "piper_library"):
         compile_client(image, stage, ROOT / f"tests/voice/{filename}.c",
@@ -814,7 +811,7 @@ def half_duplex(image, stage, out, cache, *, duplex=False):
         variant = os.environ.get("AROS_TEST_SPEEX_VARIANT", "float")
         if variant not in ("float", "fixed"):
             raise ValueError("Select float or fixed for AROS_TEST_SPEEX_VARIANT")
-        shutil.copy2(stage.parent / f"speexdsp/C/duplex-speex-{variant}", guest / "C/full-duplex")
+        place(stage.parent / f"speexdsp/C/duplex-speex-{variant}", guest / "C/full-duplex")
         print(f"Voice AEC candidate: SpeexDSP {variant}", flush=True)
     else:
         compiler = image.parent / "bin/x86_64-aros-gcc"
@@ -917,6 +914,9 @@ def main():
     parser.add_argument("profile", choices=CHECKS)
     args = parser.parse_args()
     try:
+        guest_layers.check_space(BUILD)
+        guest_layers.enter_namespace()
+        guest_layers.prune(BUILD / "work/checks")
         image = Path(os.environ["AROS_SDK"]).expanduser().resolve(strict=True) / "guest"
         key = "voice-dialogue" if args.profile in ("voice-dialogue-ptbr", "spoken-dialogue", "live-dialogue", "automatic-dialogue", "dialogue-stop", "worker-control", "kitty", "handsfree", "full-duplex-route") else args.profile
         if key in ("core", "language"):
