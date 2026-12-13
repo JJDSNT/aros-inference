@@ -1,0 +1,5 @@
+run=1 delay_ms=2297 correlation=+0.212 mic_rms_silence=136.7 mic_rms_playback=1036.4 playback_over_silence_db=17.6 paplay_seconds=4.81
+run=2 delay_ms=-486 correlation=-0.109 mic_rms_silence=42.5 mic_rms_playback=827.6 playback_over_silence_db=25.8 paplay_seconds=4.17
+run=3 delay_ms=1025 correlation=-0.120 mic_rms_silence=151.5 mic_rms_playback=840.2 playback_over_silence_db=14.9 paplay_seconds=4.02
+
+[exited with code 0]

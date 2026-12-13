@@ -81,6 +81,20 @@ Echo reduction in dB is a technical indicator only. A negative first result in s
 
 Only difficulties shown to be disproportionate lead to a joint re-evaluation of the closure point. Not every acoustic condition or engine needs to be covered. Half-duplex stays a qualified operating mode in its own right, not only a transitional stage.
 
+## Acoustic step A: results (2026-12-13)
+
+Owner's Dell Inspiron, built-in speakers and microphone, through Windows → RDP → WSLg. [Evidence](evidence/acoustic-path-2026-12-13/)
+
+- **VO10 probe on the speakers:** all six runs (three echo-only, three barge-in) stopped at calibration. The probe searches the echo within 0–700 ms and needs a correlation of at least 0.5; it found 0.18–0.26. No echo-only or barge-in result. The transcription step then crashed in AROS on the missing interruption file, a robustness bug of the test client to fix.
+- **Host path with the repeated phrase** (`tests/voice/acoustic_path.py`): the echo is strong, 15–26 dB over silence. Measured from the first onset, the speaker-to-microphone delay was 0.85–1.4 s, varying about 0.5 s between playbacks: buffering in the RDP audio path, beyond the probe's window.
+- **Sweep on the speakers:** echo 27–30 dB over silence, but only **9.4–10 dB** of it is linearly cancellable (synthetic controls: 29 dB for a linear echo, 14 dB for a distorted one). A linear canceller such as SpeexDSP would leave the residual 17–20 dB over silence, enough for voice-detected barge-in to interrupt itself. Likely causes are distortion in the small speakers and processing of the microphone by Windows or the Dell audio software; whether audio enhancements were enabled is unknown.
+- **Sweep on a Bluetooth headset** (Windows output and input): no coherent echo (0.1–0.3 dB linearly cancellable, no clear impulse).
+
+Diagnosis, following the evaluation criteria: the failure is in the environment (a long, variable delay and a largely nonlinear echo on this notebook's speakers), not in the timing of the reference or in an effective limitation of the approach. Consequences:
+- the delay estimate searches up to about 2 s and runs per playback timeline (already in the design);
+- full duplex is validated first on the owner's headset, isolating the logic (barge-in, interruption, continuity) from the speaker echo;
+- the notebook speakers remain a separate case for later. Retry with Windows audio enhancements off, and an interruption strategy robust to residual echo: barge-in by wake word during the reply, or a residual detector tuned to this path.
+
 ## Plan
 
 1. **Acoustic test A** with the owner (`tests/voice/acoustic_duplex.py`): the VO10 probe on the real speakers and microphone. It measures echo delay and reduction, the echo-only control and recognition of the interruption, and decides go / re-evaluate.

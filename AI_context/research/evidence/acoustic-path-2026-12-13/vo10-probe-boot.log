@@ -1,0 +1,15 @@
+[Bootstrap] RAM memory block allocated: 0x40f21000 - 0x60f21000 (536870912 bytes)
+[Bootstrap] Entering kernel at 0x4010e000...
+[KRN] Protecting host process stack (0x00007ffe00ca4900 - 0x00007ffe00cae900)
+== ahi_pci_init 1
+== ahi_pci_init 2
+== ahi_pci_init 3
+== ahi_pci_exit 1
+== ahi_pci_exit 2
+== ahi_pci_exit 3
+== ahi_pci_exit 4
+Opened config file
+[KRN] Trap signal 4, SysBase 0000000041f23900, KernelBase 0000000041f24fb8
+    RSP=00000000422c6730  RBP=00000000422c6820  RIP=00000000401154b2
+    RAX=0000000000000002  RBX=00000000422b6da0  RCX=00000000496bda90  RDX=000000004012a091
+    RDI=00000000421593c0  RSI=00
