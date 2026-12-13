@@ -42,6 +42,14 @@ execution, execution transport and data egress.
   present, ModelHub's MM7.
 - ModelHub hands the library immutable artifact references. Resolving a
   model does not imply it can run.
+- Estimates, statistics and evidence are keyed by an identity of what
+  runs and how. A single local file has a content digest such as
+  SHA-256, but that is one case. A remote model or inference service is
+  identified by its endpoint and the model and version it reports, a
+  multi-file artifact by its parts or its package manifest, and each
+  identity is combined with the backend version, profile and
+  configuration. An identity may be incomplete; results then carry less
+  certainty rather than none.
 - ModelHub may present the library's answers and keep their history.
   The library stays the source and the final authority. Admission at
   load time decides, because free memory and fragmentation change
