@@ -59,3 +59,5 @@ The roadmap tracks integrated voice, broader multimodal inference, accelerator r
 - [Port reproducibility](docs/aros-port-reproducibility.md) · [Research references](docs/references.md)
 
 [MIT license](LICENSE). Third-party sources and models retain their own notices.
+
+Conventional models under MODELS: remain directly usable without Passarela. Optional managed stores are segregated; applications resolve managed components and hold leases through Passarela, without adding a mandatory Inference dependency.

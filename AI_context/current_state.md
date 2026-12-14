@@ -233,3 +233,7 @@ Hosted evidence covers real prefill/decode cancellation, a saturated
 partial slot, abandonment, expunge, deterministic generation, context
 and session limits and preserved E1–E3 results.
 [Acceptance report](research/2026-12-08-e4-acceptance.md)
+
+## Shared model storage alignment (2026-12-14)
+
+Passarela Express II is led by Passarela. Conventional MODELS: paths remain directly loadable; optional managed stores are isolated (provisional Passarela/ child per physical root). Any native discovery must exclude managed internal blobs; applications may optionally aggregate catalog results. No mandatory reverse dependency or OCI/SQLite/ModelPack parsing in Inference. Qualify integration with Passarela E5/E9 as needed without changing active priorities or ISSUE-0029 obligations. Documentation only.
