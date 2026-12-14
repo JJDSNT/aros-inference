@@ -55,6 +55,9 @@ execution, execution transport and data egress.
   load time decides, because free memory and fragmentation change
   between a query and a load.
 
+## Shared model namespace (accepted 2026-12-14)
+MODELS: is the shared default assign, including multiassigns and explicit user paths. Passarela manages independent physical OCI Image Layout stores, ModelPack packages and complementary SQLite catalogs. Inference does not open those catalogs or require OCI, ModelPack or SQLite; applications may load native paths/bytes directly or obtain resolved paths/components and a lease from Passarela. Remote references do not require local weights. No PASSARELA: compatibility fallback is required. This does not change active Inference priorities or freeze an ABI.
+
 ## Resource knowledge
 
 The library is the source of four categories of information, kept

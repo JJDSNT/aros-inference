@@ -148,3 +148,7 @@ Authentication, safe loopback defaults, explicit network exposure, bounded reque
 E7g/E7h depend on the relevant E6 backend capabilities, not completion of every modality. Start with a small reproducible graph and explicit node mappings. ComfyUI is a de facto interoperability reference, not a formal standard or a commitment to port its Python runtime or custom-node ecosystem. See [workflow architecture](architecture.md#optional-audiovisual-workflows-e7g-e7h).
 
 E7g is an incubation/research milestone, not ownership of a general workflow engine by the inference runtime. Evaluate an independent reusable component before selecting packaging; a server-local prototype is acceptable, but no new library or repository is mandated. Agent orchestration remains separate.
+
+## Shared model namespace (accepted 2026-12-14)
+MODELS: is the shared default assign, including multiassigns and explicit user paths. Passarela manages independent physical OCI Image Layout stores, ModelPack packages and complementary SQLite catalogs. Inference does not open those catalogs or require OCI, ModelPack or SQLite; applications may load native paths/bytes directly or obtain resolved paths/components and a lease from Passarela. Remote references do not require local weights. No PASSARELA: compatibility fallback is required. This does not change active Inference priorities or freeze an ABI.
+

@@ -2,6 +2,10 @@
 
 `inference.library` is a native, disk-loadable inference runtime for AROS. Applications use it to load models, create isolated sessions, and submit requests for evaluation, adaptive neural execution, or text generation. The public SDK and ABI are experimental.
 
+## Model storage convention
+
+`MODELS:` is the shared default assign with Passarela; direct model loading remains independent. See [integration contract](docs/inference-modelhub-contract.md). No OCI, ModelPack or SQLite dependency is required by inference.library.
+
 ## Architecture
 
 The library exposes a common Model, Session, and Request interface with typed tensors and explicit model format and backend selection. Applications can query capabilities before loading a model. Each backend handles its own model formats and execution, while the library manages request and resource lifetimes. Synchronous execution and bounded asynchronous requests share the same model and session contracts. Asynchronous clients receive native Exec notifications, with cancellation and terminal completion defined by the lifecycle contract. Backend execution currently shares a serialization gate. [Architecture](docs/architecture.md) · [Asynchronous SDK](docs/e3-experimental.md)
