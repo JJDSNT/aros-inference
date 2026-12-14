@@ -237,3 +237,7 @@ and session limits and preserved E1–E3 results.
 ## Shared model storage alignment (2026-12-14)
 
 Passarela Express II is led by Passarela. Conventional MODELS: paths remain directly loadable; optional managed stores are isolated (provisional Passarela/ child per physical root). Any native discovery must exclude managed internal blobs; applications may optionally aggregate catalog results. No mandatory reverse dependency or OCI/SQLite/ModelPack parsing in Inference. Qualify integration with Passarela E5/E9 as needed without changing active priorities or ISSUE-0029 obligations. Documentation only.
+
+## Passarela coordinated interventions (2026-12-14)
+
+[Preliminary source review](../docs/passarela-integration-review.md) records E5/E7 conventional alignment, E9–E11 compound assessment, E12 lease coordination and E13 hybrid qualification. No implementation or test claims; preserve current priorities.

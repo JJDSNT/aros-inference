@@ -152,3 +152,7 @@ E7g is an incubation/research milestone, not ownership of a general workflow eng
 ## Shared model namespace (accepted 2026-12-14)
 MODELS: is the shared default assign, including multiassigns and explicit user paths. Conventional model files and directories remain freely organized and directly loadable. Each physical MODELS: root may contain an isolated managed OCI Image Layout under a reserved child directory (provisional name Passarela/), with ModelPack packages and complementary SQLite catalogs. Passarela can discover and catalog conventional models in place without assuming ownership, copying or conversion. Inference does not open those catalogs or require OCI, ModelPack or SQLite; applications may load native paths/bytes directly or obtain resolved paths/components and a lease from Passarela. Conventional discovery must exclude identified managed subtrees and internal blobs; optional application-level aggregation distinguishes conventional, externally cataloged and managed identities without duplicate entries. Remote references do not require local weights. No PASSARELA: compatibility fallback is required. This does not change active Inference priorities or freeze an ABI.
 
+
+## Passarela Express II coordination
+
+See [preliminary integration review](passarela-integration-review.md) for E5/E7 conventional alignment, E9–E11 compound assessment, E12 lease coordination and E13 hybrid qualification. Existing priorities and milestones remain unchanged; no mandatory reverse dependency or speculative ABI changes.

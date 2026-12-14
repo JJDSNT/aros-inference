@@ -1,0 +1,24 @@
+# Passarela integration review — preliminary source inspection
+
+2026-12-14. Planning reference, not an implementation mandate, ABI freeze or qualification claim. Reviewed Inference main at 16c1863314f5ccd2594b17c3e5c07a75c3c4a884. Passarela Express II is the coordinating plan (https://github.com/JJDSNT/aros-modelhub/blob/main/AI_context/issues/ISSUE-0002.md).
+
+## Existing foundations and candidate adjustments
+
+- Direct loading: [InfLoadModelFile](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/src/inference.cpp#L607-L649) dispatches an explicit path to supported GGUF/ORT backends. InfLoadModel also accepts bytes for supported formats. No mandatory Passarela dependency or storage parser is needed. At E5 inspect application defaults and configuration, qualify native MODELS: paths and multiassign behavior; preserve explicit paths and bytes. Do not add recursive discovery to the library solely for Passarela; if application discovery exists or is added, exclude identified managed subtrees. Do not assume all backend file APIs already support assign syntax without tests.
+- Compatibility: [vector table](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/src/inference.conf) at reviewed main does not expose InfQueryModelFileA. Existing E2/ISSUE-0028 work is recorded in Passarela; verify current branch/merge status and reuse it rather than duplicate. Preserve ISSUE-0029 fix before E3 qualification. At E7 qualify conventional integration and compatibility queries with actual library version.
+- Compound models: [llama backend](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/src/language/llama.cpp#L256-L299) calls llama_model_load_from_splits with one path and performs single-path metadata/admission checks. At E9–E11 assess whether existing native paths and materialized directory layouts suffice. If explicit multi-component loading is needed, consider backend-specific roles and ordered split paths, metadata validation and aggregate resource admission; do not assume upstream multi-split API alone is sufficient. [ORT backend](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/src/ort/backend.c#L60-L95) passes one path to CreateSession; qualify relative sidecars/external data and safe materialization where applicable. Benefits must remain available to conventional models. No generic compound ABI mandated.
+- Lifetime: [InfCreateSession](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/src/inference.cpp#L691-L738) retains model references; [voice sessions](https://github.com/JJDSNT/aros-inference/blob/16c1863314f5ccd2594b17c3e5c07a75c3c4a884/apps/voice-sessions.c#L43-L79) release public model handle after session creation. At E12 coordinate Passarela lease ownership in application/adapter until all file use and asynchronous work end, including failure/cancel/worker exit; public handle release alone is insufficient. Prefer no core change unless evidence requires it. Native locks and deletion behavior require qualification.
+- Remote: retain extensible identity/location contracts, distinguish acquisition from execution, no mandatory local path or weights for remote references. Remote execution remains in existing roadmap; Inference owns execution policy, backend and egress. No speculative transport or ABI changes.
+
+## Coordinated checkpoints
+
+| Passarela delivery | Inference review / evidence |
+|---|---|
+| E5 | Inspect defaults and native path contracts; verify existing capabilities and identify actual gaps. |
+| E7 | Conventional offline load, explicit paths, multiassign, compatibility query, absence of Passarela; preserve existing regressions. |
+| E9–E11 | Assess compound components, split files, relative sidecars and materialization; implement only justified gaps. |
+| E12 | Lease lifetime across session/async operations, cancellation, failure and removal; verify ownership boundary. |
+| E13 | Hybrid qualification, both modes concurrently, no mandatory reverse dependency, no duplicate internal blobs in application discovery. |
+| MM9/MM12 | Coordinate remote execution integration with existing Inference roadmap. |
+
+Keep E1–E3 evidence and current Inference priorities. Independent work may proceed; Passarela leads scheduling, Inference owns technical changes and evidence. Use separate worktrees/commits as appropriate. No new milestones or implementation issues required now; open targeted issues when gaps are confirmed. Complexity estimates are qualitative: path/default and compatibility integration likely low; compound loading and lease coordination potentially moderate, subject to native tests. This review inspected selected source files only; no exhaustive audit, branch verification of E2, native tests or code changes were performed.
