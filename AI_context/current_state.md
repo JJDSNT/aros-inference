@@ -252,6 +252,26 @@ This branch restores the prior integration work from the interrupted session.
 It reuses the model-query implementation from `ee80285` and the CRT owner
 prepared for ISSUE-0029. The standalone conventional path client exercises
 the native `MODELS:` multiassign without Passarela linked or installed. The
-dialogue library linked in the bench, but the direct test did not complete
-opening inference.library. Runtime qualification and promotion to main are
-pending.
+dialogue library linked on the hosted bench. The lower-layer and read-only
+bind controls isolated two separate qualification blockers. Investigations
+are paused while conventional administration proceeds.
+
+### Hosted overlay stalls before Inference starts
+
+A native DOS probe on the x86_64 hosted bench printed “before Open” and
+timed out on the 23,157,416-byte lower-layer library. The probe opened and
+read 64 bytes successfully when the identical library was bound read-only
+over a placeholder in the merged view. This control enabled eight preliminary
+Passarela E7 checks covering direct and resolved GGUF, Piper PCM and the ORT
+resource estimate. The regular hosted deployment and native qualification
+remain pending.
+[Passarela BUG-0002 and evidence](https://github.com/JJDSNT/aros-modelhub/blob/main/AI_context/bugs.md#bug-0002--aros-hosted-stalls-while-opening-inference-through-the-overlay-lower-layer)
+
+### ISSUE-0029 — a second independent resident consumer fails
+
+In the original hosted reproduction, one Shell command opened Inference,
+queried or loaded a model, and exited with the library resident. A second
+command could hang or trap in the `posixc.library` CRT wrapper during its own
+model operation. Contrasting runs with expunge between consumers passed.
+Final resident lifetime qualification of the recovered CRT-owner variant,
+along with E7 promotion and engine-backed Zune compatibility, remains open.
