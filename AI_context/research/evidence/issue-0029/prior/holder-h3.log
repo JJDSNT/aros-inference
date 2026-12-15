@@ -1,0 +1,12 @@
+> first query SYS:Models/e4-model.gguf
+first query status=0
+rc=0
+> Run <NIL: >RAM:b.log second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
+> Type RAM:b.log
+
+rc=0
+> Echo end
+end
+rc=0

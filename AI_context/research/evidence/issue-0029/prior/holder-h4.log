@@ -1,0 +1,5 @@
+> first query SYS:Models/e4-model.gguf
+first query status=0
+rc=0
+> second SYS:Models/e4-model.gguf
+rc=0

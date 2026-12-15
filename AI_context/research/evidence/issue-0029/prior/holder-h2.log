@@ -1,0 +1,19 @@
+> Run <NIL: >RAM:h.log holder SYS:Models/e4-model.gguf
+holder query status=0
+holder done
+ load SYS:Models/e4-model.gguf
+first load status=0
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
+> Echo >RAM:stop x
+rc=0
+> Wait 3
+rc=0
+> Echo holder-ended
+holder-ended
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
