@@ -275,3 +275,30 @@ command could hang or trap in the `posixc.library` CRT wrapper during its own
 model operation. Contrasting runs with expunge between consumers passed.
 Final resident lifetime qualification of the recovered CRT-owner variant,
 along with E7 promotion and engine-backed Zune compatibility, remains open.
+
+### ISSUE-0029 AI-free owner experiment
+
+The original comparison between Shell commands and separate `Run` processes
+isolated the reused per-task posixc base. The original `pbase` experiments
+observed the same base with `umask(0123)` retained by a later Shell program,
+and separate processes retained their own default mask. The recovered owner
+variant creates an orphaned process before opening posixc and adopting its
+stdc/stdcio bases. Backend state stays shared. The experiment now exercises
+that implementation with a minimal library, without linking any AI backend.
+
+With the legacy link, two later commands in the Shell observed `0123`.
+With the owner link, every consumer observed `022`. Both `Run` processes
+held the library open concurrently before reading the allocation left by
+the first consumer. The owner run also freed that allocation, expunged
+from a different task, reopened, reused state and expunged again. The
+reproduction uses `tests/issue-0029/hosted.py SDK GENMODULE`. A development
+run with an invalid DOS formatting argument list is retained separately;
+its trap predates the measured test. The owner reply port now lives on the
+waiting caller's stack, so shutdown can contact the owner even when it cannot
+allocate another signal.
+
+The minimal test qualifies base ownership and shared allocation lifetime.
+Operations inside posixc can still resolve dependencies through calling-task
+storage. Backend-specific validation and E7 acceptance remain open.
+[Legacy result](research/evidence/issue-0029/minimal-legacy.log) ·
+[Owner result](research/evidence/issue-0029/minimal-owner.log)

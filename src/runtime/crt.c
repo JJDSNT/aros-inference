@@ -97,17 +97,23 @@ static void runtime_entry(void)
 /* Sends one message to the runtime process and waits for its reply. */
 static BOOL runtime_call(void)
 {
-    struct MsgPort *port = CreateMsgPort();
+    /* Match the current caller, including an expunger in a different task,
+     * and keep shutdown possible even if allocating a signal would fail. */
+    struct MsgPort reply = {0};
     struct RuntimeMessage message = {0};
-    if (!port)
-        return FALSE;
+    reply.mp_Node.ln_Type = NT_MSGPORT;
+    reply.mp_Flags = PA_SIGNAL;
+    reply.mp_SigBit = SIGB_SINGLE;
+    reply.mp_SigTask = FindTask(NULL);
+    NewList(&reply.mp_MsgList);
     message.message.mn_Node.ln_Type = NT_MESSAGE;
-    message.message.mn_ReplyPort = port;
+    message.message.mn_ReplyPort = &reply;
     message.message.mn_Length = sizeof(message);
+    SetSignal(0, SIGF_SINGLE);
     PutMsg(&runtime->pr_MsgPort, &message.message);
-    WaitPort(port);
-    GetMsg(port);
-    DeleteMsgPort(port);
+    WaitPort(&reply);
+    GetMsg(&reply);
+    SetSignal(0, SIGF_SINGLE);
     return message.ok;
 }
 

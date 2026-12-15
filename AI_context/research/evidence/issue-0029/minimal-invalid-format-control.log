@@ -1,0 +1,20 @@
+[Bootstrap] RAM memory block allocated: 0x40036000 - 0x50036000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50036000...
+[KRN] Protecting host process stack (0x00007ffdfb958830 - 0x00007ffdfb962830)
+[HW] HW__HW__AddDriver: Failed to instantiate Driver Object
+Display driver(s) failed to initialize. Entering emergency shell.
+EndCLI will quit AROS.
+[KRN] Trap signal 11, SysBase 0000000041038900, KernelBase 0000000041039fb8
+    RSP=000000004124ae18  RBP=000000004124af20  RIP=000000004115f830
+    RAX=000000004115f830  RBX=00000000ffffffff  RCX=0000000000000003  RDX=0000000000000011
+    RDI=411ed93000000000  RSI=000000004124b050  RFLAGS=0000000000010206
+    R8 =0000000041160d20  R9 =0000000000000000  R10=0000000000000008  R11=0000000000000000
+    R12=411ed93000000000  R13=000000004113cfc0  R14=0000000000000002  R15=000000004124afb0
+[UserAlert] Program failed
+Task : 0x0000000041118550 - crtprobe
+Error: 0x80000002 - Hardware bus fault/address error
+PC   : 0x000000004115F830
+Module locale.library Segment 1 .text (0x0000000041158980) Offset 0x0000000000006EB0
+Function strlen (0x000000004115F830) Offset 0x0000000000000000
+Wait for disk activity to finish.
+[Exec] Task 0x0000000041118550 'crtprobe' crashed: alert 80000002 at 0x000000004115f830. No requester possible, task suspended.
