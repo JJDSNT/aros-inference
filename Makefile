@@ -16,6 +16,7 @@ help:
 		"make hosted-x86_64-language  core plus the static llama.cpp backend" \
 		"make check-hosted-x86_64-language-admission  check language memory admission" \
 		"make check-hosted-x86_64-language-reuse  check KV prefix reuse against fresh sessions" \
+		"make check-hosted-x86_64-model-query  check the model query on llama.cpp and ORT (dialogue profile)" \
 		"make hosted-x86_64-tts       core plus the reduced ORT CPU backend for Piper" \
 		"make hosted-x86_64-onnxruntime  reduced static CPU control" \
 		"make hosted-x86_64-webrtc       AEC3 and VAD controls" \
@@ -129,3 +130,7 @@ check-hosted-x86_64-language-admission: hosted-x86_64-language
 .PHONY: check-hosted-x86_64-language-reuse
 check-hosted-x86_64-language-reuse: hosted-x86_64-language
 	$(PYTHON) tests/hosted.py language-reuse
+
+.PHONY: check-hosted-x86_64-model-query
+check-hosted-x86_64-model-query: hosted-x86_64-dialogue
+	$(PYTHON) tests/hosted.py model-query

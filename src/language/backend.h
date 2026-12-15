@@ -10,6 +10,7 @@ extern "C" {
 
 struct InfLanguageSession;
 LONG inf_llama_load(CONST_STRPTR path, void **model);
+LONG inf_llama_query(CONST_STRPTR path, struct InfModelReport *report);
 void inf_llama_release_model(void *model);
 LONG inf_llama_create_session(void *model, struct InfLanguageSession **session);
 void inf_llama_release_session(struct InfLanguageSession *session);

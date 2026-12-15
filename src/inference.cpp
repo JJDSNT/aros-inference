@@ -648,6 +648,52 @@ extern "C" LONG InfLoadModelFile(ULONG backend, ULONG format, CONST_STRPTR path,
     }
 }
 
+extern "C" LONG InfQueryModelFileA(ULONG backend, ULONG format, CONST_STRPTR path,
+                                    InfModelReport *report, const TagItem *options)
+{
+    if (!path || !report || report->size < sizeof(InfModelReport))
+        return INF_INVALID;
+    // Configuration tags (context length, session count) are reserved.
+    if (options && options->ti_Tag != TAG_DONE)
+        return INF_UNSUPPORTED;
+    const ULONG size = report->size;
+    std::memset(report, 0, sizeof(InfModelReport));
+    report->size = size;
+    report->backend = backend;
+    report->format = format;
+    report->support = INF_SUPPORT_NO;
+    report->reason = INF_UNSUPPORTED;
+    LONG (*query)(CONST_STRPTR, InfModelReport *) = nullptr;
+    for (const Backend &candidate : backends) {
+        if ((backend == INF_BACKEND_AUTO || backend == candidate.info.backend) &&
+            format == candidate.info.format) {
+            report->backend = candidate.info.backend;
+#ifdef INFERENCE_ENABLE_LLAMA
+            if (format == INF_FORMAT_GGUF_V3)
+                query = inf_llama_query;
+#endif
+#ifdef INFERENCE_ENABLE_ORT
+            if (format == INF_FORMAT_ORT)
+                query = inf_ort_query;
+#endif
+            break;
+        }
+    }
+    // Formats loaded from memory, and formats or backends absent from
+    // this build, cannot be loaded from a file: InfLoadModelFile would
+    // return INF_UNSUPPORTED.
+    if (!query)
+        return INF_OK;
+    BackendLock lock;
+    try {
+        return query(path, report);
+    } catch (const std::bad_alloc &) {
+        return INF_NO_MEMORY;
+    } catch (...) {
+        return INF_EXECUTION_FAILED;
+    }
+}
+
 extern "C" LONG InfReleaseModel(InfModel *model)
 {
     BackendLock lock;

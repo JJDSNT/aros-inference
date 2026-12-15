@@ -245,3 +245,13 @@ Passarela Express II is led by Passarela. Conventional MODELS: paths remain dire
 ## Passarela Express II E5 source checkpoint
 
 The [shared integration contract](../docs/inference-modelhub-contract.md) specifies direct native paths, root-scoped catalog resolution, complete component placements and lease lifetime across retained sessions and asynchronous work. At `b381995`, `InfLoadModelFile` dispatches the supplied path without catalog lookup, and the public vectors do not include `InfQueryModelFileA`. The Passarela checkpoint verified this source boundary. Current backend behavior for explicit `MODELS:` multiassign paths still needs runtime qualification. E7 will reuse the model-query work and qualify explicit and resolved loads, shared lifetime semantics and independent loading without Passarela.
+
+## Express II E7 recovery checkpoint
+
+This branch restores the prior integration work from the interrupted session.
+It reuses the model-query implementation from `ee80285` and the CRT owner
+prepared for ISSUE-0029. The standalone conventional path client exercises
+the native `MODELS:` multiassign without Passarela linked or installed. The
+dialogue library linked in the bench, but the direct test did not complete
+opening inference.library. Runtime qualification and promotion to main are
+pending.

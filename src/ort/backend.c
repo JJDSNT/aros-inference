@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Estimate from the artifact alone (ADR 0002). ORT reads the whole ORT
  * format file into one buffer and copies the initializers out of it, with
@@ -26,6 +27,53 @@ static int estimate(CONST_STRPTR path, uint64_t *required, uint64_t *contiguous)
     *contiguous = (uint64_t)size;
     *required = 2 * (uint64_t)size + 16u * 1024 * 1024;
     return 1;
+}
+
+/* An ORT format file is a FlatBuffer whose file identifier, bytes 4 to 7,
+ * is "ORTM". */
+static int ort_header(CONST_STRPTR path, int *valid)
+{
+    unsigned char header[8];
+    FILE *file = fopen((const char *)path, "rb");
+    if (!file)
+        return 0;
+    *valid = fread(header, 1, sizeof(header), file) == sizeof(header) &&
+             memcmp(header + 4, "ORTM", 4) == 0;
+    fclose(file);
+    return 1;
+}
+
+/* Feasibility query (ADR 0002). The header shows the format, not whether
+ * the reduced operator set of this build covers the graph: that is known
+ * only when the session is created, so support stays unknown. The ORT
+ * file carries no descriptive metadata that this backend reads. The
+ * estimate covers the load, which creates the session. The caller holds
+ * the backend lock and has cleared the report. */
+LONG inf_ort_query(CONST_STRPTR path, struct InfModelReport *report)
+{
+    int valid;
+    uint64_t required, contiguous;
+    if (!ort_header(path, &valid))
+        return INF_INVALID;
+    if (!valid) {
+        report->support = INF_SUPPORT_NO;
+        report->reason = INF_MALFORMED;
+        return INF_OK;
+    }
+    if (!estimate(path, &required, &contiguous))
+        return INF_INVALID;
+    report->support = INF_SUPPORT_UNKNOWN;
+    report->reason = INF_OK;
+    report->resource = INF_RESOURCE_SYSTEM_MEMORY;
+    report->model_bytes = required;
+    report->model_contiguous_bytes = contiguous;
+    report->flags |= INF_REPORT_ESTIMATE;
+    report->available_bytes = AvailMem(MEMF_ANY);
+    report->largest_free_bytes = AvailMem(MEMF_ANY | MEMF_LARGEST);
+    report->reserve_bytes = INF_SYSTEM_RESERVE;
+    report->flags |= INF_REPORT_CONDITION;
+    report->verdict = inf_admit(required, contiguous) ? INF_VERDICT_ADMIT : INF_VERDICT_INSUFFICIENT;
+    return INF_OK;
 }
 
 struct OrtModel {
