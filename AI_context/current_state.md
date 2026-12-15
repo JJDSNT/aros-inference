@@ -302,3 +302,35 @@ Operations inside posixc can still resolve dependencies through calling-task
 storage. Backend-specific validation and E7 acceptance remain open.
 [Legacy result](research/evidence/issue-0029/minimal-legacy.log) ·
 [Owner result](research/evidence/issue-0029/minimal-owner.log)
+
+### Integration plan after the owner experiment
+
+1. Retain the orphaned process as the long-lived owner of the C bases.
+   Keep the INIT/EXIT ordering around constructors and destructors and the
+   allocation-free Expunge handshake. Keep model, backend and pool state
+   shared across clients.
+2. Audit which operations actually resolve CRT bases through TaskStorage.
+   Instrument both supplied bases and calling-task bases during init,
+   query/load, allocation/free, execution, callbacks and cleanup. Include
+   backend pthreads and the existing Inference workers. Cover stdio,
+   descriptor I/O, errno, allocator provenance and callbacks with caller
+   affinity or reentrancy constraints.
+3. Reuse the existing worker message and shutdown patterns where their
+   ownership fits. Route context-dependent operations to a library-owned
+   context. Evaluate starting backend-facing workers from the CRT owner
+   so inherited task storage refers to live bases. Keep client-owned
+   request bookkeeping, completion signals and cancellation semantics.
+   Avoid a global request queue that would make callbacks or independent
+   workers wait for themselves. Verify lock order and owner shutdown.
+4. Run real GGUF scalar/AVX2 and ORT resident sequences with no expunge
+   between consumers. Cover same Shell task, separate Run commands,
+   concurrent requests, shared-model reuse, resource release, worker
+   join, Expunge and re-open. Then re-run Passarela CLI and Zune
+   compatibility, catalog lease lifetime and direct load without Passarela.
+
+An incremental dialogue link replaced only runtime-crt.o using the
+last qualified stage's other objects and cached archives. Candidate SHA-256:
+`4442a1a7eeb33d122afd5c4a35905a5672aff4610bba10e64da28387df48bdaa`.
+The binary is staged under
+`.inference-build/express-ii/owner-2e5c0ed/stage`. Runtime qualification
+for this dialogue binary has not been performed.
