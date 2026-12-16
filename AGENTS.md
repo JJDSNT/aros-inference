@@ -15,3 +15,11 @@ First functional delivery is E1 inference.library; read docs/first-delivery.md. 
 ## AROS toolchains, SDKs and shared workspaces
 
 AROS toolchains, SDKs and working rules live in `~/aros-sdk` (own git repository, https://github.com/JJDSNT/aros-sdk). Follow `~/aros-sdk/POLICY.md` and `~/aros-sdk/WORKFLOW.md`; read and update `~/aros-sdk/WORKSPACES.md` before creating, switching, building in, testing with or deleting any AROS worktree, build, image or shared host resource. Work only in directories your agent owns.
+
+## Endianness independence (required)
+
+Follow the [shared endianness policy](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#7-endianness-independence). Design portable code for both little-endian and big-endian targets; never implicitly depend on host byte order. Use explicit format/protocol conversions at binary boundaries, preserving existing native ABI semantics. Do not infer big-endian runtime qualification from cross-compilation or host tests.
+
+Priority retrospective audit: record a dedicated open work item in the existing tracker and integrate audit findings into the current development cycle without changing existing Express acceptance or reopening qualified milestones.
+
+Audit focus: pinned inference backends and model loaders (GGUF, ONNX and relevant formats), tensor/quantization representations, floating-point and audio sample data, model metadata, runtime configuration and native library interfaces; preserve the existing m68k probes as partial evidence. Record exact revisions, configurations, findings, corrective actions, byte-vector/interoperability tests and actual LE/BE qualification or blockers. Preserve approved priorities and Express scope.
