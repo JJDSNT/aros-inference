@@ -156,3 +156,13 @@ MODELS: is the shared default assign, including multiassigns and explicit user p
 ## Passarela Express II coordination
 
 See [preliminary integration review](passarela-integration-review.md) for E5/E7 conventional alignment, E9–E11 compound assessment, E12 lease coordination and E13 hybrid qualification. Existing priorities and milestones remain unchanged; no mandatory reverse dependency or speculative ABI changes.
+
+## Endianness independence — priority audit (pending)
+
+Owner-directed cross-cutting work item (2026-12-16), governed by [aros-sdk POLICY.md, section 7](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#7-endianness-independence). It is an explicit retrospective audit and a design constraint for new/changed work; it does not alter accepted milestones, their qualification scope, or the approved Express cutoff.
+
+- [ ] Inventory and review pinned inference backends and model loaders (GGUF, ONNX and relevant formats), tensor/quantization representations, floating-point and audio sample data, model metadata, runtime configuration and native library interfaces; preserve the existing m68k probes as partial evidence. Separate own code, port/adaptation code and pinned third-party dependencies; identify byte-order contracts and implicit host-order assumptions.
+- [ ] Record findings with exact affected source revisions and minimal regression cases; schedule and correct confirmed defects within the appropriate workstream rather than introduce speculative conversions or duplicate formats.
+- [ ] Verify canonical byte vectors, relevant interoperability and regressions on little-endian and big-endian runtimes with the applicable SDK; report any unavailable target as pending with its blocker, not as qualified. Preserve existing accepted evidence and document new evidence in the project tracker.
+
+Audit status: pending. Existing validation remains valid only for its documented scope. No new implementation authorization or change of delivery priority is implied.
