@@ -152,6 +152,8 @@ this planning record.
 
 ## Integrated voice
 
+Owner direction (2026-12-16): the [formal native voice module boundary](voice-architecture.md#formalized-native-voice-module) is part of KITTY Express. Reuse the already modular voice implementation; officialize consumer-facing independent STT/TTS, audio and lifecycle contracts and keep agent cognition outside voice. Qualify existing separations before refactoring; no new library/ABI or provider expansion required. J0 and a stabilized inference SDK precede Agents integration.
+
 The owner authorized the [VO0–VO13 voice roadmap](voice-roadmap.md) under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). Voice starts alongside Pestinha with replay and native speech exploration. Other E6 modalities and deferred MCP work remain paused.
 
 ## Next increment: build system evolution
