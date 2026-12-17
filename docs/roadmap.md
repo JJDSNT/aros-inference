@@ -102,58 +102,46 @@ or reopening of E1–E5. The [Sapience joint gate](https://github.com/JJDSNT/aro
 defines integrated product acceptance. Preserve the standalone Shell voice
 client as a control and support native Inference without Agents.
 
-**Start gate:** the [proposed joint execution roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md) separates J0 (existing commitments) from the new Express intervention. Before starting, reconcile and close or obtain explicit owner-approved disposition of ISSUE-0029 resident CRT lifetime, ISSUE-0028/Passarela conventional E7, Passarela BUG-0002 hosted overlay, the existing voice increment, ISSUE-0026 and ISSUE-0030. No new joint implementation until owner accepts the stable matched baseline. The standalone controls and branch evidence must be retained.
+**Start gate:** [J0 in the joint execution roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md#j0--prerequisites-finish-the-existing-inference-intervention-first)
+owns the prior commitments and closure criteria. No new joint implementation
+before the owner accepts the baseline and authorizes work. Preserve
+standalone controls and branch evidence. **At J0 exit, review the
+[Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) before choosing the next Inference Express
+increment.** Use its requirements to stabilize the provider contracts
+first; VE1–VE2 and the Inference-side VE3 handoff are the Inference Express
+work itself, not separate deliveries.
 
-Existing work first, then priorities within this delivery:
+The [J1 contract-readiness checkpoint](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md#j1--matched-native-foundation-and-reusable-stages)
+defines when Agents can begin consuming the corresponding native provider.
+Inference is responsible for:
 
-1. Resolve and qualify evidenced Inference stability/lifecycle blockers
-   (model admission/load, posixc/CRT/task-resident or expunge problems,
-   failure/cleanup/restart) that compromise real repeated KITTY operation;
-   reproduce and distinguish library-owned allocations from OS/CRT residuals.
-   No workaround by duplicating runtimes, forcing expunge with other
-   consumers live, or unbounded resource retention.
-2. Provide and jointly qualify the current generative SDK with Agents D3
-   (including explicit optional generation flags, model/session/request
-   lifetimes, bounded partials, cancellation and completion). Compare
-   direct and agent-backed pt-BR chat fidelity, latency, prefix reuse,
-   reset and error behavior; maintain backward/default behavior or
-   document negotiated incompatibility. Keep model/chat-template policy
-   above inference.library.
-3. Reuse voice work VO0–VO13 / ISSUE-0022: KWS/VAD, capture and STT,
-   replaceable phonemizer, TTS/PCM/AHI and own-speech timing, voice profiles,
-   streaming and interruption. Make the necessary voice stages usable
-   without a mandatory direct LLM turn, so the optional Agents conversational
-   component can route the recognized text into agent cognition and speak
-   only the response. KITTY consumes that reusable component. Preserve
-   the standalone complete-turn implementation as a regression path;
-   extract/extend shared interfaces only from a consumer-backed seam.
-4. Prove co-resident generative and voice workloads under realistic
-   budgets. Measure memory and contiguous admission, backend serialization,
-   throughput, time to first text/audio, UI/audio progress and deadlines;
-   bounded queues/backpressure and cancellation. Validate physical
-   capture/playback separately from replay and monitor controls, including
-   negative wake/silence, interruption/rearm, repeated sessions, failed
-   model and low-memory recovery. Do not claim full acoustic duplex
-   without actual qualified evidence.
-5. Support conventional `MODELS:` directly and optional Passarela
-   selection/lease through the application; do not introduce a mandatory
-   Agents, Passarela, HTTP or model-specific dependency in Inference.
+- The generation SDK handoff (VE3 producer side): explicit supported options
+  and ChatML compatibility where required, stable Model/Session/Request
+  lifetime/admission, bounded partials, cancellation/completion, prefix reuse
+  and native direct tests. Keep templates and conversation above Inference.
+- The independent acoustic provider handoff (VE1–VE2): use existing
+  VO0–VO13 / ISSUE-0022 evidence; extract only required native STT, TTS,
+  wake/capture, playback/streaming and profile contracts. Prove without
+  an implicit LLM turn and retain the standalone complete-turn control.
+- Provider resource evidence: admitted co-resident voice/cognitive models
+  where supported, backend contention, lifetime/cleanup and failure
+  controls. Extend the J0 evidence only for changed or missing contracts;
+  no forced expunge, duplicate runtime, or unbounded retention.
 
-Maintain the existing VO milestones, E6 non-voice deferrals, reproducible
-builds and priority endianness audit. ISSUE-0026 and ISSUE-0030 belong to
-J0 because they are previously committed interventions, not new product scope.
-Agents SE2 AG-UI (including any KITTY experiment) is deferred outside this Express; the delivered KITTY uses direct native Agents APIs. Inference continues to provide native
-ABI execution and voice stages, independently of protocol. E7 OpenAI-compatible
-serving below is a distinct optional provider-side service, not the Passarela
-E7 or a required Agents/KITTY client dependency. A confirmed blocker belongs
-in its existing project tracker with evidence; resolve it before claiming
-robust support. Match exact revision/SDK pairs across projects and retain
-old qualified artifacts. No code or ABI change is authorized merely by
-this planning record.
+Once the relevant qualified provider contract is accepted, collaborate
+with Agents on the corresponding native consumption tests in VE3–VE5;
+do not require completion of the independent Inference E7a/E7b
+OpenAI-compatible provider-side serving roadmap. Maintain direct MODELS:
+and optional Passarela lease/selection compatibility established in J0.
+Voice implementation details remain in [VO0–VO13](voice-roadmap.md);
+joint product/qualifying evidence is recorded once in Voice Express/VE7
+and referenced by J5. Preserve E6 non-voice deferrals, SE2 deferral,
+reproducible builds, priority endianness audit and prior acceptance limits.
+No code/ABI changes or implementation start authorized merely by this plan.
 
 ## Integrated voice
 
-The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) governs the coordinated VE1–VE7 delivery after J0; VE1–VE2 and matched SDK work (VE3) are the Inference contribution, with VO12/VO13 agent integration and joint qualification. Preserve the independent Voice module and existing VO roadmap.
+The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) governs the coordinated VE1–VE7 delivery. VE1–VE2 and the generation SDK provider handoff are Inference Express work under J1, with VO12/VO13 agent integration following accepted relevant contracts. Preserve the independent Voice module and existing VO roadmap.
 
 Owner direction (2026-12-16): the [formal native voice module boundary](voice-architecture.md#formalized-native-voice-module) is part of KITTY Express. Reuse the already modular voice implementation; officialize consumer-facing independent STT/TTS, audio and lifecycle contracts and keep agent cognition outside voice. Qualify existing separations before refactoring; no new library/ABI or provider expansion required. J0 and a stabilized inference SDK precede Agents integration.
 
