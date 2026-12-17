@@ -99,6 +99,40 @@ and [joint Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty
 The new formal boundary is a direction for the implementation and
 qualification review, not evidence that all of these contracts exist today.
 
+## Reference composition and voice-worker boundary
+
+Owner clarification (2026-12-16): distinguish the **generic voice module**
+from the **application-owned conversational voice-worker**. The latter,
+currently in this repository, is a reference composition prototype used by
+the Shell and KITTY, not the voice service itself. Evolve the KITTY
+worker/controller as the reference implementation of how independent
+voice and Agents capabilities cooperate, rather than turn the entire
+conversational worker into a generic voice library.
+
+| Boundary | Owns | Does not own |
+|---|---|---|
+| Generic voice module | Capture/playback, KWS/VAD/STT/TTS, profiles, PCM and timing, audio device ownership, voice request lifecycle | Agent execution, conversation history, tool authorization or implicit LLM generation |
+| Agents | Identity/session/run, cognition and native provider binding, operation events, authority and tools | Capture/playback or microphone policy |
+| Inference | Generic model/session/request execution, backend and model resource lifetime | Application dialogue, agent policy, audio orchestration |
+| KITTY application worker/controller | Select and coordinate voice and agent sessions, route transcript once, stream agent result to speech, correlate runs/audio/UI events, interaction policy and coordinated cancellation/reset/shutdown | Direct LLM generation for the agent-backed dialogue, duplicate model/history, independent tool authorization, low-level STT/TTS/audio implementation |
+| KITTY UI / KITT | Interaction, visible state and transcript; KITT presents playback envelope | Model execution, audio ownership or blocking runtime work |
+
+The reference worker may retain bounded presentation/prompt policy and
+one logical conversation state through the native Agents contract;
+avoid independent divergent conversational histories. In the agent-backed
+path, its direct model generation and complete-turn speech coupling are
+replaced with composition of existing native APIs: voice produces
+transcript; Agents performs the cognitive run; voice speaks the result.
+Stop coordinates cancellation and quiescence of both providers, rejects
+stale output using correlated generations, and returns truthful terminal
+state. No new global daemon, mandatory voice library, or network protocol.
+Keep the current standalone complete-turn Shell path as a regression
+control, with direct inference cognition only in the non-agent path.
+Choose reuse/refactor/placement based on source and consumer evidence;
+no repository move, new public ABI or implementation start implied.
+This makes the worker a reference composition pattern for future native
+applications, but does not require other applications to use it.
+
 ## Data plane
 AHI capture adapter -> bounded PCM blocks with format, stream generation, sample index and clock metadata -> optional AEC (paired render reference) -> optional noise suppression/gain -> fan-out to KWS/VAD/STT with model-specific resampling/features. File/replay sources independent. TTS conventional or neural -> bounded PCM sink (file/application or AHI playback); render reference from actual submitted playback after applicable mixing/gain/resampling, with timing and discontinuity metadata. Submitted audio is not necessarily audible audio: track completion/delay and qualify hardware clocks. Native speech.device track remains independent, currently audio.device playback; reference access not established. Without reference use explicit playback gating or half duplex, never claim system-wide AEC. Other applications' audio may be unavailable. No mandatory global mixer or daemon.
 
