@@ -122,8 +122,9 @@ Existing work first, then priorities within this delivery:
 3. Reuse voice work VO0–VO13 / ISSUE-0022: KWS/VAD, capture and STT,
    replaceable phonemizer, TTS/PCM/AHI and own-speech timing, voice profiles,
    streaming and interruption. Make the necessary voice stages usable
-   without a mandatory direct LLM turn, so the KITTY controller can feed
-   the recognized text into Agents and speak only its output. Preserve
+   without a mandatory direct LLM turn, so the optional Agents conversational
+   component can route the recognized text into agent cognition and speak
+   only the response. KITTY consumes that reusable component. Preserve
    the standalone complete-turn implementation as a regression path;
    extract/extend shared interfaces only from a consumer-backed seam.
 4. Prove co-resident generative and voice workloads under realistic
@@ -151,6 +152,8 @@ old qualified artifacts. No code or ABI change is authorized merely by
 this planning record.
 
 ## Integrated voice
+
+The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) governs the coordinated VE1–VE7 delivery after J0; VE1–VE2 and matched SDK work (VE3) are the Inference contribution, with VO12/VO13 agent integration and joint qualification. Preserve the independent Voice module and existing VO roadmap.
 
 Owner direction (2026-12-16): the [formal native voice module boundary](voice-architecture.md#formalized-native-voice-module) is part of KITTY Express. Reuse the already modular voice implementation; officialize consumer-facing independent STT/TTS, audio and lifecycle contracts and keep agent cognition outside voice. Qualify existing separations before refactoring; no new library/ABI or provider expansion required. J0 and a stabilized inference SDK precede Agents integration.
 
