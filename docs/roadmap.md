@@ -91,6 +91,60 @@ the host engine. It is outside the present public SDK. Prioritize further
 SNN diagnostics, persistence or throughput work only from live application
 measurements and a concrete contract need. The remaining E6 modalities stay paused. [Consumer evidence](https://github.com/JJDSNT/aros-pestinha/blob/01a7ed9/docs/evidence/p3-hosted/README.md)
 
+## Inference Express — KITTY reference delivery
+
+Owner direction (2026-12-16): deliver robust support for the actual
+agent-backed [KITTY](https://github.com/JJDSNT/aros-kitt) Workbench
+assistant jointly with [Agents Express](https://github.com/JJDSNT/aros-agents/blob/main/docs/express-roadmap.md).
+This is the application-driven Express focus within the existing
+E/VO roadmap, not a new numbering scheme, reduction of the full vision,
+or reopening of E1–E5. The [Sapience joint gate](https://github.com/JJDSNT/aros-sapience/blob/main/docs/express-roadmap.md#joint-functional-acceptance)
+defines integrated product acceptance. Preserve the standalone Shell voice
+client as a control and support native Inference without Agents.
+
+Priority within this delivery:
+
+1. Resolve and qualify evidenced Inference stability/lifecycle blockers
+   (model admission/load, posixc/CRT/task-resident or expunge problems,
+   failure/cleanup/restart) that compromise real repeated KITTY operation;
+   reproduce and distinguish library-owned allocations from OS/CRT residuals.
+   No workaround by duplicating runtimes, forcing expunge with other
+   consumers live, or unbounded resource retention.
+2. Provide and jointly qualify the current generative SDK with Agents D3
+   (including explicit optional generation flags, model/session/request
+   lifetimes, bounded partials, cancellation and completion). Compare
+   direct and agent-backed pt-BR chat fidelity, latency, prefix reuse,
+   reset and error behavior; maintain backward/default behavior or
+   document negotiated incompatibility. Keep model/chat-template policy
+   above inference.library.
+3. Reuse voice work VO0–VO13 / ISSUE-0022: KWS/VAD, capture and STT,
+   replaceable phonemizer, TTS/PCM/AHI and own-speech timing, voice profiles,
+   streaming and interruption. Make the necessary voice stages usable
+   without a mandatory direct LLM turn, so the KITTY controller can feed
+   the recognized text into Agents and speak only its output. Preserve
+   the standalone complete-turn implementation as a regression path;
+   extract/extend shared interfaces only from a consumer-backed seam.
+4. Prove co-resident generative and voice workloads under realistic
+   budgets. Measure memory and contiguous admission, backend serialization,
+   throughput, time to first text/audio, UI/audio progress and deadlines;
+   bounded queues/backpressure and cancellation. Validate physical
+   capture/playback separately from replay and monitor controls, including
+   negative wake/silence, interruption/rearm, repeated sessions, failed
+   model and low-memory recovery. Do not claim full acoustic duplex
+   without actual qualified evidence.
+5. Support conventional `MODELS:` directly and optional Passarela
+   selection/lease through the application; do not introduce a mandatory
+   Agents, Passarela, HTTP or model-specific dependency in Inference.
+
+Maintain the existing VO milestones, E6 non-voice deferrals, reproducible
+builds and priority endianness audit. Review ISSUE-0026 build evolution in
+light of the cost of joint qualification; retain it and other workstreams
+without making unrelated work a product gate. A confirmed blocker belongs
+in its existing project tracker with evidence; resolve it before claiming
+robust support. Match exact revision/SDK pairs across projects and retain
+old qualified artifacts. No code or ABI change is authorized merely by
+this planning record.
+
 ## Integrated voice
 
 The owner authorized the [VO0–VO13 voice roadmap](voice-roadmap.md) under [ISSUE-0022](../AI_context/issues/ISSUE-0022.md). Voice starts alongside Pestinha with replay and native speech exploration. Other E6 modalities and deferred MCP work remain paused.
