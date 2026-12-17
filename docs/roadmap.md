@@ -141,7 +141,7 @@ Existing work first, then priorities within this delivery:
 Maintain the existing VO milestones, E6 non-voice deferrals, reproducible
 builds and priority endianness audit. ISSUE-0026 and ISSUE-0030 belong to
 J0 because they are previously committed interventions, not new product scope.
-Agents offers AG-UI in SE2 for KITTY; Inference continues to provide native
+Agents offers AG-UI in SE2 for independent interoperability and experimental KITTY qualification; the delivered KITTY uses direct native Agents APIs. Inference continues to provide native
 ABI execution and voice stages, independently of protocol. E7 OpenAI-compatible
 serving below is a distinct optional provider-side service, not the Passarela
 E7 or a required Agents/KITTY client dependency. A confirmed blocker belongs
