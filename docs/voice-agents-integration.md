@@ -4,6 +4,8 @@
 
 **Owner refinement (2026-12-16):** the [formal native voice module boundary](voice-architecture.md#formalized-native-voice-module) governs the current KITTY Express. KITTY consumes voice and Agents directly as separate capabilities; it routes final transcripts to agent cognition and speaks only the response. Later agent-owned voice provider/observation experiments below remain options, not required for the native product. Preserve no-circular-dependency, consent, ownership and cancellation contracts.
 
+The existing conversational voice-worker is an [application-level reference composition](https://github.com/JJDSNT/aros-inference/blob/main/docs/voice-architecture.md#reference-composition-and-voice-worker-boundary), not the generic voice module: the KITTY controller coordinates independently owned voice and agent capabilities rather than reimplementing either. Retain the standalone direct-Inference path as a separate regression control.
+
 ## Responsibilities and topology
 Voice owns acoustic streams, capability adapters, profiles, transcript and playback lifecycle; inference.library owns neural Model/Session/Request and backend execution; agents.library owns identity, observations, cognition, authority and mediated actions. An application may directly use voice without agents, or agents without voice/inference/MCP. Start with application-owned native adapter on existing owner task, not mandatory library vectors or daemon. Compare optional internal component only after real consumer evidence. No circular dependency: voice and D3 independently consume inference; agents adapter consumes voice; voice publishes events without opening agents. MCP optional exposure only after native proof, not transport requirement.
 
