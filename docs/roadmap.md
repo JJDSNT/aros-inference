@@ -102,7 +102,9 @@ or reopening of E1–E5. The [Sapience joint gate](https://github.com/JJDSNT/aro
 defines integrated product acceptance. Preserve the standalone Shell voice
 client as a control and support native Inference without Agents.
 
-Priority within this delivery:
+**Start gate:** the [proposed joint execution roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md) separates J0 (existing commitments) from the new Express intervention. Before starting, reconcile and close or obtain explicit owner-approved disposition of ISSUE-0029 resident CRT lifetime, ISSUE-0028/Passarela conventional E7, Passarela BUG-0002 hosted overlay, the existing voice increment, ISSUE-0026 and ISSUE-0030. No new joint implementation until owner accepts the stable matched baseline. The standalone controls and branch evidence must be retained.
+
+Existing work first, then priorities within this delivery:
 
 1. Resolve and qualify evidenced Inference stability/lifecycle blockers
    (model admission/load, posixc/CRT/task-resident or expunge problems,
@@ -137,9 +139,12 @@ Priority within this delivery:
    Agents, Passarela, HTTP or model-specific dependency in Inference.
 
 Maintain the existing VO milestones, E6 non-voice deferrals, reproducible
-builds and priority endianness audit. Review ISSUE-0026 build evolution in
-light of the cost of joint qualification; retain it and other workstreams
-without making unrelated work a product gate. A confirmed blocker belongs
+builds and priority endianness audit. ISSUE-0026 and ISSUE-0030 belong to
+J0 because they are previously committed interventions, not new product scope.
+Agents offers AG-UI in SE2 for KITTY; Inference continues to provide native
+ABI execution and voice stages, independently of protocol. E7 OpenAI-compatible
+serving below is a distinct optional provider-side service, not the Passarela
+E7 or a required Agents/KITTY client dependency. A confirmed blocker belongs
 in its existing project tracker with evidence; resolve it before claiming
 robust support. Match exact revision/SDK pairs across projects and retain
 old qualified artifacts. No code or ABI change is authorized merely by
