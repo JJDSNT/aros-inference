@@ -28,6 +28,8 @@ The approved [E3 experimental contract](e3-experimental.md) implements shared di
 
 ## Integrated voice
 
+The [formal native voice module boundary](voice-architecture.md#formalized-native-voice-module) is an owner direction for KITTY Express. Voice is a logically independent capability module, currently housed with the existing Inference implementation. Generic neural execution remains inference.library-owned; native/conventional audio providers and optional neural adapters are voice-owned. Agents and KITTY need no embedded duplicate voice or LLM runtime. No separate library or frozen ABI is required.
+
 The [voice architecture](voice-architecture.md) composes native, conventional and neural capabilities through explicit selection. Neural adapters use inference.library Model, Session and Request; audio ownership, DSP and application profiles sit above them. Native agents cooperation is optional. The [VO0–VO13 roadmap](voice-roadmap.md) governs implementation and preserves separate TTS tracks and evidence-based packaging.
 
 ## Contracts to investigate
