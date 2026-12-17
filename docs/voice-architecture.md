@@ -1,6 +1,103 @@
-# Integrated AROS voice architecture — proposal
+# Integrated AROS voice architecture
 
 2026-12-09. Consolidates [KWS](wake-word-architecture.md), [STT](stt-architecture.md), [TTS](tts-architecture.md) and [DSP](voice-dsp-research.md). Independent capabilities. Implementation is authorized under the [integrated roadmap](voice-roadmap.md), with internal C contracts first and packaging subject to evidence.
+
+## Formalized native voice module
+
+Owner direction (2026-12-16): formalize the modularity already implemented
+and make the voice capability boundary an explicit architectural contract
+of the native KITTY Express. This is not a new voice engine, a rewrite of
+existing modules, a declaration of ABI stability or new implementation
+authorization. Preserve the existing J0 priority and qualify only the
+remaining gaps after baseline reconciliation.
+
+```text
+KITTY -> Agents native APIs -> inference.library (cognition)
+      -> native voice module -> inference.library (neural voice providers)
+                             -> AHI / native and conventional voice providers
+KITT <- playback envelope and presentation state only
+```
+
+**Ownership and dependency direction.**
+- Inference is the generic model execution authority: backend discovery,
+  Model/Session/Request, typed tensors, generation, admission and resource
+  lifetime. It must not depend on voice or Agents.
+- The native voice module owns capture and playback routing, bounded
+  audio streams/format and timing, KWS/VAD, STT/TTS orchestration, selectable
+  provider/voice profiles, segmentation, interruption, drain and correlated
+  results. Neural adapters use inference.library; conventional providers
+  may operate without inference. Do not duplicate model execution,
+  scheduling, audio device ownership or global authorization.
+- Agents owns agent identity, cognitive execution, runs and mediated
+  authorization. It has no mandatory voice dependency and does not own
+  microphone or playback. KITTY owns user interaction, conversation policy,
+  one authoritative dialogue/history, explicit capture permission and
+  coordination of voice and agent lifecycles. KITT remains a presentation
+  class. No mandatory network, AG-UI or MCP dependency.
+- For the delivered KITTY path, final STT text is submitted exactly once
+  to Agents; only the resulting agent text (including bounded incremental
+  pieces) is spoken. Voice must never require an implicit direct LLM turn,
+  duplicate history or load another GGUF model. Preserve the complete-turn
+  standalone Shell/voice-worker client as a compatibility control, not
+  as the new agent-backed architecture.
+
+**Reuse the existing implementation.** The current modules provide the
+foundation, not evidence of an already public/stable voice service ABI:
+- [voice-audio](../apps/voice-audio.h): persistent native audio process,
+  private message contract, capture/watch, playback queues, cancel/abort,
+  duplex mode, drain and envelopes; does not call inference.library.
+- [voice-sessions](../apps/voice-sessions.h): independent STT/TTS slots,
+  adaptive residency, `voice_stt_run` (feature file to UTF-8), and
+  `voice_tts_render` (phoneme binding to PCM); reuse existing
+  feature/phonemizer helpers rather than expose model-specific plumbing
+  as the consumer API.
+- [voice-wake](../apps/voice-wake.h), [voice-segmenter](../apps/voice-segmenter.h)
+  and [voice-playback](../apps/voice-playback.h): reusable wake, text
+  segmentation and playback components. Retain provider and licensing
+  boundaries (including external replaceable eSpeak NG phonemizer).
+- [voice-worker](../apps/voice-worker.h): current application-owned private
+  complete-turn protocol couples STT, LLM/history and speech. Refactor or
+  compose the existing seams only where required to allow independent
+  perception and speech, preserving existing behavior as a control.
+  Do not recreate the voice modules or add an unnecessary middleware layer.
+
+**Consumer contract for this Express.** Define and document the native
+consumer-facing contract at the application-independent capability boundary:
+select a supported source/profile; start/stop capture or wake monitoring;
+transcribe an utterance to bounded UTF-8; synthesize supplied text or
+incremental pieces into PCM or play them; expose status, playback envelope,
+failure, cancellation and quiescence with correlation and explicit buffer
+ownership. Use exact formats, lengths, generations and bounded queues.
+Distinguish synthesis completion from playback completion; cancel stops
+future audio, not already heard speech. Device/mic permission and stream
+ownership are explicit. Keep existing implementations and native APIs
+below this boundary; select a minimal C/source-object or native IPC seam
+after inspecting consumers. No obligation to add new inference.library
+vectors, stable public ABI, separate process, repository, or voice.library.
+Packaging is a later evidence-based decision, not a prerequisite of KITTY.
+
+**Qualification of the boundary.** Reuse the existing hosted x86_64
+STT/TTS, AHI, voice-worker and KITTY controls; demonstrate native
+transcribe-only and speak-only (supplied externally generated text)
+without loading a language model, then use Agents for cognition and the
+same voice module independently in KITTY. Verify provider/profile selection,
+explicit unsupported/failure behavior, bounded UTF-8/PCM and byte-order
+contracts, cancellation/drain/restart, no stale output, one dialogue and
+one GGUF model, shared-library lifetime for independent consumers (ISSUE-0029),
+resource admission and measured latency/contended execution. Preserve the
+standalone voice consumer without Agents and no-voice Agents regression.
+Prove real microphone/playback separately from replay and visual monitor
+tests; do not claim acoustic full-duplex or parallel backend execution
+without qualified evidence. Earlier evidence, known limitations and
+VO0–VO13 remain authoritative; a broader provider/consumer matrix,
+multi-client audio arbitration and eventual public library packaging
+are future work unless an actual product gap requires them.
+
+See [full-duplex implementation and actual headset findings](../AI_context/research/2026-12-13-full-duplex-design.md),
+[voice residency and measured results](../AI_context/research/2026-12-13-conversation-latency.md),
+and [joint Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md).
+The new formal boundary is a direction for the implementation and
+qualification review, not evidence that all of these contracts exist today.
 
 ## Data plane
 AHI capture adapter -> bounded PCM blocks with format, stream generation, sample index and clock metadata -> optional AEC (paired render reference) -> optional noise suppression/gain -> fan-out to KWS/VAD/STT with model-specific resampling/features. File/replay sources independent. TTS conventional or neural -> bounded PCM sink (file/application or AHI playback); render reference from actual submitted playback after applicable mixing/gain/resampling, with timing and discontinuity metadata. Submitted audio is not necessarily audible audio: track completion/delay and qualify hardware clocks. Native speech.device track remains independent, currently audio.device playback; reference access not established. Without reference use explicit playback gating or half duplex, never claim system-wide AEC. Other applications' audio may be unavailable. No mandatory global mixer or daemon.
