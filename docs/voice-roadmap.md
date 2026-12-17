@@ -2,7 +2,7 @@
 
 ## Cross-repository Voice Express
 
-The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) workstream coordinates the owner-approved next voice/Agents/KITTY direction. Preserve VO0–VO13 and their evidence. After accepted J0, VE1–VE2 qualify the independent Voice module; VE3 matches the cognitive SDK; VE4 recovers native agent perception/action (VO12), VE5 supplies reusable conversational capability in Agents, VE6 makes KITTY its reference consumer, and VE7 covers VO13 qualification. No new technical VO numbering or implementation start by this record. The original standalone application-composition work below is historical baseline and remains a non-agent control.
+The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) workstream coordinates the owner-approved next voice/Agents/KITTY direction. Preserve VO0–VO13 and their evidence. After accepted J0, review Voice Express; VE1–VE2 qualify the independent Voice module as J1 Inference Express provider work, and the relevant accepted native provider contracts trigger consumer adaptation (VE3 matches the cognitive SDK); VE4 recovers native agent perception/action (VO12), VE5 supplies reusable conversational capability in Agents, VE6 makes KITTY its reference consumer, and VE7 covers VO13 qualification. No new technical VO numbering or implementation start by this record. The original standalone application-composition work below is historical baseline and remains a non-agent control.
 
 ## Qualification and open work through VO8
 
