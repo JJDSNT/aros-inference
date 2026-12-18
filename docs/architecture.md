@@ -14,6 +14,19 @@ The [E1 experimental contract](experimental-contract.md) records the ownership a
 
 Prefer C for new native components, including an eventual sparse SNN/LIF backend. Keep C++ in third-party runtime integrations and use Python/NumPy for independent experimental reference results.
 
+## Preserve out-of-core execution as an architectural option
+
+Owner direction (2026-12-17): current Inference design and Express decisions must not unnecessarily preclude future execution of models larger than physical RAM, including selective MoE expert streaming and layer/tensor streaming. This is a present compatibility constraint, not authorization to implement or qualify those modes now. Apply it to new or changed Model/Session/Request, resource admission, backend, loader and service contracts; keep the existing resident-mode implementation and acceptance evidence.
+
+- Keep model identity, logical model/tensor size, storage location and actual resident working-set size conceptually distinct. Admission must remain backend/profile-specific; do not turn the current E4 full-weight memory check, contiguous allocation requirement, or load mode into a universal public invariant. Resident-only backends may continue to apply their existing conservative checks.
+- A loaded Model means a validated usable backend handle, not a public guarantee that all weights are resident or addressable through a single permanent CPU pointer. Keep internal tensor storage, residency, cache and scheduling decisions opaque to clients. Explicit tensor buffers supplied by an application retain their own access and ownership contracts.
+- Preserve backend control of format parsing, lazy/positional artifact reads and internal allocation; do not require every backend or server to copy entire artifacts into RAM. Use checked, sufficiently wide artifact sizes and offsets independently of native pointer width; retain endian independence. No particular paging API, cache algorithm, artifact layout or new abstraction is mandated.
+- Preserve artifact availability and stable identity for as long as the backend may read it, including retained sessions, requests and asynchronous I/O until quiescence. Optional Passarela-managed leases must be held accordingly by the owning consumer; direct MODELS: loading remains independent. Do not mandate that Passarela or a server intermediates backend reads.
+- Maintain capability-aware resource estimates and admission, bounded work, cancellation and failure semantics without assuming that all I/O occurs at initial model load. Do not claim out-of-core support before qualification. Keep weight access distinct from streamed partial results.
+- At reviews of current contracts (including Express/J0/J1 and any proposed ABI stabilization), check affected changes against these invariants. If a design would prevent a future non-resident backend, document the conflict and prefer a compatible alternative, or bring the trade-off to the owner before freezing it. No speculative ABI fields, generic paging subsystem, mandatory refactor or new delivery gate is required solely by this direction.
+
+See [deferred out-of-core research and references](roadmap.md#deferred-research--out-of-core-inference-and-moe-expert-streaming). Implementation choices and scheduling remain open; existing roadmap priorities and qualified profiles are unchanged.
+
 ## Execution modes
 
 - **Stateless inference** evaluates a request against a prepared model. Examples include classification, recognition and conventional feed-forward networks. This is the E1 mode.
