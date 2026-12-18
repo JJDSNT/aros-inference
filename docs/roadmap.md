@@ -71,6 +71,10 @@ Keep Passarela independent: MODELS: and conventional GGUF paths remain directly 
 
 **Present architectural constraint (owner direction, 2026-12-17):** current design and Express contract decisions must preserve the option of future out-of-core backends, even though implementation remains deferred. In particular, full weight residency is a current backend/profile property, not a universal Model or admission invariant. Apply the [architecture compatibility guidance](architecture.md#preserve-out-of-core-execution-as-an-architectural-option) in reviews of affected contracts before freezing them; preserve existing resident-mode qualification and avoid speculative implementation or a new Express delivery gate.
 
+## Deferred research — Model training, adaptation and personalization
+
+See [strategy and concrete Voice cases](model-training.md). Preserve the distinction between enrollment/reference conditioning, offline weight training or fine-tuning (including LoRA), model conversion, and existing adaptive/online learning. Reuse W7, TB5, VO2/VO3/VO5 and SNN/LIF milestones rather than creating duplicate delivery tracks. Investigate reproducible host-side, optional native and explicitly authorized remote approaches, model/adapter validation and direct or Passarela-managed artifact lifecycle. This is deferred cross-cutting research and compatibility guidance; no new training library, public ABI, implementation start or change to Express priorities is implied.
+
 ## Next delivery
 
 The owner approved the following execution order.
