@@ -47,6 +47,8 @@ Reuse [TTS roadmap](tts-roadmap.md) TB5 and [integrated Voice roadmap](voice-roa
 
 Qualify intelligibility, pronunciation/language (including pt-BR), speaker similarity with consented evaluation, artifact/model compatibility, artifacts in synthesized audio, real-time/streaming performance, resource footprint and failure/cleanup. Compare fixed references and reproducible inputs; report unsupported modalities and do not infer a capability from the existing Piper baseline.
 
+The suite-level [native AI Preferences proposal](https://github.com/JJDSNT/aros-sapience/blob/main/docs/ai-preferences.md) records candidate user-facing profile selection, wake-word enrollment and personal voice workflows. It consumes qualified Voice/provider and optional training-tool contracts; it does not move training or inference into the UI, fix persistence, or change existing Voice Express gates.
+
 ## 4. Additional future candidates
 
 - LLMs: parameter-efficient adaptation (including LoRA), full fine-tuning only where justified, independent adapter identity and base-model compatibility; avoid merging or modifying the installed base artifact in place.
