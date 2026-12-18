@@ -45,6 +45,20 @@ The [formal native voice module boundary](voice-architecture.md#formalized-nativ
 
 The [voice architecture](voice-architecture.md) composes native, conventional and neural capabilities through explicit selection. Neural adapters use inference.library Model, Session and Request; audio ownership, DSP and application profiles sit above them. Native agents cooperation is optional. The [VO0–VO13 roadmap](voice-roadmap.md) governs implementation and preserves separate TTS tracks and evidence-based packaging.
 
+## Visual capability boundary (candidate, deferred)
+
+Record the functional modularity hypothesis discussed 2026-12-18: evaluate a logically independent Visual capability module, analogous to Voice but not necessarily sharing its internal or physical packaging. Visual is a candidate umbrella for three separable concerns:
+
+- Vision: interpretation of still images and frames (classification, detection, segmentation, OCR, recognition and related model-specific pre/postprocessing).
+- Graphics/image generation and transformation: generative images, restoration, enhancement, super-resolution and intermediate previews; not a replacement for the AROS graphics system, renderer or general GPU compute stack.
+- Video: understanding, tracking, synthesis/interpolation and temporal processing over ordered frames; stream clocks, buffering, continuity, dropping/backpressure and per-stream state are explicit.
+
+Investigate sharing only genuinely common visual infrastructure: image/frame descriptors, pixel formats and color information, dimensions/stride/planes, timestamps and ownership, format conversion, bounded buffers and optional device-resident surfaces. Preserve typed Model/Session/Request as the generic neural execution contract; Visual adapters may compose classical operations and optional neural execution without making OpenCV, camera capture, codecs, graphics drivers or accelerators mandatory inference-core dependencies. Capture, decoding/encoding, display and rendering should reuse existing native providers with explicit lifetime and completion boundaries; no assumption that all frames must be copied to CPU RAM. Preserve backend ownership, out-of-core compatibility, endianness independence, and eventual safe concurrency across voice, visual and language paths.
+
+Visual capabilities should be independently consumable by native applications, with Agents and workflow components as optional consumers/orchestrators, not prerequisites. Keep application presentation, biometric enrollment/authentication policy, and general-purpose audiovisual workflow execution outside the generic inference core. For audiovisual streams, coordinate timestamps and lifetime across Voice and Visual without mandating a global media subsystem.
+
+This is a research/design option, not a decision to create a new library, repository, daemon, ABI, universal frame IR, or three physical modules. Evaluate commonality and independent consumer needs through the existing [Computer Vision architecture](computer-vision-architecture.md), [CV roadmap](computer-vision-roadmap.md), E6 image/video modalities and optional E7g/E7h workflows; reuse their evidence and milestones rather than duplicating scope. Voice Express remains the active delivery; no visual implementation or change in priorities is authorized by this entry.
+
 ## Contracts to investigate
 - Capability negotiation: operator graphs versus programmable kernels, formats, precision, memory domains, queue limits and optional features.
 - Ownership: explicit context, buffer and job lifetimes; alignment, DMA mapping, cache coherence, address width, overflow and quotas.
