@@ -232,6 +232,10 @@ MODELS: is the shared default assign, including multiassigns and explicit user p
 
 See [preliminary integration review](passarela-integration-review.md) for E5/E7 conventional alignment, E9–E11 compound assessment, E12 lease coordination and E13 hybrid qualification. Existing priorities and milestones remain unchanged; no mandatory reverse dependency or speculative ABI changes.
 
+## Intermediate discovery, routing and scheduling research (2026-12-18)
+
+See [research checkpoint](inference-routing-research.md) for the current-source review, optional model resolution/candidate handoff hypotheses, provider discovery and live telemetry, Auto-Routing references, OIP V2 feasibility, native multi-client/SMP considerations and open experiments R1–R8. ISSUE-0012 and ISSUE-0013 track the research under M3/M5/M6/M8/M10 and Passarela MM7/MM9/MM12; E7 is an optional protocol consumer, not the exclusive scheduling path. Preserve ADR 0002, direct loading, independent libraries and existing Express/Voice priorities. No new milestone, ABI, dependency direction, implementation or compatibility promise is approved by this checkpoint.
+
 ## Endianness independence — priority audit (pending)
 
 Owner-directed cross-cutting work item (2026-12-16), governed by [aros-sdk POLICY.md, section 7](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#7-endianness-independence). It is an explicit retrospective audit and a design constraint for new/changed work; it does not alter accepted milestones, their qualification scope, or the approved Express cutoff.
