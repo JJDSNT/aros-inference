@@ -11,3 +11,7 @@ Follow ADR 0001 and AGENTS.md. Record exact source revisions, evidence, limitati
 ## Research checkpoint — 2026-12-18
 
 [Intermediate checkpoint](../../docs/inference-routing-research.md): research R1–R3 and R7 cover external candidate references, optional resolver/candidate handoff, provider capability discovery vs telemetry vs privileged management, and Open Inference Protocol V2 alongside E7 API references. Preserve explicit endpoint trust and authorization, distinguish queue and custom HTTP protocols, no new implementation approval; status remains backlog.
+
+## FinOps refinement (2026-12-18)
+
+The [research checkpoint](../../docs/inference-routing-research.md#9-owner-refinement--feature-scoped-dependency-and-finops-2026-12-18) extends R3/R7 to provider rate/meter semantics, reported vs billed cost, and uncertain exposure on failed/cancelled/disconnected workloads. No live billing or resource provisioning authorized.
