@@ -249,3 +249,6 @@ The [shared integration contract](../docs/inference-modelhub-contract.md) specif
 ## Discovery/routing research checkpoint (2026-12-18)
 
 Owner-requested [intermediate research record](../docs/inference-routing-research.md) consolidates source-reviewed foundations, external API and architecture references, candidate integration alternatives, and outstanding R1–R8 questions under ISSUE-0012/0013. Accepted ADR 0002 and direct loading remain unchanged, E7 is optional, no code/build/qualification or new milestone. Preserve current Express/Voice priority and ISSUE-0029; next research R1–R3.
+
+
+2026-12-18 — Owner constraints and [research checkpoint sections 13–14](../docs/inference-routing-research.md): explicit optional-library activation failure, no startup/reference/call recursion, independent catalog and direct assessment paths, and five FinOps research tracks. A sequential synthetic JS reserve/settle fixture passed 10/10 checks; not concurrent, native or durable. Preserve ADR 0002, ISSUE-0029, E7/Voice Express and all current priorities. No runtime implementation or ABI decision.
