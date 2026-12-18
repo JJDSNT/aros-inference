@@ -11,6 +11,14 @@ Status: engineering guidance, 2026-12-18. Applies to new inference engines, exte
 - Preserve [out-of-core compatibility](architecture.md#preserve-out-of-core-execution-as-an-architectural-option): a loaded Model need not contain all weights in RAM; keep storage, logical size, resident working set and device buffers distinct. Retain endianness independence, checked sizes/offsets, native ownership and explicit feature support. Do not expose private engine pointers or assume host-addressable device memory.
 - Reuse upstream implementations and ports where practical; maintain a small, reviewable AROS adaptation. Avoid unnecessary copies, global serialization or eager allocation introduced by wrappers. Preserve existing synchronization until alternative concurrency is proven safe; cancellation is not device quiescence.
 
+### Transitional global execution serialization
+
+The current inference.library uses a shared execution gate across backend execution (see [E3 architecture](architecture.md#e3-asynchronous-execution)). This is a provisional safety constraint of the present implementation, **not a long-term architecture requirement or a capability limitation of every engine**. Do not encode global serialization into new backend contracts, public capability semantics or the stable ABI. Preserve the existing gate until concurrency is qualified; an external GPU port alone does not authorize its removal.
+
+The intended evolution is safe concurrent execution across independent sessions, backends and devices where the participating runtime, driver, resources and ownership contracts permit it. Preserve per-session ordering and state isolation where required; choose synchronization granularity only after evidence. Qualify runtime thread safety, shared allocators/device contexts, admission quotas, cancellation, in-flight buffer lifetime, driver quiescence, module lifetime, fairness, failure recovery and concurrent mixed CPU/GPU workloads before relaxing the gate. Do not promise simultaneous execution on targets that must serialize internally.
+
+Measure uncontended wrapper overhead separately from waiting at the current global gate. In concurrent benchmarks report queue/gate wait, active execution, throughput scaling, tail latency and actual overlap/device placement; compare equivalent concurrency and resource budgets with direct-engine controls. Record the global gate as a baseline limitation, not intrinsically necessary wrapper overhead. No gate removal, scheduling design or additional Express delivery is authorized by this guidance.
+
 ## 2. Integration workflow
 
 | Gate | Required work and evidence |
