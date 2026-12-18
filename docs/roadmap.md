@@ -54,6 +54,21 @@ Distinguish supporting compute research/PoCs (ADR 0001) from functional inferenc
 
 Prioritize 0002 and 0005 for E1; run 0001 in parallel where resources permit; use 0010, 0004, 0008 and 0007 to challenge compute assumptions. CPU inference and runtime integration need not wait for compute PoCs. Close compute issues with documented evidence and limitations, not production drivers. No stable inference ABI until relevant experimental gates pass. IDs are internal research identifiers, not GitHub issue numbers.
 
+## Deferred research — Out-of-Core Inference and MoE expert streaming
+
+Owner requested preservation of this research insight on 2026-12-17. Investigate whether native Inference can execute models larger than available physical RAM by keeping only a bounded working set resident. In sparse Mixture-of-Experts (MoE) models, the router selects a subset of experts at each layer/token; inactive expert weights can remain in the model file, be read on demand, and be evicted from a bounded cache. Preserve the original routing and selected expert computation; this is not expert pruning or substitution. Compare OS-backed memory mapping, explicit layer/tensor streaming (including dense models), and explicit expert streaming. Do not assume Linux-style demand-paged mmap, swap, accelerators, or any particular filesystem behavior on AROS.
+
+Research references (not qualified dependencies or implementation commitments):
+
+- [llama.cpp PR #25294](https://github.com/ggml-org/llama.cpp/pull/25294) — explicit routed expert streaming from GGUF, bounded cache and asynchronous reads; open at the time of research.
+- [llama.cpp PR #33248](https://github.com/ggml-org/llama.cpp/pull/33248) — proposed disk-backed host expert cache; [upstream MoE cache documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md).
+- [Swap-MoE](https://github.com/ek15072809/Swap-MoE) — experimental llama.cpp-derived CPU-only SSD streaming; reported results require independent reproduction.
+- [Flash-MoE (C/Metal)](https://github.com/danveloper/flash-moe), [FlashMoE cache research](https://arxiv.org/abs/2601.17063), [MoE-Infinity](https://arxiv.org/abs/2401.14361), [SSD-LLaMA](https://arxiv.org/abs/2609.18110) and [LLM in a Flash](https://arxiv.org/abs/2312.11514) — complementary systems and research on out-of-core execution, caching and prefetch.
+
+When revisited, investigate the pinned llama.cpp/GGML version and newer upstream alternatives; native positional reads with 64-bit offsets (including dos64 Seek64/Read64 feasibility, concurrency and actual filesystem limits); CPU-first bounded expert caching, eviction and optional prefetch; large-file and endian-independent model handling; and potential applicability to other inference backends. The existing E4 admission policy accounts for full model weights; any future out-of-core profile must instead explicitly budget resident weights, expert/tensor cache, KV/session state, execution and I/O buffers, and system reserve, while retaining the current resident-mode baseline. Require native qualification against a fully resident reference, bounded peak memory, I/O throughput and latency, token/s, cancellation, failure/cleanup and repeatability; hosted results must not be assumed to qualify bare-metal AROS.
+
+Keep Passarela independent: MODELS: and conventional GGUF paths remain directly usable; optional managed-artifact leases must cover any deferred reads. Inference owns resource admission/lifetime and the backend owns expert selection and weight access. Distinguish weight streaming from output token streaming and artifact downloads. No new dependency, format, ABI, kernel change, or implementation is authorized by this entry. This is deferred research only, with no change to Express, J0/J1, voice, or other approved priorities.
+
 ## Next delivery
 
 The owner approved the following execution order.
