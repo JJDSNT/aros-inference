@@ -186,6 +186,8 @@ The complete inference roadmap remains the governing scope. Functional delivery 
 
 The owner approved documenting [CV0–CV15](computer-vision-roadmap.md), culminating in native facial biometric login. [OpenCV OC0–OC5](opencv-roadmap.md) is a subordinate roadmap, not a separate E6 modality. See [research](computer-vision-research.md), [architecture](computer-vision-architecture.md) and [authentication requirements](facial-authentication.md). Voice remains the active delivery; existing Pestinha and MCP sequencing and other E6 deferrals are unchanged. Implementation requires separate authorization.
 
+For later visual modality work, evaluate the [candidate Visual capability boundary](architecture.md#visual-capability-boundary-candidate-deferred) as a logical peer of Voice, covering separable Vision, Graphics/image generation and Video concerns. This is a deferred architectural hypothesis, not a new delivery roadmap, packaging decision or start authorization; reuse CV/E6/E7 milestones and preserve Express/voice priorities.
+
 ## Future modality coverage
 
 - Computer vision, including classification, detection and segmentation.
