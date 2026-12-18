@@ -245,3 +245,7 @@ Passarela Express II is led by Passarela. Conventional MODELS: paths remain dire
 ## Passarela Express II E5 source checkpoint
 
 The [shared integration contract](../docs/inference-modelhub-contract.md) specifies direct native paths, root-scoped catalog resolution, complete component placements and lease lifetime across retained sessions and asynchronous work. At `b381995`, `InfLoadModelFile` dispatches the supplied path without catalog lookup, and the public vectors do not include `InfQueryModelFileA`. The Passarela checkpoint verified this source boundary. Current backend behavior for explicit `MODELS:` multiassign paths still needs runtime qualification. E7 will reuse the model-query work and qualify explicit and resolved loads, shared lifetime semantics and independent loading without Passarela.
+
+## Discovery/routing research checkpoint (2026-12-18)
+
+Owner-requested [intermediate research record](../docs/inference-routing-research.md) consolidates source-reviewed foundations, external API and architecture references, candidate integration alternatives, and outstanding R1–R8 questions under ISSUE-0012/0013. Accepted ADR 0002 and direct loading remain unchanged, E7 is optional, no code/build/qualification or new milestone. Preserve current Express/Voice priority and ISSUE-0029; next research R1–R3.
