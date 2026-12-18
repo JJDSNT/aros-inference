@@ -183,6 +183,8 @@ Owner refinement; no new milestone and nothing implemented by it. Modern synthes
 
 These enrich the existing contracts and keep them modular: the voice consumer layer owns voice selection and expressive parameters, inference.library runs whatever model renders them, and ModelHub knows what exists.
 
+The [model training, adaptation and personalization strategy](model-training.md#3-voice--concrete-use-cases) distinguishes W7 phrase enrollment or neural KWS training, TB5 speaker selection/reference-conditioned voice cloning and offline synthesis fine-tuning. Reuse the existing W7/TB5/VO2/VO3/VO5 gates, explicit consent, local defaults and qualified adapters. No training engine or additional Voice Express deliverable is required by this deferred research.
+
 ### Streaming speech policy (refinement of TB4 and TB5, 2026-12-13)
 
 Owner direction during the first TB4 increment. TB4 delivers generated text to speech as it arrives. Two components stay separate and reusable:
