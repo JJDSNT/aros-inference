@@ -289,3 +289,150 @@ Keep the direct optional Passarela dependency candidate alive; compare only nati
 See the [Passarela-centered research checkpoint](https://github.com/JJDSNT/aros-modelhub/blob/main/docs/research/finops-model-catalog.md) for the semantic record candidates, lifecycle feedback, prior art, sensitivity example and experiments. Passarela can catalog model identity, placements, execution offerings and provenance-bearing price references. The supplier remains the tariff/billing authority; Inference supplies runtime meters and owns admission/dispatch; the financial policy/reservation/accounting capability has unresolved physical ownership and persistence. Catalog prices do not authorize spending.
 
 FinOps also feeds Passarela: observed demand, cost per comparable successful task, quality/SLO evidence and resource utilization can inform local acquisition, variant selection, placement and retention recommendations. A paid model acquisition can need budget authorization without involving Inference. No recommendation authorizes artifact removal or remote provisioning; retain ownership, leases and confirmation. Asset metadata and financial history have distinct lifetimes and sharing scopes. Direct local inference remains independent; evaluate feature-scoped optional catalog dependency under the owner refinement in section 9. Keep existing R1/R3/R4/R5/R7 and MM tracks, Express priorities and baseline contract. No native tests, ABI changes or newly accepted ADR.
+
+
+## 13. Owner constraints: optional-open failure and no circular execution (2026-12-18)
+
+The owner identified mutual library references and correct failure when
+Passarela is absent as explicit design concerns. Direct optional
+OpenLibrary remains the preferred candidate for study, not an accepted ADR
+change. The [AROS developer documentation](https://developers.aros.org/fr/documentation/app-dev/introduction.html)
+documents a NULL result on unsuccessful opening and a minimum version check;
+NULL alone does not identify the particular cause. The current Passarela
+vector table (blob 53a7c502dac3c9e8622a8a4eb4564e387d7b5a03) exposes
+PasAssess; section 3 records its optional Inference consumer relationship.
+This makes reentrancy a real design issue, not proof of a currently
+reproduced deadlock.
+
+Candidate invariants:
+- No mutual startup or persistent open references. Inference core
+  initialization/open succeeds without Passarela. Open only on explicit
+  activation of catalog-dependent functionality, outside locks and in a
+  context qualified for native library loading. No implicit autoinit/linker
+  auto-open dependency. Do not open on every token, frame or request.
+- On NULL, report a scoped dependency-unavailable status (name, required
+  version, affected feature); do not claim absent vs old vs failed init
+  without independent evidence. No crash, hang, unbounded retries, silent
+  empty success or paid fallback. Direct local/explicit endpoint operations
+  remain independently usable under their own authorization policy. A new
+  explicit activation may retry; no permanent negative cache assumed.
+- Metadata-only enumerate/resolve/acquire/release path must never invoke
+  Inference or PasAssess, even indirectly. Passarela's explicit compatibility
+  assessment may call a direct Inference file/component assessment path
+  that never reenters the catalog. If necessary, pass already-resolved
+  descriptors into that evaluator rather than call the general routing API.
+- No cross-library call under catalog/scheduler locks, no ownership cycle
+  via contexts/leases/callbacks, no library base used after close; hold
+  all refs and leases until deferred reads and terminal quiescence, then
+  release in defined order. Verify task affinity and open-count ownership,
+  including the existing ISSUE-0029 multi-consumer/CRT concern. Split the
+  API by semantics rather than invent a broker solely to avoid dependencies.
+- Test both binaries independently, missing/old/failing library, retry
+  after availability, concurrent activation, both call directions, injected
+  recursion, cancellation/lease retention, closing one consumer while
+  another runs, expunge and reopen, and no locks across calls. Qualify
+  hosted x86-64 and m68k separately; preserve existing E7/E13/Express gates.
+  A true dependency-cycle or failure/lifetime regression blocks adoption
+  of this candidate. No new mandatory dependencies or vector names approved.
+
+## 14. FinOps control and outcome economics — research deepening (2026-12-18)
+
+The five research tracks from section 12 now have concrete hypotheses and
+acceptance experiments. An independent aros-finops **research repository**
+is recommended, not created here; physical library/service/persistence
+design remains open. This note deliberately avoids moving economic authority
+into the model catalog or the Inference scheduler by default.
+
+1. **Outcome economics:** compare compatible alternatives by total chargeable
+   attempts divided by accepted outcomes, with privacy, quality and latency
+   floors and comparable task mix. Quality/outcome evidence is provided by
+   the application, agent or workflow, not universally inferred by the
+   backend. Keep failed and cancelled charges. Synthetic check: route A
+   costs USD 0.010/attempt with 55% accepted; B USD 0.014 with 90% accepted.
+   Expected cost per accepted outcome is 0.01818 vs 0.01556 respectively,
+   under the illustrative assumption of comparable repeated independent
+   attempts and fixed costs. B has lower cost per accepted outcome despite
+   higher unit rate. Evaluate confidence, sample size and zero-success
+   cases; no global quality score. RouteLLM demonstrates cost-quality
+   threshold routing for LLMs, including a local/remote example, not proof
+   of the same results for AROS or all modalities.
+2. **Lifecycle and forecast:** use placement-specific storage, demand and
+   cost data to recommend acquisition, retention, variants or retirement,
+   with confidence interval/horizon and cold-start/lease/ownership constraints.
+   Compare cost-to-keep versus reacquire; recommend, do not authorize.
+   Forecast uncertain demand as scenarios; validate forecast errors
+   retrospectively, no automatic hardware purchase, deletion or provisioning.
+3. **Budget-aware admission:** separate atomic financial reservation from
+   runtime admission. Proposed semantic ops quote/reserve/settle/reconcile
+   (not ABI). Reserve across relevant parent and child scopes in one atomic
+   operation; no double reservation for the same event. If an agent allocates
+   child budget, count either reserved parent capacity or child obligations
+   correctly, not both. On cancellation or local disconnect keep uncertain
+   exposure pending until evidenced terminal billing or an explicit
+   reconciliation policy. Strict paid policy rejects unknown/unbounded
+   charges or unavailable authority; warn that cooperative ceilings cannot
+   guarantee a supplier invoice cap. If actual exceeds reservation, record
+   actual, expose overage and stop further admission as policy requires.
+4. **Hybrid economics:** distinguish marginal execution cost for routing
+   from fully allocated cost for financial reporting. CPU/GPU local cost
+   may include measured energy and capacity; remote worker cost can
+   include startup/idle/shared capacity and failed work; API rates may
+   depend on tokens/cache/media/requests. A zero marginal rate is not free
+   total cost. Do not convert unlike units into a token price without
+   measured basis. Measure queue/SLO, concurrency, power, network, output
+   and accepted task cost where available. Compare multiple cost pools and
+   avoid counting shared accelerator or platform charges twice.
+5. **Agents and Flow attribution:** propagate scoped workload/goal/run,
+   workflow node, request and attempt identifiers plus source, model/offer
+   and meter identities, billing account reference and price snapshot.
+   Use trace correlation independent of the accounting event ID. Each
+   independently charged operation has its own stable event ID; retransmit
+   same event ID on retry of telemetry delivery, not when a new chargeable
+   execution occurs. Parent rollups aggregate leaves without counting a
+   parent summary again. Reserve across the entire goal, not each LLM
+   invocation in isolation. MCP tools may have their own billable usage.
+   OpenTelemetry GenAI conventions provide useful correlation/usage names
+   (check maturity; provider name can identify instrumentation flavor, not
+   billed supplier). No prompt, tool payload or credential in cost events
+   by default. For durable accounting, separate evidence required for
+   reconciliation from sampled observability.
+
+### 14.1 Executed desk check and pending experiments
+
+A small in-memory JS state-transition fixture (not committed runtime, no
+threads, no persistence, not native AROS) passed 10/10 assertions. Using a
+synthetic 1000 integer-microcurrency budget: reserve A=700, reject B=500,
+retain A exposure after local cancellation, settle A=400, reject repeated
+settlement, available=600, reserve B=500, settle B=650, expose remaining=-50
+and block C=1. This intentionally demonstrates accounting for a provider
+overrun rather than claiming a hard cap. The sequential fixture models
+interleavings; it is NOT a concurrency/atomicity proof. A real test must
+exercise two concurrent producers, restart/crash, unique scoped event IDs,
+partial/late adjustments, mixed currencies, unavailable pricing, hierarchy
+and failure before/after dispatch. Validate independent operation absent
+Passarela and absent financial authority, and measure bounded overhead
+separately for discovery, quote/reservation and metering. No actual provider
+calls, native tests or charges.
+
+### 14.2 Prior art and planning anchors
+
+- [FinOps for AI overview](https://www.finops.org/wg/finops-for-ai-overview/),
+  [Total Cost of AI](https://www.finops.org/wg/total-cost-of-ai-tca/),
+  [Forecasting](https://www.finops.org/framework/capabilities/forecasting/),
+  [Allocation](https://www.finops.org/framework/capabilities/allocation/)
+  and [Workload Placement](https://www.finops.org/framework/capabilities/architecting-workload-placement/):
+  outcome measurement, allocation, lifecycle and scenario planning.
+- [RouteLLM](https://github.com/lm-sys/RouteLLM) and its
+  [local model example](https://github.com/lm-sys/RouteLLM/blob/main/examples/routing_to_local_models.md):
+  cost-quality tradeoffs, calibrated on representative work.
+- [OpenMeter event practice](https://openmeter.io/docs/metering/guides/best-practices):
+  deduplication by event source and ID, precision and dimensions. Metering
+  architecture can be studied independently of subscription/invoice products.
+- [OpenTelemetry GenAI attributes](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/):
+  correlation, model and token meters, privacy and provider identification
+  caveats. Consider mapping/export, not a mandatory runtime dependency.
+
+Use R1/R3–R7 and MM4–MM12 as applicable; add experiments to future FinOps
+research rather than introduce premature Express requirements. Preserve
+accepted ADR 0002, E7, ISSUE-0029 and Voice priorities until reviewed.
+Sources reviewed 2026-12-18. No new runtime dependency or ABI accepted.
