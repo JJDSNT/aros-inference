@@ -12,6 +12,8 @@ The library exposes a common Model, Session, and Request interface with typed te
 
 Qualified backends currently execute on the CPU. The long-term design separates inference from hardware-specific execution so appropriate backends can use CPUs, GPUs, NPUs, TPUs, FPGAs, or virtual accelerators as those paths are validated. General compute and accelerator work is at the research and proof-of-concept stage. Applications can use the library on its own, and optional cooperation with `agents.library` and `mcp.library` has been qualified in a bounded hosted loopback profile. [Scope decision](docs/adr/0001-inference-first.md) · [Integration qualification](docs/e5-qualification.md)
 
+For contributors extending an engine or adding an execution provider, see the [backend integration and qualification guide](docs/backend-integration.md), including the matched standalone/integrated overhead protocol and ONNX Runtime WebGPU case study.
+
 ## Qualified library capabilities
 
 | Backend | Scope on AROS hosted x86_64 |
