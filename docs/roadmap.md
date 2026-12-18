@@ -69,6 +69,8 @@ When revisited, investigate the pinned llama.cpp/GGML version and newer upstream
 
 Keep Passarela independent: MODELS: and conventional GGUF paths remain directly usable; optional managed-artifact leases must cover any deferred reads. Inference owns resource admission/lifetime and the backend owns expert selection and weight access. Distinguish weight streaming from output token streaming and artifact downloads. No new dependency, format, ABI, kernel change, or implementation is authorized by this entry. This is deferred research only, with no change to Express, J0/J1, voice, or other approved priorities.
 
+**Present architectural constraint (owner direction, 2026-12-17):** current design and Express contract decisions must preserve the option of future out-of-core backends, even though implementation remains deferred. In particular, full weight residency is a current backend/profile property, not a universal Model or admission invariant. Apply the [architecture compatibility guidance](architecture.md#preserve-out-of-core-execution-as-an-architectural-option) in reviews of affected contracts before freezing them; preserve existing resident-mode qualification and avoid speculative implementation or a new Express delivery gate.
+
 ## Next delivery
 
 The owner approved the following execution order.
