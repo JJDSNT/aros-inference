@@ -35,6 +35,10 @@ See [deferred out-of-core research and references](roadmap.md#deferred-research-
 
 Pestinha is a candidate reference application for the adaptive mode. Its reported Brain/LIFBrain boundary connects sensory stimulation, time advancement, motor output and persistence. The [post-E1 reference traces](../AI_context/research/2026-12-07-pestinha-snn.md) support a sparse C backend independent of ncnn. Custom ncnn operators remain a comparison point, and neuromorphic architectures remain Compute references. Adaptive execution is an optional backend capability. E1 introduces no ABI elements for it. See [ISSUE-0015](../AI_context/issues/ISSUE-0015.md).
 
+## Training, adaptation and personalization (deferred)
+
+Distinguish generic inference, reference-based personalization/enrollment (which may not change weights), offline training/fine-tuning, and existing backend-specific adaptive learning. Preserve the option to integrate compatible trained models, adapters and explicitly owned conditioning or learning state without requiring a trainer in inference.library. Keep base artifacts immutable, user/session state isolated and model compatibility explicit. Training location, engine, job interfaces, packaging and native feasibility remain open. See [model training, adaptation and personalization](model-training.md) for shared constraints, W7/TB5 voice cases, artifact lifecycle and deferred research. Existing execution modes, adaptive SNN evidence and delivery priorities are unchanged.
+
 ## E3 asynchronous execution
 
 The approved [E3 experimental contract](e3-experimental.md) implements shared dispatch, per-session FIFO, bounded workers and copied async buffers, with Exec notifications and a single terminal event after quiescence. Module references protect workers through final cleanup. Ordinary client opens remain application-owned, and forced task removal in critical regions is unsupported. Kernels currently share a library execution gate. Backend parallelism remains a future capability subject to runtime and ownership validation.
