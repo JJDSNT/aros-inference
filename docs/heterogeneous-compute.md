@@ -29,6 +29,8 @@ M0 inventories remote protocols and pinned engine capabilities; M3 models endpoi
 
 Demonstrate a native client using a local model and a compatible remote service on a separate machine, with explicit selection, bounded streaming where supported, output/reference checks, measured latency and network faults. Separately qualify engine-managed remote compute and mixed local/remote partitioning where supported, proving actual execution placement. A mock validates contracts but is not remote hardware evidence. Test that local-only policy never sends inputs over the network. Qualify optional E7 serving with an independent client; do not make it a prerequisite for remote inference. Record protocol versions, trust assumptions, platform limits and unsupported features.
 
+For engine/EP intake, native standalone controls, integration and matched overhead evidence, use the [backend integration and qualification guide](backend-integration.md). Its ONNX Runtime WebGPU case is an external demonstration pending source intake and reproduction, not an accepted GPU profile or new execution priority.
+
 ## Traceability and acceptance
 
 | M | Supporting milestone evidence | Functional inference outcome / follow-on gate |
