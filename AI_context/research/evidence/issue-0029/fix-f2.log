@@ -1,0 +1,43 @@
+> pbase P0
+P0 posixc=00000000418e0540 stdc=0000000041999b90 posixc.stdc=0000000041999b90 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> pbase A SYS:Models/e4-model.gguf
+A posixc=00000000419099a0 stdc=0000000041998580 posixc.stdc=0000000041998580 umask-found=12 (0x53 = 0123 left by a previous program)
+A query=0
+rc=0
+> pbase B1
+B1 posixc=00000000419099a0 stdc=00000000418e3e90 posixc.stdc=00000000418e3e90 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> pbase B2
+B2 posixc=00000000419099a0 stdc=00000000418e3e90 posixc.stdc=00000000418e3e90 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> first query SYS:Models/e4-model.gguf
+first query status=0
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
+> Avail FLUSH >NIL:
+rc=0
+> pbase C SYS:Models/e4-model.gguf
+C posixc=0000000041939ad0 stdc=000000004195b0b0 posixc.stdc=000000004195b0b0 umask-found=12 (0x53 = 0123 left by a previous program)
+C query=0
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0
+> Avail FLUSH >NIL:
+rc=0
+> pbase D
+D posixc=0000000041939ad0 stdc=000000004195b0b0 posixc.stdc=000000004195b0b0 umask-found=12 (0x53 = 0123 left by a previous program)
+rc=0
+> Run <NIL: pbase R SYS:Models/e4-model.gguf
+R posixc=000000004193ebc0 stdc=00000000436f5920 posixc.stdc=00000000436f5920 umask-found=12 (0x53 = 0123 left by a previous program)
+R query=0
+rc=0
+> second SYS:Models/e4-model.gguf
+second load status=0
+rc=0

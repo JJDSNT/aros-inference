@@ -84,6 +84,10 @@ for part in lif artifact; do
     "$compiler-gcc" -std=c11 -O2 -ffp-contract=off $flags -I"$dev/include" \
         -c "$root/src/snn/$part.c" -o "$output/$part.o"
 done
+# The library's own C runtime context (ISSUE-0029): defines PosixCBase,
+# StdCBase and StdCIOBase so that the linklibs' autoinit objects stay out.
+"$compiler-gcc" -std=gnu11 -O2 $flags -I"$sdk/include" -I"$dev/include" \
+    -c "$root/src/runtime/crt.c" -o "$output/runtime-crt.o"
 for part in requests worker mailbox context; do
     "$compiler-gcc" -std=gnu11 -O2 $flags "$@" -I"$sdk/include" -I"$dev/include" \
         -c "$root/src/async/$part.c" -o "$output/$part.o"
@@ -100,7 +104,7 @@ if [ -n "${INFERENCE_ORT_LINK:-}" ]; then
 fi
 "$compiler-g++" -nostartfiles -L"$dev/lib" "$output/start.o" "$output/inference.o" \
     "$output/end.o" "$output/lif.o" "$output/artifact.o" "$output/unwind-dw2.o" \
-    "$output/requests.o" "$output/worker.o" "$output/mailbox.o" "$output/context.o" \
+    "$output/requests.o" "$output/worker.o" "$output/mailbox.o" "$output/context.o" "$output/runtime-crt.o" \
     "$output/ncnn-graph.o" "$backend/src/libncnn.a" "$@" "$dev/lib/libautoinit.a" \
     "-Wl,-Map,$output/inference.map" -o "$stage/Libs/inference.library"
 set --

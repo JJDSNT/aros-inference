@@ -98,6 +98,51 @@ that belongs to the library and lives until expunge, so that no client
 program's start or end touches it. No change in clients, no change to the
 library's open/expunge semantics.
 
+## Fix: the library's own C runtime context (branch `issue-0029-crt-context`)
+
+Owner decision 2026-12-13: fix in Inference, with a C runtime context of
+the library's own, independent of client lifecycles; the platform behaviour
+is a separate pending item (`~/aros-sdk/notes/2026-12-13-pertaskbase-reuse-across-commands.md`).
+
+Design ([`src/runtime/crt.c`](../../src/runtime/crt.c)):
+- The library defines `PosixCBase`, `StdCBase`, `StdCIOBase` itself, so the
+  linker no longer pulls the linklibs' autoinit objects (no `LIBS` entry, no
+  `__posixc_startup` in the library). Checked in the link map.
+- `INIT` (first, before the C++ constructors) creates the process
+  `inference-runtime`, orphans it with `ChildOrphan()`, then sends it a start
+  message. The process selects `NIL:` for its standard streams, opens
+  posixc and adopts posixc's own stdc/stdcio bases (as AROS
+  `compiler/startup/relbases.c` does), and replies.
+- `EXIT` (last, after the destructors) sends a stop message; the process
+  closes the bases and its `NIL:` handles, then replies under `Forbid()` and
+  returns, the shutdown of bluetooth.library's event handler and Envoy's
+  nipc.library supervisor. The expunging task runs again only after the
+  process has left the library's code, so the segment can be unloaded.
+
+Why the orphaning: genmodule's `pertaskbase` OpenLib falls back to the
+**parent task's** base (`GetParentTaskStorageSlot`) and links the new base
+to it (`oldpertaskbase`, used by posixc's `__GM_GetBaseParent`). Without
+`ChildOrphan`, the runtime's posixc base was linked to the first client
+program's base, which no longer survives that program: after an expunge
+(`Avail FLUSH`) the next program trapped in `AllocPooled`.
+
+Why not the async worker: `InfWorker` processes belong to a client context
+(owner task, orphan detection, join by the owner); the runtime context
+belongs to the library and lives from init to expunge. The message
+protocol is the same shape; no request queue is needed because the process
+executes no requests.
+
+Validation experiment ([fix-f2](../research/evidence/issue-0029/fix-f2.log),
+language profile): Shell commands after a model user get fresh posixc
+bases (`umask` 022, no residual mark); `first query` then two `second` in
+the same Shell pass; two expunges (`Avail FLUSH`) and re-inits pass; `Run`
+and Shell mixed pass.
+
+Open point measured next: calls still run in the client's task, so posixc's
+internal calls to stdc resolve through the calling task's own posixc base
+(see the evaluation below). Measured by the regressions of every profile and
+the Passarela checks without isolation.
+
 ## Residual base after the first command (verified 2026-12-13)
 
 [`pbase.c`](../research/evidence/issue-0029/pbase.c) prints its C runtime bases
