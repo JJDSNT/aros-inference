@@ -53,6 +53,10 @@ A native client enumerates qualified targets, selects strict CPU and accelerator
 
 Sequence by dependencies rather than M numbering: CPU registry/policy fixtures; Vulkan software reference; physical compute proof; engine adapters; concurrent shared-device qualification; optional virtual/NPU targets; ABI review. Preserve voice priority and existing deferrals. No code or build changes in this planning update.
 
+## Upstream materialization checkpoint (2026-12-25)
+
+The [research checkpoint](../AI_context/research/2026-12-25-aros-compute-subsystem.md) records partial source-level materialization of earlier compute-discovery hypotheses in AROS, external runtime demonstrations, and remaining gaps. The native compute registry and Vulkan integration are relevant foundations, not a qualified Inference backend or a system-wide scheduling contract. The existing acceptance criteria, baseline, roadmap and priorities remain unchanged.
+
 ## Pinned baseline and research gaps
 
 [Source manifest](../ports/sources.tsv): ncnn 20250503, llama.cpp a7a98e0fffed794396b3fbad4dcdbbc184963645, GCC 10.5.0, AROS SDK source cf305037adbc34dbe47cc1777f2a560eda58232d. [ORT manifest](../ports/onnxruntime/sources.tsv): 1.20.1. Current qualified profiles are CPU; do not assume newer upstream APIs exist in these pins. OpenCV is planned under CV, not a current port.

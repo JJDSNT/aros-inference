@@ -252,3 +252,7 @@ Owner-requested [intermediate research record](../docs/inference-routing-researc
 
 
 2026-12-18 — Owner constraints and [research checkpoint sections 13–14](../docs/inference-routing-research.md): explicit optional-library activation failure, no startup/reference/call recursion, independent catalog and direct assessment paths, and five FinOps research tracks. A sequential synthetic JS reserve/settle fixture passed 10/10 checks; not concurrent, native or durable. Preserve ADR 0002, ISSUE-0029, E7/Voice Express and all current priorities. No runtime implementation or ABI decision.
+
+## AROS compute subsystem research checkpoint (2026-12-25)
+
+Owner-requested [research record](research/2026-12-25-aros-compute-subsystem.md) distinguishes source-reviewed upstream developments (compute HIDD, Vulkan integration and open RADV PR #2912), earlier external ONNX WebGPU demonstrations and other reported port work from unresolved implementation/qualification questions. These are partial materializations of earlier hypotheses, not an inference backend acceptance or evidence of coordinated adoption. ISSUE-0001 remains ready (research only); ISSUE-0004 remains backlog. Preserve current qualified ORT 1.20.1 CPU profiles, ADRs, M0–M10 and Express/Voice/J0/J1 priorities; no code, SDK, build, test, milestone or upstream changes.

@@ -9,3 +9,7 @@
 Compare native Exec/HIDD/OOP ownership and completion against these references. Keep runtime capability discovery distinct from hardware enumeration. A GPU may accept kernels, a neural accelerator may accept compiled graphs; avoid forcing either into the other's abstraction. PoC should test buffer lifetime, unsupported capabilities, delayed completion, cancellation and device loss. Use CPU/Vulkan and a virtual or mock graph backend to challenge the design; physical hardware is optional until justified. No claim that Linux isolation or DMA mechanisms exist in AROS.
 
 Next: pinned AROS source audit (0001), runtime comparison (0002), native architecture and Linux comparison (0004/0010). No source audit or runtime experiment completed in this note.
+
+## Follow-up — 2026-12-25
+
+See the [AROS compute subsystem research checkpoint](2026-12-25-aros-compute-subsystem.md) for subsequent source-reviewed developments, partial materialization of these hypotheses and outstanding validation. The December 7 findings and their historical scope remain unchanged.

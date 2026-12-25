@@ -80,6 +80,8 @@ The supplied terminal screenshots report AROS x86-64, ONNX Runtime 1.29.1, WebGP
 
 Our [pinned ONNX Runtime port](../ports/onnxruntime/README.md) uses 1.20.1, reduced statically linked CPU profiles, with existing standalone controls and native named-tensor binding for STT/TTS. The external demonstration is an integration candidate extending that backend, not a new public runtime or a reason to replace the CPU path.
 
+**2026-12-25 research checkpoint:** the profile filenames date the external runs to December 17, before the December 22 AROS compute HIDD and loader changes. The [source and evidence checkpoint](../AI_context/research/2026-12-25-aros-compute-subsystem.md) records those developments and the open RADV PR #2912. Neither the new registry path nor a relationship between the PR's compatibility-layer wake-signal fix and the reported ORT signal warning has been verified. Reproduce on pinned post-change revisions when authorized; the case status and qualification gates below remain unchanged.
+
 ### Case-specific plan (when authorized)
 
 1. Obtain from the author the exact source/fork, revision or patch series, build commands, licenses, Dawn/Mesa/Vulkan/ORT dependency revisions, SDK/toolchain, AROS variant and test model/input/profile files. Identify on-device versus hosted/forwarded GPU execution and driver provenance. Reuse compatible upstream work rather than reverse engineer from screenshots.
